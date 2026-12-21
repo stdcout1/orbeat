@@ -1,0 +1,155 @@
+name: Orbeat
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: orbeat-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - run: nix flake check -L --no-update-lock-file
+      - run: python3 -B -m unittest discover -s tools/native -v
+
+  desktop:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    needs: test
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - name: Export portable Windows and Linux builds with the official templates
+        run: |
+          nix shell .#godot -c python3 tools/native/export.py "$RUNNER_TEMP/releases" dawnline
+          cd "$RUNNER_TEMP/releases"
+          sha256sum orbeat-* > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: desktop-x86_64
+          path: ${{ runner.temp }}/releases/
+          compression-level: 0
+          if-no-files-found: error
+
+  windows:
+    needs: desktop
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: desktop-x86_64
+      - name: Boot the packaged Windows game
+        shell: pwsh
+        run: |
+          Expand-Archive orbeat-windows-x86_64.zip -DestinationPath .
+          Set-Location orbeat-windows-x86_64
+          $p = Start-Process -FilePath .\orbeat.exe -ArgumentList '--headless','--audio-driver','Dummy','--log-file','boot.log','--quit-after','10' -PassThru -Wait
+          $log = Get-Content boot.log -Raw
+          Write-Output $log
+          if ($p.ExitCode -ne 0 -or $log -match 'ERROR:' -or $log -notmatch 'Ready: Dawnline \(full\.normal\)') {
+            throw 'Windows build could not load the title screen.'
+          }
+
+  web:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    outputs:
+      site: ${{ steps.build.outputs.site }}
+      lobby: ${{ steps.build.outputs.lobby }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
+        if: vars.ORBEAT_CACHE == 'true'
+        with:
+          name: nasirserver
+          skipPush: true
+      - id: build
+        name: Build the threaded web export and room service
+        run: |
+          site=$(nix build -L --no-link --print-out-paths .#web)
+          lobby=$(nix build -L --no-link --print-out-paths .#race-server)
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "lobby=$lobby" >> "$GITHUB_OUTPUT"
+          test -s "$site/index.wasm.br"
+          test -s "$site/index.pck.br"
+          tar -C "$site" -czf "$RUNNER_TEMP/orbeat-web.tar.gz" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: web
+          path: ${{ runner.temp }}/orbeat-web.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+      - name: Publish only web dependencies and server outputs
+        if: github.ref == 'refs/heads/main' && vars.ORBEAT_CACHE == 'true'
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          SITE: ${{ steps.build.outputs.site }}
+          LOBBY: ${{ steps.build.outputs.lobby }}
+        run: |
+          : "${CACHIX_AUTH_TOKEN:?Set a write token for nasirserver}"
+          template=$(nix build --no-link --print-out-paths .#web-template)
+          cachix push nasirserver "$template" "$SITE" "$LOBBY"
+
+  update-server:
+    needs: [windows, web]
+    if: github.ref == 'refs/heads/main' && vars.ORBEAT_DEPLOY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: stdcout1/server
+          ref: master
+          token: ${{ secrets.DEPLOY_PAT }}
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
+      - name: Pin this release for the server deployment workflow
+        env:
+          SITE: ${{ needs.web.outputs.site }}
+          LOBBY: ${{ needs.web.outputs.lobby }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            echo "Server pin attempt $attempt"
+            git fetch origin master
+            git reset --hard origin/master
+            test -f apps/orbeat.nix
+            nix flake update orbeat --refresh
+            pinned=$(jq -er '.nodes as $n | $n[$n[.root].inputs.orbeat].locked |
+              select(.owner == "stdcout1" and .repo == "orbeat") | .rev' flake.lock)
+            latest=$(git ls-remote --exit-code https://github.com/stdcout1/orbeat.git refs/heads/main | cut -f1)
+            if [[ "$GITHUB_SHA" != "$latest" ]]; then
+              echo "::notice::A newer main revision superseded this build."
+              exit 0
+            fi
+            test "$pinned" = "$GITHUB_SHA"
+            outputs=$(nix eval --impure --json --expr '
+              let game = (builtins.getFlake (toString ./.)).inputs.orbeat.packages.x86_64-linux;
+              in [ game.web.outPath game.race-server.outPath ]')
+            jq -e --arg site "$SITE" --arg lobby "$LOBBY" '. == [$site,$lobby]' <<< "$outputs"
+            git diff --quiet -- flake.lock && exit 0
+            git commit -m "Update input orbeat to ${GITHUB_SHA::7}" -- flake.lock
+            if git push origin HEAD:master; then exit 0; fi
+          done
+          exit 1
