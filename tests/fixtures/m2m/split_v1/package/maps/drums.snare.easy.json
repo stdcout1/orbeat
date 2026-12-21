@@ -1,0 +1,44 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "drums.snare.easy",
+  "part": "drums",
+  "piece": "snare",
+  "tier": "easy",
+  "level": 2,
+  "difficulty_index": 0,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["snare"]
+  },
+  "source": {
+    "chart": "drums.snare.easy",
+    "selector": "select.split_v1"
+  },
+  "stats": {
+    "notes": 3,
+    "taps": 3,
+    "holds": 0,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 3644,
+    "last_ms": 5383,
+    "nps": 1.725,
+    "peak_nps": 2.0,
+    "min_lane_gap_ms": 434.898,
+    "hold_ms": 0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {"time_ms": 3644, "lane": 0, "type": "tap", "sample": 160689, "beat": [7, 0, 1], "event": "e00015", "piece": "snare", "strength": 0.906, "confidence": 0.906, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 4948, "lane": 0, "type": "tap", "sample": 218206, "beat": [10, 0, 1], "event": "e00024", "piece": "snare", "strength": 0.825, "confidence": 0.825, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 5383, "lane": 0, "type": "tap", "sample": 237385, "beat": [11, 0, 1], "event": "e00027", "piece": "snare", "strength": 0.903, "confidence": 0.903, "timing_confidence": 0.996, "on_grid": true}
+  ]
+}

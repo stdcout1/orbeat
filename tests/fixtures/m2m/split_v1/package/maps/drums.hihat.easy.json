@@ -1,0 +1,42 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "drums.hihat.easy",
+  "part": "drums",
+  "piece": "hihat",
+  "tier": "easy",
+  "level": 2,
+  "difficulty_index": 0,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["hihat"]
+  },
+  "source": {
+    "chart": "drums.hihat.easy",
+    "selector": "select.split_v1"
+  },
+  "stats": {
+    "notes": 0,
+    "taps": 0,
+    "holds": 0,
+    "chords": 0,
+    "lanes_used": 0,
+    "first_ms": null,
+    "last_ms": null,
+    "nps": 0.0,
+    "peak_nps": 0.0,
+    "min_lane_gap_ms": null,
+    "hold_ms": 0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [
+    {"check": "empty", "severity": "warning", "count": 1, "detail": "the map has no notes", "examples": []}
+  ],
+  "notes": []
+}

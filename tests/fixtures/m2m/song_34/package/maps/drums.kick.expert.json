@@ -1,0 +1,80 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "drums.kick.expert",
+  "part": "drums",
+  "piece": "kick",
+  "tier": "expert",
+  "level": 9,
+  "difficulty_index": 3,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["kick"]
+  },
+  "source": {
+    "chart": "drums.expert",
+    "selector": "select.split_v1",
+    "filter": {
+      "piece": "kick"
+    }
+  },
+  "stats": {
+    "notes": 36,
+    "taps": 36,
+    "holds": 0,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 600,
+    "last_ms": 25383,
+    "nps": 1.4526,
+    "peak_nps": 3.0,
+    "min_lane_gap_ms": 432.086,
+    "hold_ms": 0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [1, 1, 0, 1, 1, 1, 0, 1, 2, 2, 2, 3, 2, 2, 1, 0, 1, 1, 1, 2, 2, 3, 2, 2, 1, 1, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {"time_ms": 600, "lane": 0, "type": "tap", "sample": 26458, "beat": [0, 0, 1], "event": "e00001", "piece": "kick", "strength": 0.752, "confidence": 0.752, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 1905, "lane": 0, "type": "tap", "sample": 83991, "beat": [3, 0, 1], "event": "e00006", "piece": "kick", "strength": 0.784, "confidence": 0.784, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 3210, "lane": 0, "type": "tap", "sample": 141561, "beat": [6, 0, 1], "event": "e00012", "piece": "kick", "strength": 0.712, "confidence": 0.712, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 4515, "lane": 0, "type": "tap", "sample": 199097, "beat": [9, 0, 1], "event": "e00021", "piece": "kick", "strength": 0.862, "confidence": 0.862, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 5819, "lane": 0, "type": "tap", "sample": 256617, "beat": [12, 0, 1], "event": "e00030", "piece": "kick", "strength": 0.805, "confidence": 0.805, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 7124, "lane": 0, "type": "tap", "sample": 314162, "beat": [15, 0, 1], "event": "e00039", "piece": "kick", "strength": 0.816, "confidence": 0.816, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 8429, "lane": 0, "type": "tap", "sample": 371698, "beat": [18, 0, 1], "event": "e00048", "piece": "kick", "strength": 0.807, "confidence": 0.807, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 8861, "lane": 0, "type": "tap", "sample": 390762, "beat": [19, 0, 1], "event": "e00051", "piece": "kick", "strength": 0.512, "confidence": 0.512, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 9293, "lane": 0, "type": "tap", "sample": 409817, "beat": [20, 0, 1], "event": "e00054", "piece": "kick", "strength": 0.767, "confidence": 0.767, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 9730, "lane": 0, "type": "tap", "sample": 429094, "beat": [21, 0, 1], "event": "e00057", "piece": "kick", "strength": 0.836, "confidence": 0.836, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 10167, "lane": 0, "type": "tap", "sample": 448362, "beat": [22, 0, 1], "event": "e00062", "piece": "kick", "strength": 0.688, "confidence": 0.688, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 10602, "lane": 0, "type": "tap", "sample": 467559, "beat": [23, 0, 1], "event": "e00065", "piece": "kick", "strength": 0.766, "confidence": 0.766, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 11036, "lane": 0, "type": "tap", "sample": 486702, "beat": [24, 0, 1], "event": "e00068", "piece": "kick", "strength": 0.84, "confidence": 0.84, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 11469, "lane": 0, "type": "tap", "sample": 505783, "beat": [25, 0, 1], "event": "e00070", "piece": "kick", "strength": 0.698, "confidence": 0.698, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 11904, "lane": 0, "type": "tap", "sample": 524967, "beat": [26, 0, 1], "event": "e00074", "piece": "kick", "strength": 0.847, "confidence": 0.847, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 12342, "lane": 0, "type": "tap", "sample": 544261, "beat": [27, 0, 1], "event": "e00078", "piece": "kick", "strength": 0.8, "confidence": 0.8, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 12776, "lane": 0, "type": "tap", "sample": 563410, "beat": [28, 0, 1], "event": "e00082", "piece": "kick", "strength": 0.636, "confidence": 0.636, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 13211, "lane": 0, "type": "tap", "sample": 582603, "beat": [29, 0, 1], "event": "e00085", "piece": "kick", "strength": 0.811, "confidence": 0.811, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 13645, "lane": 0, "type": "tap", "sample": 601765, "beat": [30, 0, 1], "event": "e00088", "piece": "kick", "strength": 0.862, "confidence": 0.862, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 14949, "lane": 0, "type": "tap", "sample": 659263, "beat": [33, 0, 1], "event": "e00097", "piece": "kick", "strength": 0.827, "confidence": 0.827, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 16252, "lane": 0, "type": "tap", "sample": 716710, "beat": [36, 0, 1], "event": "e00106", "piece": "kick", "strength": 0.842, "confidence": 0.842, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 17559, "lane": 0, "type": "tap", "sample": 774353, "beat": [39, 0, 1], "event": "e00115", "piece": "kick", "strength": 0.814, "confidence": 0.814, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 18860, "lane": 0, "type": "tap", "sample": 831737, "beat": [42, 0, 1], "event": "e00123", "piece": "kick", "strength": 0.796, "confidence": 0.796, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 19297, "lane": 0, "type": "tap", "sample": 851006, "beat": [43, 0, 1], "event": "e00128", "piece": "kick", "strength": 0.679, "confidence": 0.679, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 19732, "lane": 0, "type": "tap", "sample": 870189, "beat": [44, 0, 1], "event": "e00131", "piece": "kick", "strength": 0.781, "confidence": 0.781, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 20167, "lane": 0, "type": "tap", "sample": 889346, "beat": [45, 0, 1], "event": "e00134", "piece": "kick", "strength": 0.876, "confidence": 0.876, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 20602, "lane": 0, "type": "tap", "sample": 908538, "beat": [46, 0, 1], "event": "e00138", "piece": "kick", "strength": 0.668, "confidence": 0.668, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 21037, "lane": 0, "type": "tap", "sample": 927710, "beat": [47, 0, 1], "event": "e00141", "piece": "kick", "strength": 0.856, "confidence": 0.856, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 21471, "lane": 0, "type": "tap", "sample": 946878, "beat": [48, 0, 1], "event": "e00144", "piece": "kick", "strength": 0.8, "confidence": 0.8, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 21905, "lane": 0, "type": "tap", "sample": 966029, "beat": [49, 0, 1], "event": "e00148", "piece": "kick", "strength": 0.695, "confidence": 0.695, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 22340, "lane": 0, "type": "tap", "sample": 985208, "beat": [50, 0, 1], "event": "e00151", "piece": "kick", "strength": 0.801, "confidence": 0.801, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 22775, "lane": 0, "type": "tap", "sample": 1004389, "beat": [51, 0, 1], "event": "e00154", "piece": "kick", "strength": 0.866, "confidence": 0.866, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 23210, "lane": 0, "type": "tap", "sample": 1023566, "beat": [52, 0, 1], "event": "e00158", "piece": "kick", "strength": 0.624, "confidence": 0.624, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 23645, "lane": 0, "type": "tap", "sample": 1042757, "beat": [53, 0, 1], "event": "e00161", "piece": "kick", "strength": 0.77, "confidence": 0.77, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 24079, "lane": 0, "type": "tap", "sample": 1061896, "beat": [54, 0, 1], "event": "e00164", "piece": "kick", "strength": 0.872, "confidence": 0.872, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 25383, "lane": 0, "type": "tap", "sample": 1119372, "beat": [57, 0, 1], "event": "e00165", "piece": "kick", "strength": 0.508, "confidence": 0.508, "timing_confidence": 1.0, "on_grid": true}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "drums.kick.expert",
+  "part": "drums",
+  "piece": "kick",
+  "tier": "expert",
+  "level": 9,
+  "difficulty_index": 3,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["kick"]
+  },
+  "source": {
+    "chart": "drums.kick.expert",
+    "selector": "select.split_v1"
+  },
+  "stats": {
+    "notes": 5,
+    "taps": 5,
+    "holds": 0,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 600,
+    "last_ms": 5819,
+    "nps": 0.958,
+    "peak_nps": 1.0,
+    "min_lane_gap_ms": 1304.308,
+    "hold_ms": 0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {"time_ms": 600, "lane": 0, "type": "tap", "sample": 26458, "beat": [0, 0, 1], "event": "e00001", "piece": "kick", "strength": 0.752, "confidence": 0.752, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 1905, "lane": 0, "type": "tap", "sample": 83991, "beat": [3, 0, 1], "event": "e00006", "piece": "kick", "strength": 0.784, "confidence": 0.784, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 3210, "lane": 0, "type": "tap", "sample": 141561, "beat": [6, 0, 1], "event": "e00012", "piece": "kick", "strength": 0.712, "confidence": 0.712, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 4515, "lane": 0, "type": "tap", "sample": 199097, "beat": [9, 0, 1], "event": "e00021", "piece": "kick", "strength": 0.862, "confidence": 0.862, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 5819, "lane": 0, "type": "tap", "sample": 256617, "beat": [12, 0, 1], "event": "e00030", "piece": "kick", "strength": 0.805, "confidence": 0.805, "timing_confidence": 1.0, "on_grid": true}
+  ]
+}

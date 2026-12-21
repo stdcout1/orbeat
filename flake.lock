@@ -1,0 +1,61 @@
+{
+  "nodes": {
+    "godot-mcp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1776382615,
+        "narHash": "sha256-WeGckXIW2DPZ1V3FWU0b4WS2VDPJdyo/+trdoHgj1Pg=",
+        "owner": "Coding-Solo",
+        "repo": "godot-mcp",
+        "rev": "1209744fad78f3998f98c7394fd0f6ef50da5281",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Coding-Solo",
+        "repo": "godot-mcp",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "godot-mcp": "godot-mcp",
+        "nixpkgs": "nixpkgs",
+        "sculta": "sculta"
+      }
+    },
+    "sculta": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797261129,
+        "narHash": "sha256-wARFkwDU2Nafmq8dxznBtT7NU0mPcLVG7RrGdIxtm+I=",
+        "owner": "wrong-nebula",
+        "repo": "sculta",
+        "rev": "bdf85539a2b458ba50e2acd92ec8a15d3bbc048b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wrong-nebula",
+        "repo": "sculta",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

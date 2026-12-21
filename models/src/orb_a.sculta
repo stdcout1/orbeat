@@ -1,0 +1,24 @@
+seed = 31
+spread = 0.62
+# Orbeat orb: a seeded cloud layout. Each puff_* is one sphere of plasma smoke; Godot reads
+# their centers and radii and raymarches a swirling cloud through them. `core` marks the
+# supernova core. Shape lives here; light and motion live in the shaders.
+def puff(i) = icosphere(0.16 + 0.24 * rand(i, seed), subdiv=2)
+  | move(spread * (rand(i, seed + 1) - 0.5) * 2 * rand(i, seed + 4), spread * (rand(i, seed + 2) - 0.5) * 2 * rand(i, seed + 4), spread * (rand(i, seed + 3) - 0.5) * 2 * rand(i, seed + 4))
+  | pivot("center")
+
+core = icosphere(0.12, subdiv=2)
+puff_0 = puff(0)
+puff_1 = puff(1)
+puff_2 = puff(2)
+puff_3 = puff(3)
+puff_4 = puff(4)
+puff_5 = puff(5)
+puff_6 = puff(6)
+puff_7 = puff(7)
+puff_8 = puff(8)
+puff_9 = puff(9)
+puff_10 = puff(10)
+puff_11 = puff(11)
+puff_12 = puff(12)
+puff_13 = puff(13)

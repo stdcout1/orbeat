@@ -1,0 +1,68 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/orb/orb.tscn" id="2"]
+[ext_resource type="Resource" path="res://scenes/orb/orb_a.tres" id="3"]
+[ext_resource type="Resource" path="res://scenes/orb/orb_b.tres" id="4"]
+[ext_resource type="PackedScene" path="res://models/orb_a.glb" id="5"]
+[ext_resource type="PackedScene" path="res://models/orb_b.glb" id="6"]
+
+[ext_resource type="Script" path="res://scripts/stage/orb_stage.gd" id="7"]
+
+[sub_resource type="Environment" id="Environment_stage"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 1
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_white = 6.0
+glow_enabled = true
+glow_levels/1 = 0.3
+glow_levels/2 = 0.6
+glow_levels/3 = 0.5
+glow_levels/4 = 0.2
+glow_levels/5 = 0.0
+glow_intensity = 0.55
+glow_bloom = 0.0
+glow_blend_mode = 0
+glow_hdr_threshold = 1.2
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="World" type="SubViewport" parent="."]
+size = Vector2i(1280, 720)
+msaa_3d = 2
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
+environment = SubResource("Environment_stage")
+
+[node name="Camera3D" type="Camera3D" parent="World"]
+position = Vector3(0, 0, 11)
+current = true
+fov = 34.0
+
+[node name="OrbA" parent="World" instance=ExtResource("2")]
+position = Vector3(-1.75, 0.045, 0)
+rotation = Vector3(0.32, 0.15, 0.14)
+params = ExtResource("3")
+model = ExtResource("5")
+hue0 = 0.88
+
+[node name="OrbB" parent="World" instance=ExtResource("2")]
+position = Vector3(1.75, -0.045, 0)
+rotation = Vector3(-0.03, 0.45, -0.12)
+params = ExtResource("4")
+model = ExtResource("6")
+hue0 = 0.05
+flare_count = 10
+
+[node name="Post" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7")

@@ -1,0 +1,3 @@
+def crown(r, a) = [(r*cos(a + i*pi/4), r*sin(a + i*pi/4)) for i in range(8)]
+smash = loft([(-0.72, crown(0.03, 0.0)), (-0.51, crown(0.215, 0.0)), (-0.38, crown(0.27, pi/8)), (-0.30, crown(0.254, pi/8)), (0, crown(0.009, 0.0))])
+  | scale(1.08, 1.08, 1.58) | flat() | color(1, 0.12, 0.36)

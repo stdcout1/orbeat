@@ -1,0 +1,59 @@
+# Orbeat
+
+Race the length of a song. Steer with **WASD** or the **arrow keys**. Press
+**Space** just as each pearl reaches your core. Catch a double or triple chord
+with one press. The larger pearl gives a bigger boost. The music never speeds
+up. Whoever travels farthest before the track ends wins.
+
+**Flashing lights and fast motion.** Use **X** to toggle the extra boost lens,
+**V** for camera banking, **L** for horizon lights and **G** for coarser scenery.
+**Esc** leaves a race.
+
+## Start a race
+
+Pick a name, difficulty and **Play**. The built-in song,
+[Dawnline](tools/dawnline/README.md), includes four charts.
+Use **+ Import** for a [WAV map ZIP](docs/import.md) and **Maps** to switch songs.
+
+- **Race a friend**. Choose the map and difficulty before hosting. Copy the
+  six-character code and send it privately. Your friends enter the code under
+  **Race a friend**. With 2–16 pilots including the host, launch once all are ready.
+- If a friend needs your imported map, opt in to sharing **before** hosting.
+  They choose **Download and save**. Check the pilot number and name before
+  approving. A name is not proof of identity. Only share files you may distribute.
+  For the built-in track or a matching local copy, nothing needs to transfer.
+- **Find a rival** pairs two pilots with exactly the same local map and tier.
+  No files are exchanged. Quit after the start and you forfeit.
+
+Look at the top right for place, the nearby pilot's side and the distance gap.
+The rail projects the finish distance from the leader's pace. It can move.
+Other orbs pass in 3D and tug on your wake without steering your ship.
+Distance is client-reported with server bounds, not cheat-proof.
+
+## Build
+
+Use Godot 4.7.2 or Nix with flakes on x86-64 Linux.
+
+```sh
+nix run .                          # packaged Linux game
+nix run .#race-server -- --help
+nix build .#web                    # threaded web export in result/
+nix flake check -L
+```
+
+With Git, Python 3.10+, curl and binutils on x86-64 Linux, build portable
+desktop packages from **committed HEAD**:
+
+```sh
+nix shell .#godot -c python3 tools/native/export.py build/desktop dawnline
+```
+
+Extract the whole archive, then launch `orbeat` or `orbeat.exe` beside the
+pack. Browser builds need HTTPS (or localhost for testing), cross-origin
+isolation and WebGL 2. See [deployment](docs/deployment.md) for server setup.
+
+## Notices
+
+Godot [license](licenses/LICENSE.txt) and [third-party notices](licenses/COPYRIGHT.txt).
+Barlow Condensed [font license](scripts/ui/OFL.txt).
+The synthetic m2m conformance fixtures have their [own license](tests/fixtures/m2m/LICENSE).

@@ -1,0 +1,193 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "full.easy",
+  "part": "full",
+  "piece": null,
+  "tier": "easy",
+  "level": 2,
+  "difficulty_index": 0,
+  "time_basis": "grid",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["full"]
+  },
+  "source": {
+    "chart": "easy",
+    "selector": "select.heuristic_v1"
+  },
+  "stats": {
+    "notes": 8,
+    "taps": 8,
+    "holds": 0,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 601,
+    "last_ms": 5818,
+    "nps": 1.5333,
+    "peak_nps": 3.0,
+    "min_lane_gap_ms": 434.785,
+    "hold_ms": 0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [1, 1, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {
+      "time_ms": 601,
+      "lane": 0,
+      "type": "tap",
+      "sample": 26488,
+      "beat": [0, 0, 1],
+      "event": "e00001",
+      "part": "drums",
+      "piece": "kick",
+      "strength": 0.752,
+      "confidence": 0.752,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00000"],
+      "from": {
+        "map": "drums.easy",
+        "event": "e00001"
+      }
+    },
+    {
+      "time_ms": 1905,
+      "lane": 0,
+      "type": "tap",
+      "sample": 84010,
+      "beat": [3, 0, 1],
+      "event": "e00006",
+      "part": "drums",
+      "piece": "kick",
+      "strength": 0.784,
+      "confidence": 0.784,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00005"],
+      "from": {
+        "map": "drums.easy",
+        "event": "e00006"
+      }
+    },
+    {
+      "time_ms": 3209,
+      "lane": 0,
+      "type": "tap",
+      "sample": 141531,
+      "beat": [6, 0, 1],
+      "event": "e00012",
+      "part": "drums",
+      "piece": "kick",
+      "strength": 0.712,
+      "confidence": 0.712,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00011"],
+      "from": {
+        "map": "drums.easy",
+        "event": "e00012"
+      }
+    },
+    {
+      "time_ms": 3644,
+      "lane": 0,
+      "type": "tap",
+      "sample": 160705,
+      "beat": [7, 0, 1],
+      "event": "e00015",
+      "part": "drums",
+      "piece": "snare",
+      "strength": 0.906,
+      "confidence": 0.906,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00014"],
+      "from": {
+        "map": "drums.easy",
+        "event": "e00015"
+      }
+    },
+    {
+      "time_ms": 4514,
+      "lane": 0,
+      "type": "tap",
+      "sample": 199053,
+      "beat": [9, 0, 1],
+      "event": "e00021",
+      "part": "drums",
+      "piece": "kick",
+      "strength": 0.862,
+      "confidence": 0.862,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00020"],
+      "from": {
+        "map": "drums.easy",
+        "event": "e00021"
+      }
+    },
+    {
+      "time_ms": 4948,
+      "lane": 0,
+      "type": "tap",
+      "sample": 218227,
+      "beat": [10, 0, 1],
+      "event": "e00024",
+      "part": "drums",
+      "piece": "snare",
+      "strength": 0.825,
+      "confidence": 0.825,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00023"],
+      "from": {
+        "map": "drums.easy",
+        "event": "e00024"
+      }
+    },
+    {
+      "time_ms": 5383,
+      "lane": 0,
+      "type": "tap",
+      "sample": 237401,
+      "beat": [11, 0, 1],
+      "event": "e00027",
+      "part": "drums",
+      "piece": "snare",
+      "strength": 0.903,
+      "confidence": 0.903,
+      "timing_confidence": 0.996,
+      "on_grid": true,
+      "merged": ["e00026"],
+      "from": {
+        "map": "drums.easy",
+        "event": "e00027"
+      }
+    },
+    {
+      "time_ms": 5818,
+      "lane": 0,
+      "type": "tap",
+      "sample": 256575,
+      "beat": [12, 0, 1],
+      "event": "e00030",
+      "part": "drums",
+      "piece": "kick",
+      "strength": 0.805,
+      "confidence": 0.805,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00029"],
+      "from": {
+        "map": "drums.easy",
+        "event": "e00030"
+      }
+    }
+  ]
+}

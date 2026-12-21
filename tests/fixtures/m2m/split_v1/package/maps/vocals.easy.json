@@ -1,0 +1,44 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "vocals.easy",
+  "part": "vocals",
+  "piece": null,
+  "tier": "easy",
+  "level": 2,
+  "difficulty_index": 0,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["vocals"]
+  },
+  "source": {
+    "chart": "vocals.easy",
+    "selector": "select.split_v1"
+  },
+  "stats": {
+    "notes": 3,
+    "taps": 1,
+    "holds": 2,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 3208,
+    "last_ms": 5381,
+    "nps": 1.3805,
+    "peak_nps": 2.0,
+    "min_lane_gap_ms": 868.776,
+    "hold_ms": 872.472,
+    "density": {
+      "window_ms": 1000,
+      "counts": [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {"time_ms": 3208, "lane": 0, "type": "hold", "end_time_ms": 3644, "sample": 141468, "end_sample": 160705, "beat": [6, 0, 1], "end_beat": [7, 0, 1], "event": "v00177", "pitch": 69, "strength": 0.788, "confidence": 0.94, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109]},
+    {"time_ms": 4512, "lane": 0, "type": "hold", "end_time_ms": 4948, "sample": 198988, "end_sample": 218227, "beat": [9, 0, 1], "end_beat": [10, 0, 1], "event": "v00186", "pitch": 65, "strength": 0.756, "confidence": 0.871, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109]},
+    {"time_ms": 5381, "lane": 0, "type": "tap", "sample": 237301, "beat": [11, 0, 1], "event": "v00193", "pitch": 77, "strength": 0.363, "confidence": 0.722, "timing_confidence": 0.3, "on_grid": true}
+  ]
+}

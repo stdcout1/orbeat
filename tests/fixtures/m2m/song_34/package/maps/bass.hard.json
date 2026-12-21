@@ -1,0 +1,98 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "bass.hard",
+  "part": "bass",
+  "piece": null,
+  "tier": "hard",
+  "level": 7,
+  "difficulty_index": 2,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 5,
+    "scheme": "pitch_rank"
+  },
+  "source": {
+    "chart": "bass.hard",
+    "selector": "select.split_v1"
+  },
+  "stats": {
+    "notes": 44,
+    "taps": 27,
+    "holds": 17,
+    "chords": 9,
+    "lanes_used": 5,
+    "first_ms": 3208,
+    "last_ms": 23208,
+    "nps": 2.2,
+    "peak_nps": 5.0,
+    "min_lane_gap_ms": 432.336,
+    "hold_ms": 7434.286,
+    "density": {
+      "window_ms": 1000,
+      "counts": [0, 0, 0, 2, 3, 1, 2, 3, 1, 4, 0, 2, 4, 2, 3, 2, 2, 3, 1, 2, 3, 1, 2, 1, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [
+    {
+      "check": "hold_release",
+      "severity": "info",
+      "count": 8,
+      "detail": "a note starts on a hold's lane less than 60 ms after the hold ends, or on its end beat: release and press (nearly) coincide",
+      "examples": [
+        {"time_ms": 7555, "lane": 0, "hold_ms": 7120, "from_end_ms": -2.608},
+        {"time_ms": 15381, "lane": 0, "hold_ms": 14946, "from_end_ms": -2.2},
+        {"time_ms": 17989, "lane": 0, "hold_ms": 17555, "from_end_ms": -2.494},
+        {"time_ms": 4946, "lane": 1, "hold_ms": 4512, "from_end_ms": -2.336},
+        {"time_ms": 6250, "lane": 1, "hold_ms": 5817, "from_end_ms": -2.54}
+      ]
+    }
+  ],
+  "notes": [
+    {"time_ms": 3208, "lane": 2, "type": "hold", "end_time_ms": 3644, "sample": 141468, "end_sample": 160705, "beat": [6, 0, 1], "end_beat": [7, 0, 1], "event": "e00177", "pitch": 45, "strength": 0.788, "confidence": 0.94, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [114, 0], "end_kind": "808"},
+    {"time_ms": 3642, "lane": 2, "type": "hold", "end_time_ms": 4079, "sample": 160598, "end_sample": 179879, "beat": [7, 0, 1], "end_beat": [8, 0, 1], "event": "e00181", "pitch": 45, "strength": 0.799, "confidence": 0.909, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 4512, "lane": 1, "type": "hold", "end_time_ms": 4948, "sample": 198988, "end_sample": 218227, "beat": [9, 0, 1], "end_beat": [10, 0, 1], "event": "e00186", "pitch": 41, "strength": 0.756, "confidence": 0.871, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [114, 0], "end_kind": "808"},
+    {"time_ms": 4946, "lane": 1, "type": "hold", "end_time_ms": 5383, "sample": 218124, "end_sample": 237401, "beat": [10, 0, 1], "end_beat": [11, 0, 1], "event": "e00188", "pitch": 41, "strength": 0.741, "confidence": 0.751, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 4946, "lane": 3, "type": "tap", "sample": 218124, "beat": [10, 0, 1], "event": "e00189", "pitch": 53, "strength": 0.351, "confidence": 0.719, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 5817, "lane": 1, "type": "hold", "end_time_ms": 6253, "sample": 256517, "end_sample": 275749, "beat": [12, 0, 1], "end_beat": [13, 0, 1], "event": "e00196", "pitch": 48, "strength": 0.796, "confidence": 0.96, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [114, 0], "end_kind": "808"},
+    {"time_ms": 6250, "lane": 1, "type": "hold", "end_time_ms": 6688, "sample": 275637, "end_sample": 294923, "beat": [13, 0, 1], "end_beat": [14, 0, 1], "event": "e00199", "pitch": 48, "strength": 0.788, "confidence": 0.915, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 6250, "lane": 3, "type": "tap", "sample": 275637, "beat": [13, 0, 1], "event": "e00200", "pitch": 60, "strength": 0.336, "confidence": 0.716, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 7120, "lane": 0, "type": "hold", "end_time_ms": 7557, "sample": 314002, "end_sample": 333271, "beat": [15, 0, 1], "end_beat": [16, 0, 1], "event": "e00206", "pitch": 43, "strength": 0.788, "confidence": 0.926, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [114, 0], "end_kind": "808"},
+    {"time_ms": 7555, "lane": 0, "type": "hold", "end_time_ms": 7992, "sample": 333156, "end_sample": 352445, "beat": [16, 0, 1], "end_beat": [17, 0, 1], "event": "e00210", "pitch": 43, "strength": 0.787, "confidence": 0.875, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 7555, "lane": 2, "type": "tap", "sample": 333156, "beat": [16, 0, 1], "event": "e00211", "pitch": 55, "strength": 0.38, "confidence": 0.673, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 8424, "lane": 1, "type": "tap", "sample": 371492, "beat": [18, 0, 1], "event": "e00214", "pitch": 45, "strength": 0.755, "confidence": 0.935, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 9296, "lane": 1, "type": "tap", "sample": 409943, "beat": [20, 0, 1], "event": "e00228", "pitch": 45, "strength": 0.749, "confidence": 0.94, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 9502, "lane": 3, "type": "tap", "sample": 419044, "beat": [20, 1, 2], "event": "e00231", "pitch": 57, "strength": 0.705, "confidence": 0.974, "timing_confidence": 0.3, "on_grid": true, "merged": ["e00230"]},
+    {"time_ms": 9502, "lane": 4, "type": "tap", "sample": 419044, "beat": [20, 1, 2], "event": "e00233", "pitch": 69, "strength": 0.373, "confidence": 0.862, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 9731, "lane": 0, "type": "tap", "sample": 429146, "beat": [21, 0, 1], "event": "e00237", "pitch": 41, "strength": 0.643, "confidence": 0.924, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 11034, "lane": 1, "type": "tap", "sample": 486611, "beat": [24, 0, 1], "event": "e00253", "pitch": 48, "strength": 0.767, "confidence": 0.963, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 11905, "lane": 1, "type": "tap", "sample": 525026, "beat": [26, 0, 1], "event": "e00267", "pitch": 48, "strength": 0.674, "confidence": 0.966, "timing_confidence": 0.95, "on_grid": true},
+    {"time_ms": 12339, "lane": 0, "type": "tap", "sample": 544162, "beat": [27, 0, 1], "event": "e00270", "pitch": 43, "strength": 0.744, "confidence": 0.951, "timing_confidence": 0.996, "on_grid": true},
+    {"time_ms": 12546, "lane": 3, "type": "tap", "sample": 553294, "beat": [27, 1, 2], "event": "e00274", "pitch": 55, "strength": 0.81, "confidence": 0.966, "timing_confidence": 0.3, "on_grid": true, "merged": ["e00273"]},
+    {"time_ms": 12546, "lane": 4, "type": "tap", "sample": 553294, "beat": [27, 1, 2], "event": "e00275", "pitch": 67, "strength": 0.397, "confidence": 0.842, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 12775, "lane": 0, "type": "tap", "sample": 563374, "beat": [28, 0, 1], "event": "e00278", "pitch": 43, "strength": 0.748, "confidence": 0.917, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 13210, "lane": 0, "type": "tap", "sample": 582558, "beat": [29, 0, 1], "event": "e00285", "pitch": 43, "strength": 0.743, "confidence": 0.924, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 13644, "lane": 1, "type": "hold", "end_time_ms": 14079, "sample": 601706, "end_sample": 620879, "beat": [30, 0, 1], "end_beat": [31, 0, 1], "event": "e00291", "pitch": 45, "strength": 0.789, "confidence": 0.921, "timing_confidence": 1.0, "on_grid": true, "release_window_ms": [114, 0], "end_kind": "808"},
+    {"time_ms": 14076, "lane": 1, "type": "hold", "end_time_ms": 14514, "sample": 620772, "end_sample": 640053, "beat": [31, 0, 1], "end_beat": [32, 0, 1], "event": "e00295", "pitch": 45, "strength": 0.811, "confidence": 0.929, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 14076, "lane": 3, "type": "tap", "sample": 620772, "beat": [31, 0, 1], "event": "e00296", "pitch": 57, "strength": 0.357, "confidence": 0.74, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 14946, "lane": 0, "type": "hold", "end_time_ms": 15383, "sample": 659106, "end_sample": 678401, "beat": [33, 0, 1], "end_beat": [34, 0, 1], "event": "e00302", "pitch": 41, "strength": 0.756, "confidence": 0.883, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [114, 0], "end_kind": "808"},
+    {"time_ms": 15381, "lane": 0, "type": "hold", "end_time_ms": 15818, "sample": 678304, "end_sample": 697575, "beat": [34, 0, 1], "end_beat": [35, 0, 1], "event": "e00304", "pitch": 41, "strength": 0.732, "confidence": 0.844, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 15381, "lane": 2, "type": "tap", "sample": 678304, "beat": [34, 0, 1], "event": "e00305", "pitch": 53, "strength": 0.363, "confidence": 0.696, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 16251, "lane": 2, "type": "hold", "end_time_ms": 16688, "sample": 716675, "end_sample": 735923, "beat": [36, 0, 1], "end_beat": [37, 0, 1], "event": "e00310", "pitch": 48, "strength": 0.789, "confidence": 0.964, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [114, 0], "end_kind": "808"},
+    {"time_ms": 16685, "lane": 2, "type": "hold", "end_time_ms": 17122, "sample": 735807, "end_sample": 755097, "beat": [37, 0, 1], "end_beat": [38, 0, 1], "event": "e00315", "pitch": 48, "strength": 0.788, "confidence": 0.914, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 17555, "lane": 0, "type": "hold", "end_time_ms": 17992, "sample": 774161, "end_sample": 793445, "beat": [39, 0, 1], "end_beat": [40, 0, 1], "event": "e00320", "pitch": 43, "strength": 0.782, "confidence": 0.926, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [114, 0], "end_kind": "808"},
+    {"time_ms": 17989, "lane": 0, "type": "hold", "end_time_ms": 18427, "sample": 793335, "end_sample": 812618, "beat": [40, 0, 1], "end_beat": [41, 0, 1], "event": "e00325", "pitch": 43, "strength": 0.785, "confidence": 0.885, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 17989, "lane": 3, "type": "tap", "sample": 793335, "beat": [40, 0, 1], "event": "e00326", "pitch": 55, "strength": 0.366, "confidence": 0.713, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 18858, "lane": 1, "type": "tap", "sample": 831648, "beat": [42, 0, 1], "event": "e00332", "pitch": 45, "strength": 0.753, "confidence": 0.931, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 19296, "lane": 1, "type": "tap", "sample": 850937, "beat": [43, 0, 1], "event": "e00341", "pitch": 45, "strength": 0.742, "confidence": 0.926, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 19731, "lane": 1, "type": "tap", "sample": 870151, "beat": [44, 0, 1], "event": "e00349", "pitch": 45, "strength": 0.756, "confidence": 0.944, "timing_confidence": 1.0, "on_grid": true},
+    {"time_ms": 20165, "lane": 0, "type": "tap", "sample": 889290, "beat": [45, 0, 1], "event": "e00362", "pitch": 41, "strength": 0.649, "confidence": 0.924, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 20373, "lane": 2, "type": "hold", "end_time_ms": 20818, "sample": 898458, "end_sample": 918075, "beat": [45, 1, 2], "end_beat": [46, 1, 2], "event": "e00364", "pitch": 53, "strength": 0.647, "confidence": 0.938, "timing_confidence": 0.3, "on_grid": true, "release_window_ms": [109, 109], "end_kind": "bass_note"},
+    {"time_ms": 20373, "lane": 4, "type": "tap", "sample": 898458, "beat": [45, 1, 2], "event": "e00365", "pitch": 65, "strength": 0.365, "confidence": 0.789, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 21469, "lane": 2, "type": "tap", "sample": 946787, "beat": [48, 0, 1], "event": "e00385", "pitch": 48, "strength": 0.653, "confidence": 0.96, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 22773, "lane": 1, "type": "tap", "sample": 1004296, "beat": [51, 0, 1], "event": "e00409", "pitch": 43, "strength": 0.631, "confidence": 0.931, "timing_confidence": 0.986, "on_grid": true},
+    {"time_ms": 22983, "lane": 3, "type": "tap", "sample": 1013535, "beat": [51, 1, 2], "event": "e00410", "pitch": 55, "strength": 0.709, "confidence": 0.876, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 23208, "lane": 1, "type": "tap", "sample": 1023464, "beat": [52, 0, 1], "event": "e00418", "pitch": 43, "strength": 0.656, "confidence": 0.936, "timing_confidence": 0.3, "on_grid": true}
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "full.expert",
+  "part": "full",
+  "piece": null,
+  "tier": "expert",
+  "level": 9,
+  "difficulty_index": 3,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["full"]
+  },
+  "source": {
+    "chart": "expert",
+    "selector": "select.split_v1"
+  },
+  "stats": {
+    "notes": 19,
+    "taps": 18,
+    "holds": 1,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 600,
+    "last_ms": 5817,
+    "nps": 3.6421,
+    "peak_nps": 5.0,
+    "min_lane_gap_ms": 215.533,
+    "hold_ms": 436.1,
+    "density": {
+      "window_ms": 1000,
+      "counts": [1, 3, 2, 4, 5, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {
+      "time_ms": 600,
+      "lane": 0,
+      "type": "tap",
+      "sample": 26456,
+      "beat": [0, 0, 1],
+      "event": "e00000",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.717,
+      "confidence": 0.717,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00001"],
+      "from": {
+        "map": "drums.expert",
+        "event": "e00000"
+      }
+    },
+    {
+      "time_ms": 1035,
+      "lane": 0,
+      "type": "tap",
+      "sample": 45622,
+      "beat": [1, 0, 1],
+      "event": "e00002",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.705,
+      "confidence": 0.705,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00002"
+      }
+    },
+    {
+      "time_ms": 1469,
+      "lane": 0,
+      "type": "tap",
+      "sample": 64799,
+      "beat": [2, 0, 1],
+      "event": "e00004",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.747,
+      "confidence": 0.747,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00004"
+      }
+    },
+    {
+      "time_ms": 1904,
+      "lane": 0,
+      "type": "tap",
+      "sample": 83978,
+      "beat": [3, 0, 1],
+      "event": "e00005",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.818,
+      "confidence": 0.818,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "merged": ["e00006"],
+      "from": {
+        "map": "drums.expert",
+        "event": "e00005"
+      }
+    },
+    {
+      "time_ms": 2339,
+      "lane": 0,
+      "type": "tap",
+      "sample": 103152,
+      "beat": [4, 0, 1],
+      "event": "e00007",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.704,
+      "confidence": 0.704,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00007"
+      }
+    },
+    {
+      "time_ms": 2774,
+      "lane": 0,
+      "type": "tap",
+      "sample": 122331,
+      "beat": [5, 0, 1],
+      "event": "e00009",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.799,
+      "confidence": 0.799,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00009"
+      }
+    },
+    {
+      "time_ms": 3208,
+      "lane": 0,
+      "type": "tap",
+      "sample": 141468,
+      "beat": [6, 0, 1],
+      "event": "e00177",
+      "part": "bass",
+      "pitch": 45,
+      "strength": 0.788,
+      "confidence": 0.94,
+      "timing_confidence": 0.3,
+      "on_grid": true,
+      "merged": ["v00177", "e00011", "e00012"],
+      "from": {
+        "map": "bass.expert",
+        "event": "e00177"
+      }
+    },
+    {
+      "time_ms": 3426,
+      "lane": 0,
+      "type": "tap",
+      "sample": 151093,
+      "beat": [6, 1, 2],
+      "event": "e00013",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.74,
+      "confidence": 0.74,
+      "timing_confidence": 0.997,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00013"
+      }
+    },
+    {
+      "time_ms": 3642,
+      "lane": 0,
+      "type": "tap",
+      "sample": 160598,
+      "beat": [7, 0, 1],
+      "event": "e00181",
+      "part": "bass",
+      "pitch": 45,
+      "strength": 0.799,
+      "confidence": 0.909,
+      "timing_confidence": 0.3,
+      "on_grid": true,
+      "merged": ["v00181", "e00014", "e00015"],
+      "from": {
+        "map": "bass.expert",
+        "event": "e00181"
+      }
+    },
+    {
+      "time_ms": 3861,
+      "lane": 0,
+      "type": "tap",
+      "sample": 170275,
+      "beat": [7, 1, 2],
+      "event": "e00016",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.772,
+      "confidence": 0.772,
+      "timing_confidence": 0.991,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00016"
+      }
+    },
+    {
+      "time_ms": 4078,
+      "lane": 0,
+      "type": "tap",
+      "sample": 179842,
+      "beat": [8, 0, 1],
+      "event": "e00017",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.758,
+      "confidence": 0.758,
+      "timing_confidence": 0.998,
+      "on_grid": true,
+      "merged": ["e00018", "e00182", "e00183", "v00182", "v00183"],
+      "from": {
+        "map": "drums.expert",
+        "event": "e00017"
+      }
+    },
+    {
+      "time_ms": 4296,
+      "lane": 0,
+      "type": "tap",
+      "sample": 189449,
+      "beat": [8, 1, 2],
+      "event": "e00019",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.758,
+      "confidence": 0.758,
+      "timing_confidence": 0.993,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00019"
+      }
+    },
+    {
+      "time_ms": 4512,
+      "lane": 0,
+      "type": "tap",
+      "sample": 198988,
+      "beat": [9, 0, 1],
+      "event": "e00186",
+      "part": "bass",
+      "pitch": 41,
+      "strength": 0.756,
+      "confidence": 0.871,
+      "timing_confidence": 0.3,
+      "on_grid": true,
+      "merged": ["v00186", "e00020", "e00021"],
+      "from": {
+        "map": "bass.expert",
+        "event": "e00186"
+      }
+    },
+    {
+      "time_ms": 4730,
+      "lane": 0,
+      "type": "tap",
+      "sample": 208610,
+      "beat": [9, 1, 2],
+      "event": "e00022",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.808,
+      "confidence": 0.808,
+      "timing_confidence": 0.997,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00022"
+      }
+    },
+    {
+      "time_ms": 4946,
+      "lane": 0,
+      "type": "tap",
+      "sample": 218124,
+      "beat": [10, 0, 1],
+      "event": "e00188",
+      "part": "bass",
+      "pitch": 41,
+      "strength": 0.741,
+      "confidence": 0.751,
+      "timing_confidence": 0.3,
+      "on_grid": true,
+      "merged": ["v00188", "e00023", "e00024", "e00189", "v00189"],
+      "from": {
+        "map": "bass.expert",
+        "event": "e00188"
+      }
+    },
+    {
+      "time_ms": 5166,
+      "lane": 0,
+      "type": "tap",
+      "sample": 227802,
+      "beat": [10, 1, 2],
+      "event": "e00025",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.762,
+      "confidence": 0.762,
+      "timing_confidence": 0.99,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00025"
+      }
+    },
+    {
+      "time_ms": 5382,
+      "lane": 0,
+      "type": "tap",
+      "sample": 237361,
+      "beat": [11, 0, 1],
+      "event": "e00026",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.864,
+      "confidence": 0.864,
+      "timing_confidence": 0.998,
+      "on_grid": true,
+      "merged": ["e00027", "e00192", "e00193", "v00192", "v00193"],
+      "from": {
+        "map": "drums.expert",
+        "event": "e00026"
+      }
+    },
+    {
+      "time_ms": 5600,
+      "lane": 0,
+      "type": "tap",
+      "sample": 246971,
+      "beat": [11, 1, 2],
+      "event": "e00028",
+      "part": "drums",
+      "piece": "hihat",
+      "strength": 0.793,
+      "confidence": 0.793,
+      "timing_confidence": 0.996,
+      "on_grid": true,
+      "from": {
+        "map": "drums.expert",
+        "event": "e00028"
+      }
+    },
+    {
+      "time_ms": 5817,
+      "lane": 0,
+      "type": "hold",
+      "end_time_ms": 6253,
+      "sample": 256517,
+      "end_sample": 275749,
+      "beat": [12, 0, 1],
+      "end_beat": [13, 0, 1],
+      "event": "e00196",
+      "part": "bass",
+      "pitch": 48,
+      "strength": 0.796,
+      "confidence": 0.96,
+      "timing_confidence": 0.3,
+      "on_grid": true,
+      "merged": ["v00196", "e00029", "e00030"],
+      "from": {
+        "map": "bass.expert",
+        "event": "e00196"
+      },
+      "release_window_ms": [114, 114],
+      "end_kind": "808"
+    }
+  ]
+}

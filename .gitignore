@@ -1,0 +1,26 @@
+# Godot
+.godot/
+/android/
+*.translation
+export_credentials.cfg
+.mono/
+data_*/
+mono_crash.*.json
+
+# Private listening tests
+/more/*.webm
+/more/*.mkv
+
+# Build output
+/build/
+result
+result-*
+
+# direnv
+.env
+.envrc
+.env.*
+__pycache__/
+*.pyc
+.direnv/
+/models/drafts/*/out/

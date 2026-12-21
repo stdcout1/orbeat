@@ -1,0 +1,179 @@
+class_name RaceRun
+extends Node
+
+signal completed
+
+const LEAD_MS := 3000
+
+var song := SongStage.new()
+var flight := RaceFlight.new()
+var hud := RaceHud.new()
+var shards := ShardField.new()
+var sound := OrbitSound.new()
+var pack := RacePack.new()
+
+var _course := RaceCourse.new()
+var _wave := Strike.new()
+var _current := StarCurrent.new()
+var _view: FlightView
+var _selection: SongLibrary.Course
+var _stage: OrbStage
+var _orb: Orb
+var _rest: Basis
+var _world: SongWorld
+var _hue: float
+var _started := false
+var _ms := -INF
+
+
+func _ready() -> void:
+	add_child(song)
+	add_child(sound)
+	add_child(pack)
+	add_child(_course)
+	add_child(hud)
+	_course.hide()
+	song.clock.finished.connect(_finish)
+
+
+func prepare(
+	selection: SongLibrary.Course, stage: OrbStage, camera: Camera3D, orb: Orb, hue: float
+) -> void:
+	_selection = selection
+	_stage = stage
+	_orb = orb
+	_rest = orb.basis.orthonormalized()
+	_hue = hue
+	var package := selection.package
+	var directory := (
+		SongLibrary.BUILTIN.get_base_dir() if selection.package_dir == SongLibrary.BUILTIN else ""
+	)
+	_world = SongWorld.build(package, directory, [], selection.chart)
+	_course.configure(package, _world, stage.course_eye)
+	var times := ChartShards.race_times(selection.chart)
+	flight.configure(times, package.duration_ms, _course.sample)
+	_view = FlightView.new(camera)
+	stage.course_eye.get_viewport().add_child(_current)
+	_current.build(_course.path, _world.fingerprint.tone)
+	_current.hide()
+	camera.get_viewport().add_child(_wave)
+	camera.get_viewport().add_child(shards)
+	shards.configure_solo(selection.chart, hue, times)
+	flight.weight = shards.solo_mass
+	sound.configure(selection.chart, _world, package.timing)
+	hud.configure(selection, flight, times)
+
+
+func join_pack(camera: Camera3D, id: int, seats: Array) -> void:
+	for seat: Dictionary in seats:
+		if seat.id == id:
+			_hue = seat.hue / 360.0
+	hud.pilots = seats.size()
+	pack.configure(camera, hud, id, seats, _selection.package.duration_ms)
+
+
+func start(lead_ms: int) -> void:
+	sound.enter(_world.fingerprint.trip)
+	song.clock.player.volume_linear = 0.61
+	song.clock.lead_in_ms = lead_ms
+	song.start_stream(_selection.stream, [_orb], _selection.package.timing)
+	_orb.scale = Vector3.ONE
+	_course.show()
+	_current.show()
+	_started = true
+	_step(song.clock.song_ms, false)
+	print("Race started: %s, %s" % [_selection.title, _selection.map_id])
+
+
+func stop() -> void:
+	_started = false
+	song.clock.stop()
+	sound.stop()
+	pack.stop()
+	song.music_energy.targets.clear()
+	_course.hide()
+	hud.hide()
+	shards.hide()
+	_wave.hide()
+	_current.hide()
+	_orb.absorb([], Basis.IDENTITY, 0.0)
+	_stage._lens.set_shader_parameter(&"surge", 0.0)
+	_orb.basis = _rest
+	_view.reset()
+
+
+func _exit_tree() -> void:
+	for visual in [shards, _wave, _current]:
+		if is_instance_valid(visual):
+			visual.queue_free()
+
+
+func _input(event: InputEvent) -> void:
+	if not _started or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_V:
+		_view.momentum = not _view.momentum
+	if event.keycode == KEY_X:
+		_view.soft_lens = not _view.soft_lens
+	if event.keycode == KEY_L:
+		_stage.cities = not _stage.cities
+	if event.keycode == KEY_G:
+		_stage.coarse = not _stage.coarse
+	if event.keycode == KEY_SPACE:
+		get_viewport().set_input_as_handled()
+		_step(song.clock.input_ms(), true)
+
+
+func _steer() -> Vector2:
+	var left := Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)
+	var right := Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
+	var up := Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+	var down := Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
+	return Vector2(int(right) - int(left), int(up) - int(down))
+
+
+func _process(_delta: float) -> void:
+	if _started:
+		_step(song.clock.song_ms, false)
+
+
+func _finish() -> void:
+	if _started:
+		_step(_selection.package.duration_ms, false)
+
+
+func _step(ms: float, press: bool) -> void:
+	_ms = maxf(_ms, ms)
+	for event in flight.advance(_ms, _steer(), press):
+		var pearl: ShardField.Pearl
+		if event.time_ms >= 0:
+			pearl = shards.judge_solo(event.time_ms, event.kind != "miss", event.at_ms)
+		if _ms - event.at_ms < 80.0:
+			sound.judge(
+				event.kind, event.time_ms, pearl.mass if pearl else 1, pearl.lead if pearl else null
+			)
+		_wave.judge(event)
+		hud.meter.judge(event)
+	sound.travel(_ms, flight, _course.approaching(_ms))
+	var station := _course.path.station(_ms)
+	var local := Vector3(flight.xy.x, flight.xy.y, 0.0)
+	_view.follow(_ms, flight, station)
+	_current.present(_ms, flight.speed01)
+	_orb.transform = station * Transform3D(_rest, local)
+	_course.present(_ms, flight.xy)
+	var pull := flight.pull + pack.present(_ms, station, flight)
+	_orb.set_race(_hue, pull, _course.planet_center, _course.planet_radius, station.basis)
+	shards.transform = station
+	shards.advance_solo(_ms, local)
+	var charge := _wave.present(_ms, _orb.position, _hue)
+	var bloom := flight.bloom(_ms)
+	_orb.absorb(shards.wisps, station.basis, charge * (1.0 + 0.43 * bloom), shards.infusion)
+	_wave.scale *= 1.0 + 0.74 * bloom
+	_stage._lens.set_shader_parameter(&"surge", bloom * 0.42 if _view.soft_lens else 0.0)
+	_stage.heading = -station.basis.z
+	_stage.show_race(_world, _ms, flight.speed01, flight.distance_m)
+	_stage.bend_stars(_course.planet_center, _course.planet_radius, _course.companion)
+	hud.present(_ms)
+	if flight.finished:
+		_started = false
+		completed.emit()

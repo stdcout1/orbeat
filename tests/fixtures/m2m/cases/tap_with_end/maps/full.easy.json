@@ -1,0 +1,44 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "full.easy",
+  "part": "full",
+  "piece": null,
+  "tier": "easy",
+  "level": 2.0,
+  "difficulty_index": 0,
+  "time_basis": "grid",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["full"]
+  },
+  "source": {
+    "chart": "easy",
+    "selector": "selector_heuristic_v1"
+  },
+  "stats": {
+    "notes": 3,
+    "taps": 2,
+    "holds": 1,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 418,
+    "last_ms": 2018,
+    "nps": 1.875,
+    "peak_nps": 2.0,
+    "min_lane_gap_ms": 800.0,
+    "hold_ms": 800.0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {"time_ms": 418, "lane": 0, "type": "tap", "sample": 18432, "beat": [0, 0, 1], "event": "e0000", "part": "drums", "piece": "kick", "strength": 0.95, "confidence": 0.97, "timing_confidence": 0.95, "on_grid": true},
+    {"time_ms": 1218, "lane": 0, "type": "tap", "sample": 53712, "beat": [2, 0, 1], "event": "e0004", "part": "drums", "piece": "kick", "strength": 0.93, "confidence": 0.96, "timing_confidence": 0.9, "on_grid": true},
+    {"time_ms": 2018, "lane": 0, "type": "hold", "end_time_ms": 2818, "sample": 88992, "end_sample": 124272, "beat": [4, 0, 1], "end_beat": [6, 0, 1], "event": "e0006", "part": "vocals", "pitch": 64, "strength": 0.75, "confidence": 0.8, "timing_confidence": 0.5, "on_grid": true, "release_window_ms": [100, 100]}
+  ]
+}

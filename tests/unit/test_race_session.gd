@@ -1,0 +1,203 @@
+extends TestCase
+
+const MAIN := preload("res://scenes/main.tscn")
+
+var scene: Node
+var game: RaceSession
+var now := -1000.0
+
+
+func before_each() -> void:
+	scene = MAIN.instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(scene)
+	game = scene.get_node("Race")
+	game.pilot_file = "user://pilot-test-" + Crypto.new().generate_random_bytes(16).hex_encode()
+	game.menu.configure_pilot("Juno")
+
+
+func after_each() -> void:
+	if FileAccess.file_exists(game.pilot_file):
+		DirAccess.remove_absolute(game.pilot_file)
+	scene.free()
+
+
+func test_title_to_play_to_results_and_replay() -> void:
+	assert_true(game.menu.visible)
+	assert_false(scene.get_node("World/OrbB").is_visible_in_tree())
+	assert_eq(game.selection.map_id, "full.normal")
+	game.menu.select_map.emit("expert")
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	assert_false(game.menu.visible)
+	assert_true(run.hud.visible)
+	assert_true(run.song.clock.song_ms <= -1450.0)
+	assert_eq(run.song.clock.player.pitch_scale, 1.0)
+	assert_eq(FileAccess.get_file_as_string(game.pilot_file), "Juno")
+	assert_eq(game.selection.map_id, "full.expert")
+	run.song.clock.time_provider = func() -> float: return now
+	now = 125
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = KEY_SPACE
+	run._input(event)
+	assert_eq(run.flight.hits, 1)
+	assert_true(run.flight.speed_mps > RaceFlight.CRUISE)
+	event.echo = true
+	run._input(event)
+	assert_eq(run.flight.errors, 0)
+	now = game.selection.package.duration_ms
+	run.song.clock._process(0)
+	run._process(0)
+	assert_eq(run.flight.hits + run.flight.misses, 714)
+	assert_true(run.flight.finished)
+	assert_true(run.flight.distance_m > 0)
+	assert_true(game.race == null)
+	assert_false(run.song.clock.playing)
+	assert_true(game.menu.visible)
+	assert_false(run.shards.visible)
+	assert_eq(scene.get_node("Post").material.get_shader_parameter("race_speed"), -1.0)
+
+	game.menu.back.emit()
+	game.menu.enter.emit("solo", "Juno", "")
+	assert_eq(game.race.flight.distance_m, 0.0)
+	assert_eq(game.race.flight.hits, 0)
+	game.menu.back.emit()
+	assert_true(game.race == null)
+	assert_true(game.menu.visible)
+
+
+func test_tap_sends_a_wave_around_the_orb_but_not_after_an_error_or_exit() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var wave := run._wave
+	assert_false(wave.is_visible_in_tree())
+	var first := ChartShards.race_times(game.selection.chart)[0]
+	run._step(first, true)
+	assert_eq(run.hud.meter.judgement, "PERFECT")
+	var start := wave.scale.x
+	run._step(first + 80, false)
+	assert_true(wave.is_visible_in_tree())
+	assert_true(wave.scale.x > start)
+	assert_eq(wave.global_position, scene.get_node("World/OrbA").global_position)
+	run._step(first + 81, true)
+	assert_eq(run.hud.meter.judgement, "OFF BEAT")
+	assert_false(wave.is_visible_in_tree())
+	game.menu.back.emit()
+	assert_false(wave.is_visible_in_tree())
+
+
+func test_camera_banks_into_motion_and_resets_for_the_title() -> void:
+	var eye: Camera3D = scene.get_node("World/Camera3D")
+	var home := eye.transform
+	var angle := eye.fov
+	var rest: Vector3 = scene.get_node("World/OrbA").rotation
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	run.flight.xy = Vector2(2.5, 1.0)
+	run.flight.pace = RaceFlight.MAX_SPEED
+	run._step(-2500.0, false)
+	var orb: Orb = scene.get_node("World/OrbA")
+	var frame := run._course.path.station(-2500.0)
+	var chase := frame.affine_inverse() * eye.transform
+	assert_true(chase.origin.x > 0 and chase.origin.x < run.flight.xy.x)
+	assert_true(chase.origin.y > 0 and chase.origin.y < run.flight.xy.y)
+	assert_true(absf(chase.basis.get_euler().z) > 0.01)
+	assert_true(eye.fov > angle)
+	var bounds := eye.get_viewport().get_visible_rect()
+	assert_true(bounds.has_point(eye.unproject_position(orb.position)))
+	assert_true(bounds.has_point(eye.unproject_position(frame * Vector3(-4.5, -2.0, 0.0))))
+	var start := orb.position
+	run._step(0, false)
+	assert_true(orb.position.distance_to(start) > 50.0)
+	assert_true(eye.position.distance_to(home.origin) > 0.5)
+	game.menu.back.emit()
+	assert_true(orb.rotation.is_equal_approx(rest))
+	assert_eq(eye.transform, home)
+	assert_almost_eq(eye.fov, angle)
+
+
+func test_star_lens_and_stream_follow_the_same_planet_until_it_passes_the_eye() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var lens: ShaderMaterial = scene.get_node("Post").material
+	var orb: Orb = scene.get_node("World/OrbA")
+	var contact := run._course._wells[1].time_ms
+	run._step(contact - 400, false)
+	var center := run._course.planet_center
+	assert_true(center.z < 0.0)
+	assert_true(lens.get_shader_parameter("flyby_visibility") > 0.9)
+	assert_true(orb.to_global(orb._flares.sink).distance_to(center) < run._course.planet_radius)
+	run._step(contact + 550, false)
+	assert_eq(lens.get_shader_parameter("flyby_visibility"), 0.0)
+	game.menu.back.emit()
+	assert_eq(orb._flares.sink, Vector3.ZERO)
+
+
+func test_passing_between_the_moons_bends_both_sides_and_clears_them_at_once() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var lens: ShaderMaterial = scene.get_node("Post").material
+	for ms in [20125, 23125, 35875]:
+		run._step(ms, false)
+		var moon: Vector3 = lens.get_shader_parameter("companion")
+		var first: Vector2 = lens.get_shader_parameter("flyby_center_uv")
+		assert_true(moon.z > 0)
+		assert_true(absf(first.x - moon.x) > 0.35)
+		assert_true(run._stage.heading.is_equal_approx(-run._course.path.station(ms).basis.z))
+		run._step(ms + 610, false)
+		assert_eq(lens.get_shader_parameter("companion"), Vector3.ZERO)
+		assert_eq(lens.get_shader_parameter("flyby_proximity"), 0.0)
+
+
+func test_gates_stay_at_the_crossing_while_the_camera_approaches() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var course := run._course
+	for crossing: int in [12125, 39125, 67012]:
+		run._step(crossing - 1000, false)
+		var gate := course._gate
+		assert_true(gate.is_visible_in_tree())
+		var world := gate.transform
+		var local := course.path.station(crossing).affine_inverse() * world
+		var center := course._well_at(crossing).center
+		assert_true(local.origin.distance_to(Vector3(center.x, center.y, 0)) < 0.001)
+		run._step(crossing, false)
+		assert_eq(world, gate.transform)
+		assert_eq(course.planet_radius, 0.0)
+		assert_eq(course.sample(crossing, center).contact_id, -1)
+		run._step(crossing + 650, false)
+		assert_false(gate.is_visible_in_tree())
+
+
+func test_fusion_and_passage_leave_the_music_attack_and_lifetime_intact() -> void:
+	var bus := AudioServer.get_bus_index(MusicEnergy.BUS_NAME)
+	var before := AudioServer.get_bus_effect_count(bus) if bus >= 0 else 1
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var first := ChartShards.race_times(game.selection.chart)[0]
+	assert_eq(run.sound._water.wet, 0.0)
+	run._step(first, true)
+	assert_true(run.sound._strikes[0].playing)
+	assert_true(run.sound._fusions[0].playing)
+	assert_eq(run.sound._water.dry, 1.0)
+	var pass_ms := run._course.approaching(0).time_ms
+	run._step(pass_ms - 360, false)
+	assert_false(run.sound._left.playing)
+	run._step(pass_ms - 320, false)
+	assert_true(run.sound._left.playing)
+	assert_eq(run.sound._crossed, pass_ms)
+	run.flight.pace = 60.0
+	run._step(pass_ms - 319, false)
+	assert_true(run.sound._water.wet > 0.04)
+	assert_eq(run.song.clock.player.pitch_scale, 1.0)
+	game.menu.back.emit()
+	assert_false(run.sound._left.playing)
+	assert_eq(
+		AudioServer.get_bus_effect_count(AudioServer.get_bus_index(MusicEnergy.BUS_NAME)), before
+	)
+
+
+func test_bad_invite_returns_to_the_title_without_starting_audio() -> void:
+	game.menu.enter.emit("join", "Juno", "IIIIII")
+	assert_true(game.menu.visible)
+	assert_true(game.race == null)

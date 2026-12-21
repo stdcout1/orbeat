@@ -1,0 +1,26 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "drums.cymbal.normal",
+  "part": "drums",
+  "tier": "normal",
+  "level": 2,
+  "difficulty_index": 0,
+  "time_basis": "grid",
+  "piece": "cymbal",
+  "lanes": {
+    "count": 1,
+    "scheme": "single"
+  },
+  "notes": [
+    {"beat":[78,0,1],"sample":1878000,"time_ms":39125,"type":"hold","lane":0,"part":"drums","event":"cymbal:312:0","strength":0.94,"piece":"cymbal","end_beat":[84,0,1],"end_sample":2022000,"end_time_ms":42125},
+    {"beat":[95,0,1],"sample":2286000,"time_ms":47625,"type":"hold","lane":0,"part":"drums","event":"cymbal:380:0","strength":0.94,"piece":"cymbal","end_beat":[101,0,1],"end_sample":2430000,"end_time_ms":50625},
+    {"beat":[127,0,1],"sample":3054000,"time_ms":63625,"type":"hold","lane":0,"part":"drums","event":"cymbal:508:0","strength":0.94,"piece":"cymbal","end_beat":[133,0,1],"end_sample":3198000,"end_time_ms":66625},
+    {"beat":[159,0,1],"sample":3822000,"time_ms":79625,"type":"hold","lane":0,"part":"drums","event":"cymbal:636:0","strength":0.94,"piece":"cymbal","end_beat":[165,0,1],"end_sample":3966000,"end_time_ms":82625},
+    {"beat":[191,0,1],"sample":4590000,"time_ms":95625,"type":"hold","lane":0,"part":"drums","event":"cymbal:764:0","strength":0.94,"piece":"cymbal","end_beat":[197,0,1],"end_sample":4734000,"end_time_ms":98625},
+    {"beat":[207,0,1],"sample":4974000,"time_ms":103625,"type":"hold","lane":0,"part":"drums","event":"cymbal:828:0","strength":0.94,"piece":"cymbal","end_beat":[213,0,1],"end_sample":5118000,"end_time_ms":106625},
+    {"beat":[239,0,1],"sample":5742000,"time_ms":119625,"type":"hold","lane":0,"part":"drums","event":"cymbal:956:0","strength":0.94,"piece":"cymbal","end_beat":[245,0,1],"end_sample":5886000,"end_time_ms":122625},
+    {"beat":[271,0,1],"sample":6510000,"time_ms":135625,"type":"hold","lane":0,"part":"drums","event":"cymbal:1084:0","strength":0.94,"piece":"cymbal","end_beat":[277,0,1],"end_sample":6654000,"end_time_ms":138625}
+  ]
+}

@@ -1,0 +1,4 @@
+# The leading point is the pivot. Sculta +Z becomes glTF +Y.
+def crown(r, a, x) = [(x + r*cos(a + i*pi/4), 0.72*r*sin(a + i*pi/4)) for i in range(8)]
+slice = loft([(-1.22, crown(0.008, 0.0, -0.065)), (-0.91, crown(0.146, 0.18, -0.03)), (-0.69, crown(0.19, -0.12, 0.0)), (-0.17, crown(0.072, 0.02, 0.012)), (0, crown(0.006, 0.0, 0.0))])
+  | scale(1.08, 1.08, 1.58) | flat() | color(0.1, 0.74, 1)

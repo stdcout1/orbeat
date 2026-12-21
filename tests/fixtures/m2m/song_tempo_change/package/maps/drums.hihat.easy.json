@@ -1,0 +1,45 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "drums.hihat.easy",
+  "part": "drums",
+  "piece": "hihat",
+  "tier": "easy",
+  "level": 2,
+  "difficulty_index": 0,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["hihat"]
+  },
+  "source": {
+    "chart": "drums.easy",
+    "selector": "select.split_v1",
+    "filter": {
+      "piece": "hihat"
+    }
+  },
+  "stats": {
+    "notes": 1,
+    "taps": 1,
+    "holds": 0,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 3599,
+    "last_ms": 3599,
+    "nps": 1.0,
+    "peak_nps": 1.0,
+    "min_lane_gap_ms": null,
+    "hold_ms": 0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {"time_ms": 3599, "lane": 0, "type": "tap", "sample": 158735, "beat": [6, 0, 1], "event": "e00009", "piece": "hihat", "strength": 0.803, "confidence": 0.803, "timing_confidence": 1.0, "on_grid": true}
+  ]
+}

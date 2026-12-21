@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OrbParams" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/orb/orb_params.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+flow_speed = 1.11
+tremble = 0.013
+glow = 1.17
+breath_rate = 0.32
+wobble = 0.19
+lean = 0.52
+distortion = 0.5
+blur = 0.72
+ghost = 0.52
+wisps = 0.69
+seed = 79

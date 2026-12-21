@@ -1,0 +1,67 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "drums.kick.easy",
+  "part": "drums",
+  "piece": "kick",
+  "tier": "easy",
+  "level": 2,
+  "difficulty_index": 0,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 1,
+    "scheme": "single",
+    "names": ["kick"]
+  },
+  "source": {
+    "chart": "drums.easy",
+    "selector": "select.split_v1",
+    "filter": {
+      "piece": "kick"
+    }
+  },
+  "stats": {
+    "notes": 23,
+    "taps": 23,
+    "holds": 0,
+    "chords": 0,
+    "lanes_used": 1,
+    "first_ms": 600,
+    "last_ms": 37691,
+    "nps": 0.6201,
+    "peak_nps": 2.0,
+    "min_lane_gap_ms": 909.138,
+    "hold_ms": 0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {"time_ms": 600, "lane": 0, "type": "tap", "sample": 26450, "beat": [0, 0, 1], "event": "e00001", "piece": "kick", "strength": 0.75, "confidence": 0.75, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00000"]},
+    {"time_ms": 2600, "lane": 0, "type": "tap", "sample": 114661, "beat": [4, 0, 1], "event": "e00007", "piece": "kick", "strength": 0.681, "confidence": 0.681, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00006"]},
+    {"time_ms": 4601, "lane": 0, "type": "tap", "sample": 202899, "beat": [8, 0, 1], "event": "e00012", "piece": "kick", "strength": 0.788, "confidence": 0.788, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00011"]},
+    {"time_ms": 6601, "lane": 0, "type": "tap", "sample": 291105, "beat": [12, 0, 1], "event": "e00025", "piece": "kick", "strength": 0.794, "confidence": 0.794, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00024"]},
+    {"time_ms": 7601, "lane": 0, "type": "tap", "sample": 335218, "beat": [14, 0, 1], "event": "e00031", "piece": "kick", "strength": 0.822, "confidence": 0.822, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00030"]},
+    {"time_ms": 8601, "lane": 0, "type": "tap", "sample": 379326, "beat": [16, 0, 1], "event": "e00037", "piece": "kick", "strength": 0.808, "confidence": 0.808, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00036"]},
+    {"time_ms": 10601, "lane": 0, "type": "tap", "sample": 467512, "beat": [20, 0, 1], "event": "e00049", "piece": "kick", "strength": 0.766, "confidence": 0.766, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00048"]},
+    {"time_ms": 12601, "lane": 0, "type": "tap", "sample": 555690, "beat": [24, 0, 1], "event": "e00062", "piece": "kick", "strength": 0.754, "confidence": 0.754, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00061"]},
+    {"time_ms": 14601, "lane": 0, "type": "tap", "sample": 643899, "beat": [28, 0, 1], "event": "e00082", "piece": "kick", "strength": 0.754, "confidence": 0.754, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00081"]},
+    {"time_ms": 15601, "lane": 0, "type": "tap", "sample": 688007, "beat": [30, 0, 1], "event": "e00092", "piece": "kick", "strength": 0.761, "confidence": 0.761, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00091"]},
+    {"time_ms": 16601, "lane": 0, "type": "tap", "sample": 732119, "beat": [32, 0, 1], "event": "e00102", "piece": "kick", "strength": 0.725, "confidence": 0.725, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00101"]},
+    {"time_ms": 18601, "lane": 0, "type": "tap", "sample": 820302, "beat": [36, 0, 1], "event": "e00124", "piece": "kick", "strength": 0.643, "confidence": 0.643, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00123"]},
+    {"time_ms": 20601, "lane": 0, "type": "tap", "sample": 908521, "beat": [40, 0, 1], "event": "e00147", "piece": "kick", "strength": 0.798, "confidence": 0.798, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00146"]},
+    {"time_ms": 22601, "lane": 0, "type": "tap", "sample": 996715, "beat": [44, 0, 1], "event": "e00160", "piece": "kick", "strength": 0.808, "confidence": 0.808, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00159"]},
+    {"time_ms": 24601, "lane": 0, "type": "tap", "sample": 1084920, "beat": [48, 0, 1], "event": "e00172", "piece": "kick", "strength": 0.807, "confidence": 0.807, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00171"]},
+    {"time_ms": 26601, "lane": 0, "type": "tap", "sample": 1173117, "beat": [52, 0, 1], "event": "e00184", "piece": "kick", "strength": 0.796, "confidence": 0.796, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00183"]},
+    {"time_ms": 28601, "lane": 0, "type": "tap", "sample": 1261298, "beat": [56, 0, 1], "event": "e00197", "piece": "kick", "strength": 0.74, "confidence": 0.74, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00196"]},
+    {"time_ms": 30419, "lane": 0, "type": "tap", "sample": 1341484, "beat": [60, 0, 1], "event": "e00218", "piece": "kick", "strength": 0.701, "confidence": 0.701, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00217"]},
+    {"time_ms": 31329, "lane": 0, "type": "tap", "sample": 1381591, "beat": [62, 0, 1], "event": "e00228", "piece": "kick", "strength": 0.723, "confidence": 0.723, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00227"]},
+    {"time_ms": 32238, "lane": 0, "type": "tap", "sample": 1421684, "beat": [64, 0, 1], "event": "e00238", "piece": "kick", "strength": 0.772, "confidence": 0.772, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00237"]},
+    {"time_ms": 34056, "lane": 0, "type": "tap", "sample": 1501858, "beat": [68, 0, 1], "event": "e00258", "piece": "kick", "strength": 0.685, "confidence": 0.685, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00257"]},
+    {"time_ms": 35874, "lane": 0, "type": "tap", "sample": 1582034, "beat": [72, 0, 1], "event": "e00281", "piece": "kick", "strength": 0.731, "confidence": 0.731, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00280"]},
+    {"time_ms": 37691, "lane": 0, "type": "tap", "sample": 1662163, "beat": [76, 0, 1], "event": "e00283", "piece": "kick", "strength": 0.65, "confidence": 0.65, "timing_confidence": 1.0, "on_grid": true, "merged": ["e00282"]}
+  ]
+}

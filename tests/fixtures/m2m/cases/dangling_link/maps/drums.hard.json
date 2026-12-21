@@ -1,0 +1,454 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "drums.hard",
+  "part": "drums",
+  "piece": null,
+  "tier": "hard",
+  "level": 7,
+  "difficulty_index": 2,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 5,
+    "scheme": "drum_kit",
+    "names": ["kick", "snare", "hihat", "tom", "cymbal"]
+  },
+  "source": {
+    "chart": "drums.hard",
+    "selector": "select.split_v1"
+  },
+  "stats": {
+    "notes": 24,
+    "taps": 23,
+    "holds": 1,
+    "chords": 0,
+    "lanes_used": 3,
+    "first_ms": 600,
+    "last_ms": 5819,
+    "nps": 4.5985,
+    "peak_nps": 8.0,
+    "min_lane_gap_ms": 216.757,
+    "hold_ms": 434.104,
+    "density": {
+      "window_ms": 1000,
+      "counts": [2, 4, 1, 4, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {
+      "time_ms": 600,
+      "lane": 2,
+      "type": "tap",
+      "sample": 26456,
+      "beat": [0, 0, 1],
+      "event": "e00000",
+      "piece": "hihat",
+      "strength": 0.717,
+      "confidence": 0.717,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00000"
+      }
+    },
+    {
+      "time_ms": 600,
+      "lane": 0,
+      "type": "tap",
+      "sample": 26458,
+      "beat": [0, 0, 1],
+      "event": "e00001",
+      "piece": "kick",
+      "strength": 0.752,
+      "confidence": 0.752,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.kick.hard",
+        "event": "e00001"
+      }
+    },
+    {
+      "time_ms": 1035,
+      "lane": 2,
+      "type": "tap",
+      "sample": 45622,
+      "beat": [1, 0, 1],
+      "event": "e00002",
+      "piece": "hihat",
+      "strength": 0.705,
+      "confidence": 0.705,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00002"
+      }
+    },
+    {
+      "time_ms": 1469,
+      "lane": 2,
+      "type": "tap",
+      "sample": 64799,
+      "beat": [2, 0, 1],
+      "event": "e00004",
+      "piece": "hihat",
+      "strength": 0.747,
+      "confidence": 0.747,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00004"
+      }
+    },
+    {
+      "time_ms": 1904,
+      "lane": 2,
+      "type": "tap",
+      "sample": 83978,
+      "beat": [3, 0, 1],
+      "event": "e00005",
+      "piece": "hihat",
+      "strength": 0.818,
+      "confidence": 0.818,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00005"
+      }
+    },
+    {
+      "time_ms": 1905,
+      "lane": 0,
+      "type": "tap",
+      "sample": 83991,
+      "beat": [3, 0, 1],
+      "event": "e00006",
+      "piece": "kick",
+      "strength": 0.784,
+      "confidence": 0.784,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.kick.hard",
+        "event": "e00006"
+      }
+    },
+    {
+      "time_ms": 2774,
+      "lane": 2,
+      "type": "tap",
+      "sample": 122331,
+      "beat": [5, 0, 1],
+      "event": "e00009",
+      "piece": "hihat",
+      "strength": 0.799,
+      "confidence": 0.799,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00009"
+      }
+    },
+    {
+      "time_ms": 3209,
+      "lane": 2,
+      "type": "tap",
+      "sample": 141498,
+      "beat": [6, 0, 1],
+      "event": "e00011",
+      "piece": "hihat",
+      "strength": 0.817,
+      "confidence": 0.817,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00011"
+      }
+    },
+    {
+      "time_ms": 3210,
+      "lane": 0,
+      "type": "hold",
+      "end_time_ms": 3644,
+      "sample": 141561,
+      "end_sample": 160705,
+      "beat": [6, 0, 1],
+      "end_beat": [7, 0, 1],
+      "event": "e00012",
+      "piece": "kick",
+      "strength": 0.712,
+      "confidence": 0.712,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.kick.hard",
+        "event": "e00012"
+      },
+      "release_window_ms": [114, 114],
+      "end_kind": "kick"
+    },
+    {
+      "time_ms": 3643,
+      "lane": 2,
+      "type": "tap",
+      "sample": 160665,
+      "beat": [7, 0, 1],
+      "event": "e00014",
+      "piece": "hihat",
+      "strength": 0.812,
+      "confidence": 0.812,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00014"
+      }
+    },
+    {
+      "time_ms": 3644,
+      "lane": 1,
+      "type": "tap",
+      "sample": 160689,
+      "beat": [7, 0, 1],
+      "event": "e00015",
+      "piece": "snare",
+      "strength": 0.906,
+      "confidence": 0.906,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.snare.hard",
+        "event": "e00015"
+      }
+    },
+    {
+      "time_ms": 4078,
+      "lane": 2,
+      "type": "tap",
+      "sample": 179842,
+      "beat": [8, 0, 1],
+      "event": "e00017",
+      "piece": "hihat",
+      "strength": 0.758,
+      "confidence": 0.758,
+      "timing_confidence": 0.998,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00017"
+      }
+    },
+    {
+      "time_ms": 4079,
+      "lane": 1,
+      "type": "tap",
+      "sample": 179867,
+      "beat": [8, 0, 1],
+      "event": "e00018",
+      "piece": "snare",
+      "strength": 0.85,
+      "confidence": 0.85,
+      "timing_confidence": 0.998,
+      "on_grid": true,
+      "from": {
+        "map": "drums.snare.hard",
+        "event": "e00018"
+      }
+    },
+    {
+      "time_ms": 4513,
+      "lane": 2,
+      "type": "tap",
+      "sample": 199024,
+      "beat": [9, 0, 1],
+      "event": "e00020",
+      "piece": "hihat",
+      "strength": 0.896,
+      "confidence": 0.896,
+      "timing_confidence": 0.998,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00020"
+      }
+    },
+    {
+      "time_ms": 4515,
+      "lane": 0,
+      "type": "tap",
+      "sample": 199097,
+      "beat": [9, 0, 1],
+      "event": "e00021",
+      "piece": "kick",
+      "strength": 0.862,
+      "confidence": 0.862,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.kick.hard",
+        "event": "e00021"
+      }
+    },
+    {
+      "time_ms": 4730,
+      "lane": 2,
+      "type": "tap",
+      "sample": 208610,
+      "beat": [9, 1, 2],
+      "event": "e00022",
+      "piece": "hihat",
+      "strength": 0.808,
+      "confidence": 0.808,
+      "timing_confidence": 0.997,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00022"
+      }
+    },
+    {
+      "time_ms": 4948,
+      "lane": 2,
+      "type": "tap",
+      "sample": 218190,
+      "beat": [10, 0, 1],
+      "event": "e00023",
+      "piece": "hihat",
+      "strength": 0.818,
+      "confidence": 0.818,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00023"
+      }
+    },
+    {
+      "time_ms": 4948,
+      "lane": 1,
+      "type": "tap",
+      "sample": 218206,
+      "beat": [10, 0, 1],
+      "event": "e00024",
+      "piece": "snare",
+      "strength": 0.825,
+      "confidence": 0.825,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.snare.hard",
+        "event": "e00024"
+      }
+    },
+    {
+      "time_ms": 5166,
+      "lane": 2,
+      "type": "tap",
+      "sample": 227802,
+      "beat": [10, 1, 2],
+      "event": "e00025",
+      "piece": "hihat",
+      "strength": 0.762,
+      "confidence": 0.762,
+      "timing_confidence": 0.99,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00025"
+      }
+    },
+    {
+      "time_ms": 5382,
+      "lane": 2,
+      "type": "tap",
+      "sample": 237361,
+      "beat": [11, 0, 1],
+      "event": "e00026",
+      "piece": "hihat",
+      "strength": 0.864,
+      "confidence": 0.864,
+      "timing_confidence": 0.998,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00026"
+      }
+    },
+    {
+      "time_ms": 5383,
+      "lane": 1,
+      "type": "tap",
+      "sample": 237385,
+      "beat": [11, 0, 1],
+      "event": "e00027",
+      "piece": "snare",
+      "strength": 0.903,
+      "confidence": 0.903,
+      "timing_confidence": 0.996,
+      "on_grid": true,
+      "from": {
+        "map": "drums.snare.hard",
+        "event": "e00027"
+      }
+    },
+    {
+      "time_ms": 5600,
+      "lane": 2,
+      "type": "tap",
+      "sample": 246971,
+      "beat": [11, 1, 2],
+      "event": "e00028",
+      "piece": "hihat",
+      "strength": 0.793,
+      "confidence": 0.793,
+      "timing_confidence": 0.996,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00028"
+      }
+    },
+    {
+      "time_ms": 5817,
+      "lane": 2,
+      "type": "tap",
+      "sample": 256547,
+      "beat": [12, 0, 1],
+      "event": "e00029",
+      "piece": "hihat",
+      "strength": 0.872,
+      "confidence": 0.872,
+      "timing_confidence": 0.998,
+      "on_grid": true,
+      "from": {
+        "map": "drums.hihat.hard",
+        "event": "e00029"
+      }
+    },
+    {
+      "time_ms": 5819,
+      "lane": 0,
+      "type": "tap",
+      "sample": 256617,
+      "beat": [12, 0, 1],
+      "event": "e00030",
+      "piece": "kick",
+      "strength": 0.805,
+      "confidence": 0.805,
+      "timing_confidence": 1.0,
+      "on_grid": true,
+      "from": {
+        "map": "drums.kick.hard",
+        "event": "e00030"
+      }
+    }
+  ]
+}

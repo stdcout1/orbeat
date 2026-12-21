@@ -1,0 +1,363 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "manifest",
+  "song": {
+    "title": "Dawnline",
+    "artist": "Orbeat",
+    "duration_ms": 144125
+  },
+  "audio": {
+    "file": "audio.wav",
+    "encoding": "wav",
+    "sample_rate": 48000,
+    "channels": 2,
+    "num_samples": 6918000,
+    "duration_ms": 144125,
+    "sha256": "974bf5c5c936ef7e3ffeb31a3316ba0d2c5e9f34c8dcbe8f5ed5d32f1a19bb69",
+    "pcm_sha256": "3d3a4e168ae3846f265018814d6223b3b7164f8daa3d7c11ce0400e9a2acd20c"
+  },
+  "timing": {
+    "unit": "ms",
+    "origin": "first PCM frame",
+    "rounding": "half to even",
+    "max_rounding_error_ms": 0.5,
+    "sync_reference": "attack_start",
+    "sync_bias_ms": 0
+  },
+  "song_file": "song.json",
+  "parts": [
+    {
+      "id": "full",
+      "tiers": [
+        "easy",
+        "normal",
+        "hard",
+        "expert"
+      ]
+    },
+    {
+      "id": "drums",
+      "tiers": [
+        "normal"
+      ],
+      "pieces": [
+        "kick",
+        "snare",
+        "hihat",
+        "ride",
+        "cymbal"
+      ]
+    },
+    {
+      "id": "bass",
+      "tiers": [
+        "normal"
+      ]
+    },
+    {
+      "id": "guitar",
+      "tiers": [
+        "normal"
+      ]
+    },
+    {
+      "id": "vocals",
+      "tiers": [
+        "normal"
+      ]
+    }
+  ],
+  "maps": [
+    {
+      "id": "full.easy",
+      "part": "full",
+      "tier": "easy",
+      "level": 1,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "file": "maps/full.easy.json",
+      "sha256": "99cc15bf51a4ed33619a2c8a6f88e836a76cc3f339bfece9fce731c243de5240",
+      "lane_count": 4,
+      "notes": 261,
+      "holds": 0,
+      "nps": 1.838,
+      "derived_from": [
+        "drums.cymbal.normal",
+        "drums.hihat.normal",
+        "drums.kick.normal",
+        "drums.snare.normal",
+        "guitar.normal",
+        "vocals.normal"
+      ]
+    },
+    {
+      "id": "full.normal",
+      "part": "full",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 1,
+      "time_basis": "grid",
+      "file": "maps/full.normal.json",
+      "sha256": "9bf04f3fb29a7b79168d1bbc66fe5ea14b069f35b8da9e837be6487dc2d7ca0a",
+      "lane_count": 4,
+      "notes": 714,
+      "holds": 0,
+      "nps": 5.0282,
+      "derived_from": [
+        "bass.normal",
+        "drums.cymbal.normal",
+        "drums.hihat.normal",
+        "drums.kick.normal",
+        "drums.snare.normal",
+        "guitar.normal",
+        "vocals.normal"
+      ]
+    },
+    {
+      "id": "full.hard",
+      "part": "full",
+      "tier": "hard",
+      "level": 3,
+      "difficulty_index": 2,
+      "time_basis": "grid",
+      "file": "maps/full.hard.json",
+      "sha256": "dbd0c80ba80162c7290e5d011993a515bbcabe729df82ba10ce29abd66656a5e",
+      "lane_count": 4,
+      "notes": 1196,
+      "holds": 0,
+      "nps": 8.4225,
+      "derived_from": [
+        "bass.normal",
+        "drums.cymbal.normal",
+        "drums.hihat.normal",
+        "drums.kick.normal",
+        "drums.ride.normal",
+        "drums.snare.normal",
+        "guitar.normal",
+        "vocals.normal"
+      ]
+    },
+    {
+      "id": "full.expert",
+      "part": "full",
+      "tier": "expert",
+      "level": 4,
+      "difficulty_index": 3,
+      "time_basis": "grid",
+      "file": "maps/full.expert.json",
+      "sha256": "932148fc8703b390178a6064095a220b7679b88a045fe40077cbbb74629421b6",
+      "lane_count": 4,
+      "notes": 1344,
+      "holds": 0,
+      "nps": 9.4648,
+      "derived_from": [
+        "bass.normal",
+        "drums.cymbal.normal",
+        "drums.hihat.normal",
+        "drums.kick.normal",
+        "drums.ride.normal",
+        "drums.snare.normal",
+        "guitar.normal",
+        "vocals.normal"
+      ]
+    },
+    {
+      "id": "drums.kick.normal",
+      "part": "drums",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "piece": "kick",
+      "file": "maps/drums.kick.normal.json",
+      "sha256": "ac5fbc401cc3e95a221db962c32f6e76a2b75d8a6c80fad075a8367aa16495db",
+      "lane_count": 1,
+      "notes": 254,
+      "holds": 0,
+      "nps": 1.7887,
+      "derived_from": []
+    },
+    {
+      "id": "drums.snare.normal",
+      "part": "drums",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "piece": "snare",
+      "file": "maps/drums.snare.normal.json",
+      "sha256": "edeb0f2081e427337d0f72d32345fdf705a2edd824e716b4897c49d0a751f8aa",
+      "lane_count": 1,
+      "notes": 175,
+      "holds": 0,
+      "nps": 1.2635,
+      "derived_from": []
+    },
+    {
+      "id": "drums.hihat.normal",
+      "part": "drums",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "piece": "hihat",
+      "file": "maps/drums.hihat.normal.json",
+      "sha256": "2b6400c9b069cdc0a5c17492b1f5e34d52efd2ba14c94b712b9dd09574cd31cd",
+      "lane_count": 1,
+      "notes": 530,
+      "holds": 0,
+      "nps": 3.8616,
+      "derived_from": []
+    },
+    {
+      "id": "drums.ride.normal",
+      "part": "drums",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "piece": "ride",
+      "file": "maps/drums.ride.normal.json",
+      "sha256": "947b3741cd114b86de1b1cf957b563118d2881deecbc53ddc71b8cc9d1c31a34",
+      "lane_count": 1,
+      "notes": 80,
+      "holds": 0,
+      "nps": 0.7711,
+      "derived_from": []
+    },
+    {
+      "id": "drums.cymbal.normal",
+      "part": "drums",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "piece": "cymbal",
+      "file": "maps/drums.cymbal.normal.json",
+      "sha256": "74d3752f8786a7c65991111e890fabaf79737d911d86c0f8a516de6c23bbc279",
+      "lane_count": 1,
+      "notes": 8,
+      "holds": 8,
+      "nps": 0.0829,
+      "derived_from": []
+    },
+    {
+      "id": "bass.normal",
+      "part": "bass",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "file": "maps/bass.normal.json",
+      "sha256": "60176111ac3deacd498a5bcb6bd78ae77eb5687249adbd7c70c28f567b366c18",
+      "lane_count": 1,
+      "notes": 179,
+      "holds": 179,
+      "nps": 1.2606,
+      "derived_from": []
+    },
+    {
+      "id": "guitar.normal",
+      "part": "guitar",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "file": "maps/guitar.normal.json",
+      "sha256": "9462d1f3c02a6efae903ea1d7f25d97ad105a04ae8f5ecb067437e24e8ae1a01",
+      "lane_count": 3,
+      "notes": 471,
+      "holds": 0,
+      "nps": 3.3169,
+      "derived_from": []
+    },
+    {
+      "id": "vocals.normal",
+      "part": "vocals",
+      "tier": "normal",
+      "level": 2,
+      "difficulty_index": 0,
+      "time_basis": "grid",
+      "file": "maps/vocals.normal.json",
+      "sha256": "90949b3fef8c450fff7c6df56cecb1d23bff8dfbd7af334e61db50375b3a2d7e",
+      "lane_count": 1,
+      "notes": 141,
+      "holds": 141,
+      "nps": 1.0582,
+      "derived_from": []
+    }
+  ],
+  "files": [
+    {
+      "file": "audio.wav",
+      "bytes": 27672044,
+      "sha256": "974bf5c5c936ef7e3ffeb31a3316ba0d2c5e9f34c8dcbe8f5ed5d32f1a19bb69"
+    },
+    {
+      "file": "song.json",
+      "bytes": 37033,
+      "sha256": "3819c02bbe0c2324f1a05f559af4aad5364d4df5ecf3b84ee11fb90d884b2bd8"
+    },
+    {
+      "file": "maps/full.easy.json",
+      "bytes": 53077,
+      "sha256": "99cc15bf51a4ed33619a2c8a6f88e836a76cc3f339bfece9fce731c243de5240"
+    },
+    {
+      "file": "maps/full.normal.json",
+      "bytes": 143949,
+      "sha256": "9bf04f3fb29a7b79168d1bbc66fe5ea14b069f35b8da9e837be6487dc2d7ca0a"
+    },
+    {
+      "file": "maps/full.hard.json",
+      "bytes": 241291,
+      "sha256": "dbd0c80ba80162c7290e5d011993a515bbcabe729df82ba10ce29abd66656a5e"
+    },
+    {
+      "file": "maps/full.expert.json",
+      "bytes": 271619,
+      "sha256": "932148fc8703b390178a6064095a220b7679b88a045fe40077cbbb74629421b6"
+    },
+    {
+      "file": "maps/drums.kick.normal.json",
+      "bytes": 37102,
+      "sha256": "ac5fbc401cc3e95a221db962c32f6e76a2b75d8a6c80fad075a8367aa16495db"
+    },
+    {
+      "file": "maps/drums.snare.normal.json",
+      "bytes": 26203,
+      "sha256": "edeb0f2081e427337d0f72d32345fdf705a2edd824e716b4897c49d0a751f8aa"
+    },
+    {
+      "file": "maps/drums.hihat.normal.json",
+      "bytes": 78688,
+      "sha256": "2b6400c9b069cdc0a5c17492b1f5e34d52efd2ba14c94b712b9dd09574cd31cd"
+    },
+    {
+      "file": "maps/drums.ride.normal.json",
+      "bytes": 12008,
+      "sha256": "947b3741cd114b86de1b1cf957b563118d2881deecbc53ddc71b8cc9d1c31a34"
+    },
+    {
+      "file": "maps/drums.cymbal.normal.json",
+      "bytes": 2016,
+      "sha256": "74d3752f8786a7c65991111e890fabaf79737d911d86c0f8a516de6c23bbc279"
+    },
+    {
+      "file": "maps/bass.normal.json",
+      "bytes": 37077,
+      "sha256": "60176111ac3deacd498a5bcb6bd78ae77eb5687249adbd7c70c28f567b366c18"
+    },
+    {
+      "file": "maps/guitar.normal.json",
+      "bytes": 69135,
+      "sha256": "9462d1f3c02a6efae903ea1d7f25d97ad105a04ae8f5ecb067437e24e8ae1a01"
+    },
+    {
+      "file": "maps/vocals.normal.json",
+      "bytes": 29932,
+      "sha256": "90949b3fef8c450fff7c6df56cecb1d23bff8dfbd7af334e61db50375b3a2d7e"
+    }
+  ]
+}

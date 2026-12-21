@@ -1,0 +1,42 @@
+{
+  "format": "m2m-beatmap",
+  "format_version": "1.2.0",
+  "document": "map",
+  "id": "bass.easy",
+  "part": "bass",
+  "piece": null,
+  "tier": "easy",
+  "level": 2,
+  "difficulty_index": 0,
+  "time_basis": "measured",
+  "lanes": {
+    "count": 3,
+    "scheme": "pitch_rank"
+  },
+  "source": {
+    "chart": "bass.easy",
+    "selector": "select.split_v1"
+  },
+  "stats": {
+    "notes": 2,
+    "taps": 2,
+    "holds": 0,
+    "chords": 0,
+    "lanes_used": 2,
+    "first_ms": 3208,
+    "last_ms": 5817,
+    "nps": 0.7666,
+    "peak_nps": 1.0,
+    "min_lane_gap_ms": null,
+    "hold_ms": 0,
+    "density": {
+      "window_ms": 1000,
+      "counts": [0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "checks": [],
+  "notes": [
+    {"time_ms": 3208, "lane": 1, "type": "tap", "sample": 141468, "beat": [6, 0, 1], "event": "e00177", "pitch": 45, "strength": 0.788, "confidence": 0.94, "timing_confidence": 0.3, "on_grid": true},
+    {"time_ms": 5817, "lane": 2, "type": "tap", "sample": 256517, "beat": [12, 0, 1], "event": "e00196", "pitch": 48, "strength": 0.796, "confidence": 0.96, "timing_confidence": 0.3, "on_grid": true}
+  ]
+}
