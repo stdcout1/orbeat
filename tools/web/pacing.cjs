@@ -7,7 +7,7 @@ const chart = require('../../songs/dawnline/package/maps/full.normal.json');
 const [dir, file, widthText = '1920', secondsText = '18'] = process.argv.slice(2);
 const width = Number(widthText);
 const duration = Number(secondsText) * 1000;
-if (!file || !Number.isInteger(width / 16) || width < 640 || !(duration >= 6e3 && duration <= 140e3))
+if (!file || !Number.isInteger(width / 16) || width < 640 || !(duration >= 6e3 && duration <= 144e3))
     throw Error('Usage: node pacing.cjs EXPORT_DIR NEW.json [WIDTH] [SECONDS]');
 const site = serve(dir);
 

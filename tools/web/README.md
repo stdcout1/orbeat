@@ -80,7 +80,7 @@ a fresh Chromium process, measures two seconds on the home screen, then
 sends steering and Space events on Dawnline Normal. The race interval
 starts three seconds after the start log. Check the input delays and
 actual drawing buffer, not just the requested width. Compare at least
-five pairs with alternating order. Use up to 140 seconds for a longer run.
+five pairs with alternating order. Use up to 144 seconds for a longer run.
 
 `race` counts draw batches per second and intervals between the ends of
 successive batches, including gaps across either boundary. Compare p99,
