@@ -5,27 +5,30 @@ uniform bool coarse;
 uniform float passage = -1.0;
 
 vec3 etched_course(vec2 uv) {
-	float charge = smoothstep(0.28, 0.98, race_speed) * (0.58 + 0.42 * song_trip);
-	vec2 resolution = vec2(textureSize(course_image, 0));
+	vec3 light = texture(course_image, uv).rgb;
 	vec2 axis = vec2(aspect, 1.0);
 	vec2 delta = (uv - orbs[0].xy) * axis;
-	float peripheral = smoothstep(0.082, 0.40, length(delta));
-	float weight = charge * (0.16 + 0.84 * peripheral);
-	float pitch = coarse ? 92.0 : 172.0;
-	vec2 tile = (floor(uv * axis * pitch) + 0.5) / (axis * pitch);
-	vec2 cell = (tile - horizon) * axis;
-	float edge = sin(13.0 * cell.y + 4.2 * cell.x - clock * 2.1);
-	float haze = sin(11.0 * length(cell) - 3.0 * clock + 1.1 * edge);
-	float rip = sin(48.0 * cell.x + 26.0 * cell.y + 2.6 * haze + clock);
-	vec2 shift = vec2(haze + 0.36 * rip, edge - 0.26 * rip) * (coarse ? 0.0052 : 0.0036);
-	vec2 p = mix(uv, tile + shift / axis, weight);
-	vec2 bleed = normalize(delta + vec2(0.00001)) * weight * (coarse ? 3.4 : 2.1) / resolution;
-	vec3 light = texture(course_image, p).rgb;
-	if (weight > 0.01) {
-		vec3 fringe = vec3(texture(course_image, p + bleed).r, light.g, texture(course_image, p - bleed).b);
-		vec3 ink = prism(tone + 0.09 * edge + 0.06 * haze + 0.05 * clock);
-		light = mix(light, fringe, weight * 0.76);
-		light += weight * brightest(light) * ink * (0.09 + 0.06 * rip);
+	float radius = length(delta);
+	float charge = smoothstep(0.28, 0.98, race_speed) * (0.58 + 0.42 * song_trip);
+	float weight = charge * smoothstep(0.14, 0.56, radius);
+	if (weight > 0.001) {
+		vec2 ray = uv - mix(orbs[0].xy, horizon, 0.6);
+		vec2 direction = normalize(ray * axis + vec2(0.00001));
+		float wave = sin(14.0 * radius - 3.6 * clock + 4.0 * delta.y);
+		float fibre = dot(direction, vec2(389.0, 246.0));
+		float silk = 0.5 + 0.5 * sin(fibre + 1.9 * sin(0.43 * fibre) + wave);
+		float glint = silk * silk * silk;
+		vec2 step_uv = ray * (coarse ? 0.019 : 0.012) * weight * (1.0 + 0.35 * glint);
+		vec3 streak = vec3(0.0);
+		for (int i = 1; i <= 8; i++) {
+			float t = float(i) / 8.0;
+			vec3 sample_light = texture(course_image, uv - float(i) * step_uv).rgb;
+			vec3 flare = max(sample_light - light, vec3(0.0));
+			vec3 dye = mix(vec3(0.11, 0.94, 1.55), vec3(2.1, 0.12, 0.52), t);
+			streak += flare * dye * (1.0 - 0.92 * t);
+		}
+		vec3 ink = prism(tone + 0.34 * wave + 0.23 * direction.y);
+		light += weight * streak * (coarse ? 0.23 : 0.15) * (0.65 + glint * (0.7 + ink));
 	}
 	return light;
 }
@@ -38,22 +41,48 @@ vec3 beacon(vec2 offset, vec3 color, float size) {
 	return color * (0.25 * exp(-length(p) * 0.081) + 1.67 * fire + 0.86 * crosslight);
 }
 
-vec3 ports(vec2 p, float depth, float opening) {
-	float q = sqrt(max(0.0, depth));
-	vec2 surface = vec2((p.x - 0.086) / (1.0 + 1.76 * q), q - 0.00113 * passage);
-	surface.x += 0.145 * q;
-	vec2 map = surface * vec2(5.8, 8.2);
-	float inland = 0.69 * sky_noise(map) + 0.23 * sky_noise(map * 2.83 + 7.3);
-	float shore = sky_line(inland - 0.486, 0.032);
-	float shelf = smoothstep(0.45, 0.51, inland);
-	float ports = smoothstep(0.35, 0.73, sky_noise(map * 4.1 - 5.6));
-	float districts = sky_noise(map * vec2(17.0, 14.0));
-	float blocks = smoothstep(0.45, 0.86, districts);
-	float city = (0.09 + 0.56 * shore + 0.24 * shelf) * (0.24 + 0.76 * ports);
-	float marks = city * (0.31 + 1.82 * blocks);
-	vec3 sodium = mix(vec3(1.0, 0.35, 0.09), vec3(1.0, 0.84, 0.52), blocks);
-	vec3 low_cloud = vec3(0.043, 0.103, 0.21) * (0.25 + shelf * 0.51 + shore * 0.45);
-	return (low_cloud + sodium * marks) * opening;
+float ember_drift(vec2 surface, mat2 projection) {
+	vec2 scale = vec2(198.0, 96.0);
+	vec2 drift = surface * scale - 0.5;
+	float embers = 0.0;
+	for (int i = 0; i < 4; i++) {
+		vec2 offset = vec2(float(i % 2), float(i / 2));
+		vec3 seed = cell_hash(floor(drift) + offset);
+		vec2 d = fract(drift) - offset + 0.87 * (0.5 - seed.xy);
+		vec2 pixels = projection * (d / scale);
+		float r2 = dot(pixels, pixels);
+		float wick = exp(-0.66 * r2) + 0.14 * exp(-0.12 * r2);
+		embers += wick * smoothstep(0.27, 1.0, seed.z) * (1.0 - smoothstep(0.36, 0.56, length(d)));
+	}
+	return embers;
+}
+
+mat2 dune_to_pixel(float horizontal, float sand_x, float spread, float q) {
+	float tilt = 0.44 * horizontal - 0.065;
+	float shear = 1.32 * sand_x;
+	mat2 projection = mat2(vec2(spread, tilt * spread), vec2(shear, 2.0 * q + tilt * shear));
+	return projection * (min(720.0, float(textureSize(world, 0).y)) / (2.0 * slope));
+}
+
+vec3 night_dunes(vec2 p, float depth) {
+	float q = sqrt(depth + 0.04);
+	float spread = 0.9 + 1.32 * q;
+	vec2 sand = vec2((p.x - 0.086) / spread, q + 0.057 - 0.00113 * passage);
+	float wind = 0.042 * sin(19.0 * sand.x + 3.8 * sand.y) + 0.02 * sin(32.0 * sand.x - 7.0 * sand.y);
+	vec2 drift = vec2(sand.x, sand.y + wind);
+	float dust = sky_cloud(drift * vec2(5.4, 14.0));
+	float crest = sin(32.0 * drift.y + 2.6 * dust);
+	float ridge = sky_line(crest, 0.28);
+	float islands = smoothstep(0.16, 0.68, sky_noise(sand * vec2(9.0, 14.0)));
+	float fires = islands * (0.07 + 0.93 * ridge);
+
+	float embers = ember_drift(sand, dune_to_pixel(p.x, sand.x, spread, q));
+
+	vec3 smoke = mix(vec3(0.011, 0.016, 0.046), vec3(0.075, 0.095, 0.158), dust);
+	smoke *= 0.78 + 0.46 * crest + 0.15 * ridge;
+	smoke += vec3(0.23, 0.096, 0.045) * islands * (0.13 + 0.87 * sky_line(crest, 0.55));
+	vec3 flame = mix(vec3(1.0, 0.31, 0.08), vec3(1.0, 0.81, 0.49), min(embers, 1.0));
+	return smoke + flame * (1.41 * embers * fires);
 }
 
 vec3 landfall(vec2 uv, vec3 sky) {
@@ -84,7 +113,7 @@ vec3 landfall(vec2 uv, vec3 sky) {
 		float opening = smoothstep(0.008, 0.046, depth);
 		opening *= smoothstep(0.12, 0.19, length((uv - orbs[0].xy) * vec2(aspect, 1.0)));
 		opening *= 1.0 - smoothstep(0.82, 0.91, uv.y) * (1.0 - smoothstep(0.14, 0.29, abs(uv.x - 0.5)));
-		sky = sky * (1.0 - 0.68 * opening) + ports(p, depth, opening);
+		sky = sky * (1.0 - 0.68 * opening) + night_dunes(p, depth) * opening;
 	}
 	return sky * (1.0 - 0.42 * sky_line(ground, 0.054)) + rim + stars;
 }
