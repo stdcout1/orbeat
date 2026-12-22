@@ -79,11 +79,13 @@ function cachedSongs() {
 async function play(page, origin) {
     const errors = [];
     const logs = [];
+    let daybreakStart;
     page.on('pageerror', e => errors.push(e));
     page.on('crash', () => errors.push('Chromium page crashed'));
     page.on('requestfailed', req => errors.push(`${req.url()}: ${req.failure().errorText}`));
     page.on('console', msg => {
         const text = msg.text();
+        if (text === 'Race started: Daybreak, full.hard') daybreakStart = performance.now() + 3000;
         console.log(msg.type(), text);
         if (msg.type() === 'error' || /\b(ERROR|FATAL)\b/i.test(text)) errors.push(text);
         logs.push(text);
@@ -98,9 +100,8 @@ async function play(page, origin) {
         }
         throw Error(`Timed out waiting for ${label}`);
     }
-    function see(label, matches, input) {
+    function see(label, matches, timeout) {
         return wait(label, async () => {
-            if (input) await input();
             const screen = await page.evaluateHandle(readScreen);
             try {
                 const view = await screen.evaluate(s => s.view);
@@ -112,7 +113,7 @@ async function play(page, origin) {
             } finally {
                 await screen.dispose();
             }
-        });
+        }, timeout);
     }
     async function click(x, y) {
         await page.mouse.click(x, y, { delay: 80 });
@@ -153,11 +154,12 @@ async function play(page, origin) {
         console.log('Toggle banking (V), lens motion (X), light trails (G)');
         for (const key of ['v', 'x', 'g']) await press(key);
     }
-    function boost(label) {
-        return see(label, v => v.exit && (v.hit || v.perfect), async () => {
-            assert(!logs.some(line => line.startsWith('Finish:')), 'No hit before finish');
-            await page.keyboard.press('Space', { delay: 170 });
-        });
+    async function boost(label, noteMS) {
+        const target = daybreakStart + noteMS;
+        assert(performance.now() < target, `Missed test input at ${noteMS} ms`);
+        await delay(target - performance.now());
+        await press('Space');
+        await see(label, v => v.exit && (v.hit || v.perfect), 430);
     }
     async function audioSample(after = 0) {
         await page.waitForFunction(n => window.samples?.active > n + 375, after);
@@ -210,9 +212,9 @@ async function play(page, origin) {
     await audioSample();
     await steer('ArrowRight', 'ArrowUp', 1);
     await steer('a', 's', -1);
-    await boost('space-alternate-effects');
+    await boost('space-alternate-effects', 6125);
     await toggleEffects();
-    await boost('space-default-effects');
+    await boost('space-default-effects', 11125);
     const finish = await wait('solo finish', () => logs.find(line => line.startsWith('Finish:')), 35000);
     assert.match(finish, /^Finish: solo, [1-9]\d*\.\d{3} m$/);
     await see('finish', v => v.results && !v.exit);

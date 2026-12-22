@@ -104,7 +104,7 @@ async function report(host, guest, offer, out) {
     };
     for (const [name, ms] of Object.entries(times)) assert(ms >= 0 && Number.isFinite(ms), name);
     const row = { rtt, mbps, bytes: offer.size, key: offer.key, times, host: a, guest: b };
-    fs.appendFileSync(path.join(out, 'sharing.jsonl'), JSON.stringify(row) + '\n');
+    fs.writeFileSync(path.join(out, 'sharing.jsonl'), JSON.stringify(row) + '\n', { flag: 'wx' });
     console.log('SHARING ms', JSON.stringify(times));
 }
 

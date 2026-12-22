@@ -28,7 +28,8 @@ not rendered pixels or speaker latency.
 Use the same test scripts and full ZIP for both builds. Set `base_web` and
 `base_host` to a previous export and server executable. Run each pair in a
 new directory. The short ZIP above tests a full race. In benchmark mode the
-test stops once both clients load the long map.
+test stops once both clients load the long map. Set `SHARE_BENCH=1` for
+one fresh trial. The script refuses to overwrite a recorded trial.
 
 ```sh
 python3 tools/web/test_song.py "$out/full.zip" --full
@@ -54,8 +55,10 @@ simulate Internet loss, TCP congestion or competing clients. Measure uploads
 from the first host binary send to the final server acknowledgement. Measure
 time to ready from the host approval click to the host receiving both loaded
 flags. Download measures the first to last incoming data message, excluding
-the first chunk's flight. The host's initial import and packing happen before
-approval. Each summary lists minimum, median and maximum milliseconds.
+the first chunk's flight. The `install` field spans that last message to the
+guest sending its loaded flag. This includes verification, installation and
+preparing the race, not just disk writes. The host's initial import and packing
+happen before approval. Each summary lists minimum, median and maximum milliseconds.
 The observed minimum speedup divides the fastest old time by the slowest new
 time. It describes only those samples.
 
@@ -73,5 +76,6 @@ counts. Use the same GPU and alternate builds. With draw timers the GPU
 measurement sums completed WebGL draw queries, excluding waits between
 draws. It is not total frame time. Without draw timers the probe uses one
 query per submission batch. Both modes add overhead. FPS counts submitted
-batches, not display refreshes. An empty GPU sample means no usable timer,
-not zero cost.
+batches, not display refreshes. Compare `gpu.n` and `draws.n` for each scene.
+A lower GPU count means some frames lacked complete query results. An empty
+GPU sample means no usable timer, not zero cost.

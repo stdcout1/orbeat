@@ -71,6 +71,7 @@ func _room(data: Dictionary) -> void:
 		_id = data.id
 		if _id == 0:
 			print("CODE ", data.code)
+		if _id == 0 or data.offer.size == 0:
 			_link.loaded(data.offer.key, data.offer.duration_ms)
 		else:
 			_course = data.offer.key

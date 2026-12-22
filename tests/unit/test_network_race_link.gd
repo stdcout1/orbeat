@@ -372,9 +372,9 @@ func _pump(packets: int) -> void:
 			_link._poll_file()
 		if _listener.is_connection_available():
 			_peer = WebSocketPeer.new()
-			_peer.inbound_buffer_size = 4194304
-			_peer.max_queued_packets = 128
-			_peer.outbound_buffer_size = 524288
+			_peer.inbound_buffer_size = RaceTransfer.WINDOW_BYTES + RaceTransfer.CHUNK
+			_peer.max_queued_packets = RaceTransfer.WINDOW_GROUPS * RaceTransfer.GROUP + 2
+			_peer.outbound_buffer_size = RaceTransfer.WINDOW_BYTES + RaceTransfer.CHUNK
 			assert_eq(_peer.accept_stream(_listener.take_connection()), OK)
 		if _peer:
 			_peer.poll()
@@ -435,12 +435,12 @@ func test_legacy_download_retries_unspent_ticket_and_only_publishes_after_close(
 
 
 func test_batched_download_acks_every_group_and_rejects_a_truncated_tail() -> void:
-	var bytes := "g".repeat(16 * 32768 + 3).to_ascii_buffer()
+	var bytes := "g".repeat(64 * 32768 + 3).to_ascii_buffer()
 	_file_ticket(false, bytes)
-	for i in 16:
+	for i in 64:
 		assert_eq(_peer.send(bytes.slice(0, 32768)), OK)
-	_pump(2)
-	for i in 2:
+	_pump(8)
+	for i in 8:
 		assert_eq(_peer.get_packet().get_string_from_utf8(), "ok")
 	_peer.close()
 	_pump(0)

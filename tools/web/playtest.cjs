@@ -14,6 +14,10 @@ const host = '127.0.0.1';
 const port = Number(process.env.RACE_PORT || 8787);
 const site = serve(dir);
 const measure = process.env.SHARE_BENCH ? require('./sharing.cjs') : null;
+if (measure) {
+    assert.equal(process.env.SHARE_BENCH, '1', 'Use one fresh output directory per transfer trial');
+    assert(!fs.existsSync(path.join(out, 'sharing.jsonl')), 'Transfer trial already recorded');
+}
 // The web client uses same-origin /race. Forward the upgrade including Origin.
 site.on('upgrade', (req, socket, head) => {
     if (!['/race', '/race/file'].includes(req.url)) return socket.destroy();
@@ -223,12 +227,7 @@ site.listen(0, host, async () => {
     try {
         browser = await launch();
         console.log('Chromium', browser.version(), origin);
-        const attempts = measure ? Number(process.env.SHARE_BENCH) : 1;
-        assert(Number.isInteger(attempts) && attempts > 0);
-        for (let i = 0; i < attempts; i++) {
-            await play(browser, origin);
-            for (const context of browser.contexts()) await context.close();
-        }
+        await play(browser, origin);
     } finally {
         race.kill();
         site.close();
