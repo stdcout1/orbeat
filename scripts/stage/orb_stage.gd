@@ -34,6 +34,7 @@ func configure(world: SubViewport, camera: Camera3D, orbs: Array[Orb]) -> void:
 	_camera = camera
 	_orbs = orbs
 	_lens.shader = LENS
+	_lens.set_shader_parameter(&"noise_grid", ValueNoise.grid())
 	_lens.set_shader_parameter(&"world", _world.get_texture())
 	material = _lens
 	_scenery = SubViewport.new()

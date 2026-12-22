@@ -174,6 +174,7 @@ func _add_cloud() -> void:
 	var count := puffs.size()
 	puffs.resize(MAX_PUFFS)
 	var cloud := _material(CLOUD)
+	cloud.set_shader_parameter(&"noise_grid", ValueNoise.grid())
 	cloud.set_shader_parameter(&"puffs", puffs)
 	cloud.set_shader_parameter(&"puff_count", count)
 	cloud.set_shader_parameter(&"bound", BOUND)
