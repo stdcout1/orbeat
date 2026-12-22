@@ -93,6 +93,10 @@ func start(lead_ms: int) -> void:
 	_orb.scale = Vector3.ONE
 	_course.show()
 	_current.show()
+	if WebDetail.fast and _course.moon_fork:
+		RaceWarmup.prime_moons(
+			_stage.course_eye.get_viewport(), _course.path.station(song.clock.song_ms)
+		)
 	_started = true
 	_step(song.clock.song_ms, false)
 	print("Race started: %s, %s" % [_selection.title, _selection.map_id])

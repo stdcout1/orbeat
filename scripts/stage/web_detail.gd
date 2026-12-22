@@ -13,7 +13,7 @@ static func _select() -> bool:
 	)
 	if query.has("quality"):
 		match query.getAll("quality")[0]:
-			"fast":
+			"fast", "180p":
 				return true
 			"full":
 				return false

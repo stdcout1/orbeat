@@ -16,9 +16,10 @@ function present(source) {
     replace(setup, `${setup}
         const screen = GodotDisplayScreen;
         const quality = new URLSearchParams(window.location.search).get('quality');
-        screen.pixelLimit = quality === 'fast' ? 640 * 360 : Infinity;
-        if (!['fast', 'full', 'native'].includes(quality)) {
-            const fullHD = 1920 * 1080, hd = 1280 * 720, floor = 800 * 450;
+        const floor = 640 * 360;
+        screen.pixelLimit = quality === 'fast' ? floor : quality === '180p' ? 320 * 180 : Infinity;
+        if (!['fast', '180p', 'full', 'native'].includes(quality)) {
+            const fullHD = 1920 * 1080, hd = 1280 * 720, sd = 800 * 450;
             let previous, elapsed = 0, frames = 0, slow = 0;
             function reset() {
                 previous = undefined;
@@ -39,7 +40,7 @@ function present(source) {
                 previous = now;
                 if (elapsed < 1500) return;
                 if (slow > frames / 2)
-                    screen.pixelLimit = pixels > fullHD ? fullHD : pixels > hd ? hd : floor;
+                    screen.pixelLimit = pixels > fullHD ? fullHD : pixels > hd ? hd : pixels > sd ? sd : floor;
                 reset();
             };
         }

@@ -10,6 +10,14 @@ static func prepare(parent: Node) -> void:
 		parent.add_child(RaceWarmup.new())
 
 
+static func prime_moons(scenery: Viewport, station: Transform3D) -> void:
+	var moon := CoursePlanet.new()
+	scenery.add_child(moon)
+	var hidden_at := -RaceCourse.PREVIEW_MS * 0.001
+	moon.place(station, station, station.origin, Vector2.RIGHT, 1.0, 0, hidden_at, 0.5, true)
+	RenderingServer.frame_post_draw.connect(moon.queue_free, CONNECT_ONE_SHOT)
+
+
 func _init() -> void:
 	own_world_3d = true
 	gui_disable_input = true

@@ -162,6 +162,8 @@ function checkBacking() {
     assert.equal(gpu.canvas.style.height, '1080px');
     const point = gpu.input.computePosition({ clientX: 490, clientY: 560 }, { x: 10, y: 20, width: 1920, height: 1080 });
     assert.deepEqual([...point], [200, 225]);
+    assert.deepEqual(gpu.frames(60, 55), [640, 360]);
+    assert.deepEqual(gpu.frames(100, 100), [640, 360]);
 
     const resized = display();
     assert.deepEqual(resized.frames(5, 500), [1920, 1080]);
@@ -181,7 +183,10 @@ function checkBacking() {
     assert.deepEqual(capped.frames(1, 16), [360, 640]);
     assert.equal(capped.canvas.style.width, '900px');
     assert.equal(capped.canvas.style.height, '1600px');
-    for (const query of ['', '?quality=fast'])
+    const tiny = display('?quality=180p');
+    assert.deepEqual(tiny.frames(30, 16), [320, 180]);
+    assert.equal(tiny.canvas.style.width, '1920px');
+    for (const query of ['', '?quality=fast', '?quality=180p'])
         assert.deepEqual(display(query, 320, 180).frames(100, 500), [320, 180]);
 }
 
