@@ -58,7 +58,7 @@ func test_only_positive_main_beat_changes_get_the_bonus_and_reset_on_replay() ->
 	assert_eq(flight.pace, 29.5)
 	flight.configure([0], 110, empty, {0: true})
 	flight.advance(110, Vector2.ZERO, false)
-	assert_eq(flight.pace, 20.0)
+	assert_eq(flight.pace, 22.5)
 	flight.configure([0], 1500, empty)
 	flight.advance(0, Vector2.ZERO, true)
 	assert_eq(flight.pace, 30.0)

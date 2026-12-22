@@ -87,6 +87,6 @@ Use `course.stream`, **not** `load(course.package.audio_path)`. Raw user PCM
 never goes through the resource loader. The bundled WAV uses Godot's remap;
 only the bundled web build may substitute `audio.ogg` if present. The original
 manifest still identifies the source WAV. `course.key` is the lowercase SHA-256
-of `"race4:" + hex_sha256(manifest.json bytes) + ":" + map_id` in UTF-8. Bump the
+of `"race5:" + hex_sha256(manifest.json bytes) + ":" + map_id` in UTF-8. Bump the
 prefix for incompatible race rules. Compare the whole key, not the title,
 filename or local path.

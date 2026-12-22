@@ -7,7 +7,7 @@ static var _control := RegEx.create_from_string(r"[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]")
 
 
 static func course_key(digest: String, map_id: String) -> String:
-	return ("race4:" + digest + ":" + map_id).sha256_text()
+	return ("race5:" + digest + ":" + map_id).sha256_text()
 
 
 static func sha256(bytes: PackedByteArray) -> String:

@@ -100,6 +100,15 @@ func test_skim_at_a_chord_and_frame_stall_respect_existing_rules() -> void:
 	assert_true(flight.speed_mps <= RaceWire.MAX_SPEED_MPS)
 
 
+func test_late_tap_after_a_miss_does_not_take_back_a_new_skim() -> void:
+	flight.configure([460], 3000, course.sample)
+	flight.advance(600, Vector2.ZERO, false)
+	var boosted := flight.speed_mps
+	assert_eq(flight.skims, 1)
+	assert_eq(flight.advance(600, Vector2.ZERO, true)[0].kind, "stray")
+	assert_eq(flight.speed_mps, boosted)
+
+
 func test_no_reward_in_a_standard_network_flight_or_on_a_wide_pass() -> void:
 	var standard := RaceFlight.new()
 	standard.configure([], 3000, course.sample)

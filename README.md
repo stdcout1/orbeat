@@ -9,6 +9,10 @@ fast sections. The arcs turn gold within
 Catch a double or triple chord with one press. The larger pearl gives a bigger boost. The music never speeds
 up. Whoever travels farthest before the track ends wins.
 
+Watch for the next two pearls to brighten. A miss costs 2.5 m/s. If your
+first stray tap arrives within 100 ms after a miss, it still counts as a
+stray but costs no extra speed. Another judgement ends that grace period.
+
 Fly through the dust around a planet. Keep your core clear of its bright
 rim. In solo races, a close pass earns a short boost once you clear the
 obstacle. At the low twin moons, fly high for safety or thread the center

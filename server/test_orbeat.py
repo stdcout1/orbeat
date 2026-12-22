@@ -16,7 +16,7 @@ OFFER = {
     "title": "Synthetic",
     "map_id": "full.normal",
     "digest": "b" * 64,
-    "key": hashlib.sha256(f"race4:{'b' * 64}:full.normal".encode()).hexdigest(),
+    "key": hashlib.sha256(f"race5:{'b' * 64}:full.normal".encode()).hexdigest(),
     "duration_ms": 10_000,
     "size": 0,
     "sha256": "",
@@ -193,7 +193,7 @@ class RaceTests(WireCase):
             self.assertEqual(too_large.exception.rcvd.code, 1009)
 
     async def test_private_room_rejects_previous_ruleset(self):
-        key = hashlib.sha256(f"race3:{OFFER['digest']}:{OFFER['map_id']}".encode()).hexdigest()
+        key = hashlib.sha256(f"race4:{OFFER['digest']}:{OFFER['map_id']}".encode()).hexdigest()
         ws = await self.connect("create", name="A", offer=dict(OFFER, key=key))
         await self.receive(ws, "error")
         await ws.close()

@@ -167,7 +167,7 @@ class CatalogTests(WireCase):
         await self.upload(self.data, self.offer)
         library = self.lobby.library
         digest = self.offer["digest"]
-        stale = dict(self.offer, key=sha(f"race3:{digest}:full.easy".encode()))
+        stale = dict(self.offer, key=sha(f"race4:{digest}:full.easy".encode()))
         with closing(sqlite3.connect(library.path)) as db:
             with db:
                 db.execute("UPDATE packages SET offer = ?", (json.dumps(stale),))

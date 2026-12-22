@@ -15,7 +15,8 @@ const RECOVERY_S := 2.2
 const MAIN_BOOST := 1.5
 const WINDOW_MS := 110
 const PERFECT_MS := 45
-const SPEED_CHANGE := {"perfect": 5.0, "hit": 3.0, "miss": -5.0, "stray": -7.0, "crash": -25.0}
+const LATE_GRACE_MS := 100
+const SPEED_CHANGE := {"perfect": 5.0, "hit": 3.0, "miss": -2.5, "stray": -7.0, "crash": -25.0}
 
 const SURGE_S := 0.42
 const MEGA_MPS := 15.0
@@ -53,6 +54,7 @@ var _skim_after := INF
 var _velocity := Vector2.ZERO
 var _motion_ms := -INF
 var _score_ms := 0.0
+var _stray_grace_until := -INF
 
 
 func bloom(ms: float) -> float:
@@ -88,6 +90,7 @@ func configure(
 	_velocity = Vector2.ZERO
 	_motion_ms = -INF
 	_score_ms = 0.0
+	_stray_grace_until = -INF
 	xy = Vector2.ZERO
 	pull = Vector2.ZERO
 	pace = CRUISE
@@ -206,6 +209,11 @@ func _press(ms: float, events: Array[Dictionary]) -> void:
 
 
 func _judge(kind: String, time_ms: int, at_ms: float, events: Array[Dictionary]) -> void:
+	events.append({"kind": kind, "time_ms": time_ms, "at_ms": at_ms})
+	var late_attempt := kind == "stray" and at_ms <= _stray_grace_until
+	_stray_grace_until = at_ms + LATE_GRACE_MS if kind == "miss" else -INF
+	if late_attempt:
+		return
 	var change: float = SPEED_CHANGE[kind]
 	if change > 0.0 and _accents.has(time_ms):
 		change *= MAIN_BOOST
@@ -224,4 +232,3 @@ func _judge(kind: String, time_ms: int, at_ms: float, events: Array[Dictionary])
 			_charges.append(Vector2(at_ms, impact))
 	streak = streak + 1 if change > 0.0 else 0
 	best_streak = maxi(best_streak, streak)
-	events.append({"kind": kind, "time_ms": time_ms, "at_ms": at_ms})

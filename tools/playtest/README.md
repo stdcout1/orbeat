@@ -44,7 +44,8 @@ game. A shorter chart can raise hit rate just by cutting hard notes.
 
 - **hits/targets** counts awarded taps, including perfects. A chord takes
   one press. **misses** counts unplayed targets and **stray** counts presses
-  outside the window. Both can happen on one late attempt.
+  outside the window. Both can happen on one late attempt, even when you
+  lose speed only once.
 - **other** counts hits credited to a different target than the one the
   pilot aimed for. These are already in hits.
 - **crashes/gates** includes solid obstacles and openings. **best** is the
@@ -53,6 +54,14 @@ game. A shorter chart can raise hit rate just by cutting hard notes.
 The command fails on incomplete runs, engine errors, overlapping decisions
 that violate the profile or a required task the pilot never attempts.
 There is no pass mark for a human player.
+
+## Timing option on hold
+
+Keep the ordinary hit window at ±110 ms and Perfect at ±45 ms. A wider
+±125 ms window could help players who tap late. On dense charts the same
+change can credit a neighboring note. Before widening it, compare intended
+hits and **other** on Hard with the same inputs. Check timing with players
+as well as the pilot.
 
 ## What the pilot sees
 
