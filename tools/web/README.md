@@ -97,6 +97,12 @@ template anchors and mocked GL transitions before patching. For an engine
 update, audit every framebuffer and scissor writer before changing the pin
 in `present.cjs`. The shader fallback still queries its state.
 
+The same patch reuses deleted numeric names for buffers, vertex arrays
+and fences. Each type has its own list. Emscripten otherwise grows three
+lookup tables as the game creates and deletes objects throughout a race.
+WebGL still creates a new object for each request. Audit object creation
+and deletion together before changing the template.
+
 ## Measure rendering
 
 ```sh

@@ -12,6 +12,13 @@ function present(source) {
         source = source.replace(marker, code);
     }
 
+    const allocate = 'getNewId:table=>{';
+    replace(allocate, allocate + 'if(table.released?.length)return table.released.pop();');
+    for (const table of ['GL.buffers', 'GL.vaos', 'GL.syncs']) {
+        const slot = table + '[id]';
+        replace(slot + '=null', `if(${slot}){${slot}=null;(${table}.released??=[]).push(id)}`);
+    }
+
     const nativeBlit = 'if(gl.blitFramebuffer&&!context.defaultFboForbidBlitFramebuffer){';
     const colorTarget = 'context.defaultColorTarget=gl.createTexture();';
     replace(colorTarget, `${nativeBlit}

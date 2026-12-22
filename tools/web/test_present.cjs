@@ -14,7 +14,7 @@ function runtime(source) {
     const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end));
     const env = { Module: {}, HEAP32: new Int32Array(4), growMemViews() {} };
     vm.runInNewContext(section('var GL={', 'var __emscripten_proxied_gl_context_activated') +
-        section('var _emscripten_glBindFramebuffer=', 'var _emscripten_glGenQueries=') +
+        section('var _emscripten_glBindBuffer=', 'var _emscripten_glGenerateMipmap=') +
         section('var _emscripten_webgl_do_commit_frame=', 'function _emscripten_webgl_create_context_proxied'), env);
     return env;
 }
@@ -24,7 +24,9 @@ function open({ GL }, handle, scissor, antialias = false) {
         FRAMEBUFFER: 36160, READ_FRAMEBUFFER: 36008, DRAW_FRAMEBUFFER: 36009, SCISSOR_TEST: 3089,
         canvas: { width: 3840, height: 2160 }, scissor, queries: [], blits: 0, draws: 0,
         getContextAttributes() { return { antialias }; },
-        createVertexArray() { return {}; },
+        createBuffer() { return { owner: this }; },
+        createVertexArray() { return { owner: this }; },
+        fenceSync() { return { owner: this }; },
         createFramebuffer() { return { owner: this }; },
         bindFramebuffer(target, fbo) {
             if (fbo && fbo.owner !== this) return;
@@ -72,6 +74,46 @@ function commit(env, queries = []) {
     assert.equal(gl.scissor, scissor);
 }
 
+function checkReleasedNames(app) {
+    const { GL, HEAP32 } = app;
+    const ctx = open(app, 1, true);
+    for (const [kind, table] of [['Buffers', GL.buffers], ['VertexArrays', GL.vaos]]) {
+        const make = app['_emscripten_glGen' + kind];
+        const drop = app['_emscripten_glDelete' + kind];
+        make(2, 0);
+        const [kept, released] = HEAP32;
+        const first = table[kept], old = table[released];
+        drop(1, 4);
+        drop(1, 4);
+        HEAP32[1] = 0;
+        drop(1, 4);
+        make(2, 4);
+        assert(HEAP32[2] > 0);
+        assert.equal(new Set(HEAP32.subarray(0, 3)).size, 3);
+        assert.equal(HEAP32[1], released);
+        assert.notEqual(table[released], old);
+        assert.equal(table[released].owner, ctx);
+        const start = GL.counter;
+        for (let i = 0; i < 10000; i++) {
+            drop(2, 4);
+            make(2, 4);
+        }
+        assert.equal(GL.counter, start);
+        assert.equal(table[kept], first);
+    }
+    const sync = app._emscripten_glFenceSync(37143, 0);
+    const fence = GL.syncs[sync];
+    app._emscripten_glDeleteSync(sync);
+    app._emscripten_glDeleteSync(sync);
+    assert.equal(GL.lastError, 1281);
+    const other = open(app, 2, false);
+    assert.equal(app._emscripten_glFenceSync(37143, 0), sync);
+    assert.notEqual(GL.syncs[sync], fence);
+    assert.equal(GL.syncs[sync].owner, other);
+    assert.notEqual(app._emscripten_glFenceSync(37143, 0), sync);
+}
+
+checkReleasedNames(runtime(patched));
 const base = runtime(original);
 open(base, 1, true);
 commit(base, [3089, 36006]);
