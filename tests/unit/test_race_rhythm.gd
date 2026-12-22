@@ -26,6 +26,26 @@ func test_flow_and_practice_share_the_race_course_but_never_rewrite_the_song() -
 	course.free()
 
 
+func test_practice_follows_the_tempo_change_and_can_play_a_syncopated_map() -> void:
+	var source := "res://tests/fixtures/m2m/song_tempo_change/package"
+	var timing := (M2mPackage.load(source) as M2mPackage).timing
+	var course := RaceCourse.new()
+	var chart := ChartMap.new()
+	for beat in [54.4, 54.7, 56.8, 57.2]:
+		var note := ChartNote.new()
+		note.time_ms = roundi(timing.ms_at_beat(beat))
+		chart.notes.append(note)
+	var syncopated := RaceRhythm.new(chart, timing, course, true)
+	assert_eq(syncopated.times.size(), 3)
+	for beat in [58.89, 59.10]:
+		var note := ChartNote.new()
+		note.time_ms = roundi(timing.ms_at_beat(beat))
+		chart.notes.append(note)
+	var practice := RaceRhythm.new(chart, timing, course, true)
+	assert_eq(practice.times, PackedInt64Array([chart.notes[-1].time_ms]))
+	course.free()
+
+
 func test_only_positive_main_beat_changes_get_the_bonus_and_reset_on_replay() -> void:
 	var flight := RaceFlight.new()
 	var empty := func(_ms: float, _xy: Vector2) -> Dictionary:

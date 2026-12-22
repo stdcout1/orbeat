@@ -1,8 +1,8 @@
 # Playtest the solo race
 
 Can a pilot keep the beat while choosing where to steer? Run this check
-after changing a chart, the course or the scoring rules. It never runs in
-the game, CI or the usual test suite.
+after each gameplay change. It never runs in the game, CI or the usual test
+suite. Check the real controls and visuals too: the pilot can’t see the screen.
 
 Use Bash, Git, tar and Godot 4.7.2. With Nix, prefix any command with
 `nix shell .#godot -c`. The script tests **committed HEAD**, not local edits.
@@ -11,12 +11,16 @@ or access to your song library.
 
 ```sh
 tools/playtest/run.sh normal one
+tools/playtest/run.sh normal one practice
 tools/playtest/run.sh normal two
 tools/playtest/run.sh all one
 tools/playtest/run.sh
 ```
 
-The last command uses `auto` for all tiers. It assigns one decision at a time
+The first two commands compare Start and Practice on the same route. The
+third argument defaults to `race`. Easy and Normal use Flow, which leaves
+room to steer. Practice keeps the main beats on any tier. Both use the
+game’s boost and chord rules. The last command uses `auto` for all tiers. It assigns one decision at a time
 to Easy, Normal and Hard. Expert gets two decisions and a shorter delay.
 Use `all one` to compare the charts without changing pilots.
 

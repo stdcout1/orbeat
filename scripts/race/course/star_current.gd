@@ -4,6 +4,7 @@ extends Node3D
 const SPAN_MS := 1000
 const SLICES := 11
 const STEPS := 20
+const STREAM_DRIFT := 0.36
 
 var _path: FlightPath
 var _veil := ShaderMaterial.new()
@@ -25,6 +26,9 @@ func build(path: FlightPath, tone: float) -> void:
 
 
 func present(ms: float, rush: float) -> void:
+	var drift := ms / SPAN_MS * STREAM_DRIFT
+	_veil.set_shader_parameter(&"drift", drift)
+	_wake.set_shader_parameter(&"drift", drift)
 	_veil.set_shader_parameter(&"rush", rush)
 	var chunk := floori(ms / SPAN_MS)
 	if _chunk == chunk:

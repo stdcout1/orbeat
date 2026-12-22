@@ -179,9 +179,9 @@ func _enter(mode: String, username: String, code: String) -> void:
 	if file:
 		file.store_string(username)
 		file.close()
-	_online = mode != "solo"
+	_online = mode not in ["solo", "practice"]
 	if not _online:
-		_prepare(selection)
+		_prepare(selection, RaceRun.Mode.PRACTICE if mode == "practice" else RaceRun.Mode.SOLO)
 		_start(RaceRun.LEAD_MS)
 		return
 	menu.show_status("Online race", "Connecting", "")
@@ -207,12 +207,10 @@ func _enter(mode: String, username: String, code: String) -> void:
 	link.open_private(_url(), username, offer, archive, RaceRun.LEAD_MS)
 
 
-func _prepare(course: SongLibrary.Course) -> void:
+func _prepare(course: SongLibrary.Course, mode := RaceRun.Mode.ONLINE) -> void:
 	race = RaceRun.new()
 	add_child(race)
-	race.prepare(
-		course, _stage, _camera, _orb, FlightConsole.pilot_hue(menu.pilot_name()), not _online
-	)
+	race.prepare(course, _stage, _camera, _orb, FlightConsole.pilot_hue(menu.pilot_name()), mode)
 	race.completed.connect(_completed)
 
 
@@ -336,7 +334,7 @@ func _completed() -> void:
 			race.stop()
 			menu.show_status("Finish", "Waiting", "Checking the final distances.", "")
 	else:
-		_result("solo", 1, [])
+		_result("practice" if race.mode == RaceRun.Mode.PRACTICE else "solo", 1, [])
 
 
 func _result(outcome: String, rank: int, rows: Array) -> void:
@@ -344,6 +342,7 @@ func _result(outcome: String, rank: int, rows: Array) -> void:
 	var heading := (
 		{
 			"solo": "Solo finish",
+			"practice": "Practice complete",
 			"win": "You win",
 			"loss": "Race finish",
 			"draw": "Tie for first",

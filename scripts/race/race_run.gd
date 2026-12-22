@@ -3,7 +3,11 @@ extends Node
 
 signal completed
 
+enum Mode { SOLO, PRACTICE, ONLINE }
+
 const LEAD_MS := 3000
+
+var mode: Mode
 
 var song := SongStage.new()
 var flight := RaceFlight.new()
@@ -47,8 +51,10 @@ func prepare(
 	camera: Camera3D,
 	orb: Orb,
 	hue: float,
-	solo: bool
+	kind: Mode
 ) -> void:
+	mode = kind
+	var solo := mode != Mode.ONLINE
 	_selection = selection
 	_stage = stage
 	_orb = orb
@@ -63,18 +69,18 @@ func prepare(
 	_course.updraft = solo
 	flight.skim_boost = RaceFlight.SKIM_MPS if solo else 0.0
 	_course.configure(package, _world, stage.course_eye)
-	var times := ChartShards.race_times(selection.chart)
-	flight.configure(times, package.duration_ms, _course.sample)
+	var rhythm := RaceRhythm.new(selection.chart, package.timing, _course, mode == Mode.PRACTICE)
+	flight.configure(rhythm.times, package.duration_ms, _course.sample, rhythm.accents)
 	_view = FlightView.new(camera, _course)
 	stage.course_eye.get_viewport().add_child(_current)
 	_current.build(_course.path, _world.fingerprint.tone)
 	_current.hide()
 	camera.get_viewport().add_child(_wave)
 	camera.get_viewport().add_child(shards)
-	shards.configure_solo(selection.chart, hue, times)
+	shards.configure_solo(selection.chart, hue, rhythm.times)
 	flight.weight = shards.solo_mass
 	sound.configure(selection.chart, _world, package.timing)
-	hud.configure(selection, flight, times)
+	hud.configure(selection, flight, rhythm.times, mode == Mode.PRACTICE)
 
 
 func join_pack(camera: Camera3D, id: int, seats: Array) -> void:

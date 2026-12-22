@@ -3,7 +3,8 @@
 [Play Orbeat in your browser](https://orbeat.nasirk.ca/).
 
 Race the length of a song. Steer with **WASD** or the **arrow keys**. Press
-**Space** when the four arcs close on your core. They turn gold within
+**K** or **L** when the four arcs close on your core. Alternate the keys for
+fast sections. The arcs turn gold within
 45 ms of the beat. The timing line, judgement and streak stay below the orb.
 Catch a double or triple chord with one press. The larger pearl gives a bigger boost. The music never speeds
 up. Whoever travels farthest before the track ends wins.
@@ -18,16 +19,23 @@ for three light gates on a rise into the loudest section. On a miss, a
 pink ripple contracts around the orb.
 
 **Flashing lights and fast motion.** Press **X** to reduce movement on boosts,
-impacts and misses. Use **V** for camera banking, **L** for horizon lights,
+impacts and misses. Use **V** for camera banking, **H** for horizon lights,
 and **G** to switch between long and short trails. **Esc** leaves a race.
 
 ## Start a race
 
 Choose **Play**, pick a map and difficulty, then **Start**. Press Enter
 twice from the title to race the selected chart (initially **Dawnline · Normal**).
-**Preview** plays up to 12 seconds. Higher stars mean faster tapping. The
-curve shows how the pace changes over the song. The built-in song,
+**Preview** plays up to 12 seconds. Stars and the curve show how fast the
+original chart asks you to tap. The built-in song,
 [Dawnline](tools/dawnline/README.md), has four difficulties.
+
+On Easy and Normal, **Start** uses Flow. It drops offbeats from 1.65 seconds
+before each crossing to 0.25 seconds after it. Hard and Expert keep the full
+chart. For a gentler solo run, choose **Practice** next to Start on any tier.
+You fly the same route and tap only the main beats. Flow and Practice give
+50% more speed per main beat, up to the usual pace limit. The timing windows
+and track speed stay the same.
 
 Choose **Library** on the home screen to browse community maps. **Back**
 or **Esc** returns home. Downloading a map opens **Play** with that song
@@ -91,9 +99,10 @@ pack. Browser builds need HTTPS (or localhost for testing), cross-origin
 isolation and WebGL 2. See [deployment](docs/deployment.md) for server setup
 and [browser tests](tools/web/README.md) for replays and performance checks.
 
-For an optional [solo difficulty playtest](tools/playtest/README.md), run
-`tools/playtest/run.sh normal one`. The pilot takes one decision at a time.
-It runs only when requested, outside the test suite.
+After gameplay changes, run the [solo playtest](tools/playtest/README.md)
+on the new commit. Compare `tools/playtest/run.sh normal one` with
+`tools/playtest/run.sh normal one practice`. The pilot makes one decision at
+a time. This is a manual check, separate from the test suite.
 
 ## Notices
 

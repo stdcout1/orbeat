@@ -18,11 +18,14 @@ var _ms := -INF
 var _title: Label
 
 
-func configure(course: SongLibrary.Course, flight: RaceFlight, times: PackedInt64Array) -> void:
+func configure(
+	course: SongLibrary.Course, flight: RaceFlight, times: PackedInt64Array, practice := false
+) -> void:
 	_flight = flight
 	_times = times
 	_duration_ms = course.package.duration_ms
-	_title = caption(self, course.title, Rect2(0, 0, 238, 30), 19)
+	var title := "Practice   /   " + course.title if practice else course.title
+	_title = caption(self, title, Rect2(0, 0, 238, 30), 19)
 	_title.add_theme_constant_override("outline_size", 4)
 	_title.add_theme_color_override("font_outline_color", Color(INK, 0.72))
 	add_child(meter)

@@ -44,6 +44,7 @@ var _play: Button
 var _multiplayer: Button
 var _community: Button
 var _start: Button
+var _practice: Button
 var _left_hint: Label
 var _right_hint: Label
 var _online: Button
@@ -128,7 +129,7 @@ func set_chart(chart: ChartMap, length_ms: int) -> void:
 	_timeline.set_chart(chart, length_ms)
 	for i in TIERS.size():
 		_tiers[i].button_pressed = chart != null and chart.tier == TIERS[i]
-	for button in [_start, _online, _host, _preview]:
+	for button in [_start, _practice, _online, _host, _preview]:
 		_available(button, chart != null)
 	_update_timeline()
 	set_shareable(false)
@@ -157,7 +158,7 @@ func set_shareable(can_share: bool) -> void:
 func set_previewing(active: bool) -> void:
 	_previewing = active
 	_preview.text = "Stop preview" if active else "Preview"
-	_inset_icon(_preview, 17 if active else 44)
+	_inset_icon(_preview, 6 if active else 25, 5)
 	_preview.icon = (
 		preload("res://scripts/ui/library/stop.svg")
 		if active
@@ -209,6 +210,7 @@ func _show_page(page: Page, message := "") -> void:
 	var solo := page == Page.SOLO
 	var friends := page == Page.FRIENDS
 	_start.visible = solo
+	_practice.visible = solo
 	_preview.visible = solo
 	_online.visible = page == Page.MULTIPLAYER
 	_invite.visible = _online.visible
@@ -222,7 +224,7 @@ func _show_page(page: Page, message := "") -> void:
 	_left_hint.visible = not friends
 	_right_hint.visible = not friends
 	_left_hint.text = "Steer   WASD or arrows" if solo else "Same map and difficulty"
-	_right_hint.text = "Boost   Space on the beat" if solo else "Private room, 2–16 pilots"
+	_right_hint.text = "Boost   K or L on the beat" if solo else "Private room, 2–16 pilots"
 	_code.clear()
 	_notice.text = message
 	_art.reveal(_home if _home.visible else _setup, _home.visible)
@@ -368,7 +370,7 @@ func _outline(button: Button) -> void:
 
 
 func _build_setup() -> void:
-	_start = action(_setup, "START", Rect2(84, 521, 274, 68), 43, true)
+	_start = action(_setup, "START", Rect2(84, 521, 169, 68), 40, true)
 	_start.add_theme_font_override("font", HEAD)
 	_start.pressed.connect(_submit.bind("solo"))
 	_online = action(_setup, "Find a rival", Rect2(84, 521, 246, 68), 23, true)
@@ -379,7 +381,11 @@ func _build_setup() -> void:
 	_setup.add_child(_join)
 	_build_join()
 	_build_maps()
-	_preview = action(_setup, "", Rect2(380, 521, 210, 68), 21)
+	_practice = action(_setup, "Practice", Rect2(267, 521, 142, 68), 21)
+	_practice.tooltip_text = "Fly this course with just the main beats"
+	_practice.pressed.connect(_submit.bind("practice"))
+	_outline(_practice)
+	_preview = action(_setup, "", Rect2(423, 521, 167, 68), 18)
 	_outline(_preview)
 	_preview.pressed.connect(_toggle_preview)
 	_preview.tooltip_text = "Listen to a short clip of this song"

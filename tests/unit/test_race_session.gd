@@ -62,6 +62,30 @@ func test_title_to_play_to_results_and_replay() -> void:
 	assert_true(game.menu.visible)
 
 
+func test_practice_plays_the_main_beats_only_and_never_changes_the_next_run() -> void:
+	var chart := game.selection.chart
+	for mode: String in ["practice", "solo"]:
+		game.menu.show_setup()
+		game.menu.enter.emit(mode, "Juno", "")
+		var run := game.race
+		assert_false(game.menu.visible)
+		assert_false(game._online)
+		assert_true(run._course.moon_fork)
+		assert_true(run._course.updraft)
+		assert_eq(run.song.clock.player.pitch_scale, 1.0)
+		assert_eq(run.hud._times.size(), 255 if mode == "practice" else 384)
+		run._step(125.0, true)
+		assert_eq(run.flight.pace, 32.5)
+		run._step(game.selection.package.duration_ms, false)
+		assert_eq(run.flight.hits, 1)
+		assert_eq(run.flight.misses, run.hud._times.size() - 1)
+		var heading := "Practice complete" if mode == "practice" else "Solo finish"
+		assert_eq(game.menu._status_title.text, heading)
+		assert_true(game.selection.chart == chart)
+		assert_eq(ChartShards.race_times(chart).size(), 508)
+		game.menu.back.emit()
+
+
 func _key(code: Key, pressed := true, echo := false) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
@@ -74,7 +98,7 @@ func test_k_and_l_score_independently_while_held_but_not_on_echo_or_release() ->
 	game.menu.enter.emit("solo", "Juno", "")
 	var run := game.race
 	var cities := run._stage.cities
-	var times := ChartShards.race_times(game.selection.chart)
+	var times := run.hud._times
 	run.song.clock.time_provider = func() -> float: return now
 	now = times[0]
 	_key(KEY_K)
@@ -234,6 +258,8 @@ func test_only_solo_offers_the_high_moon_route_and_thread_boost() -> void:
 	assert_false(game.race._course.approaching(97000) is Updraft.LightGate)
 	assert_true(shared.clearance(Vector2(-shared.moon_offset, top.y)) < 0.0)
 	assert_eq(game.race.flight.skim_boost, 0.0)
+	assert_true(game.race.hud._times.size() < 508)
+	assert_true(game.race.hud._times.size() > 255)
 
 
 func test_passing_between_the_moons_bends_both_sides_and_clears_them_at_once() -> void:

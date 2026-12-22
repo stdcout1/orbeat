@@ -20,11 +20,20 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var tier := args[0] if args.size() > 0 else "all"
 	var profile := args[1] if args.size() > 1 else "auto"
-	if args.size() > 2 or (tier != "all" and tier not in TIERS) or profile not in PROFILES:
-		printerr("Choose a tier or all, then one of ", PROFILES)
+	var entry := args[2] if args.size() > 2 else "race"
+	if (
+		args.size() > 3
+		or (tier != "all" and tier not in TIERS)
+		or profile not in PROFILES
+		or entry not in ["race", "practice"]
+	):
+		printerr("Choose a tier or all, a profile ", PROFILES, " and race or practice")
 		quit(2)
 		return
-	print("tier profile seed   hits/targets  misses stray other  crashes/gates  best  meters")
+	print(
+		"tier profile seed   hits/targets  misses stray other  crashes/gates  best  meters   ",
+		entry
+	)
 	for level: String in TIERS:
 		if tier != "all" and tier != level:
 			continue
@@ -37,12 +46,13 @@ func _run() -> void:
 			quit(1)
 			return
 		prepare(song)
-		var times := ChartShards.race_times(song.chart)
+		var rhythm := RaceRhythm.new(song.chart, song.package.timing, course, entry == "practice")
+		var times := rhythm.times
 		var gates := crossing_count()
 		pearls.configure_solo(song.chart, 0.5, times)
 		for trial in range(1, 6):
 			var pilot := Pilot.new(mode, trial)
-			var result := race(pilot, times, song.package.duration_ms)
+			var result := race(pilot, rhythm, song.package.duration_ms)
 			if not pilot.valid_focus():
 				push_error(
 					"Missing or overlapping decisions on %s %s, seed %d" % [level, mode, trial]
@@ -101,9 +111,10 @@ func crossing_count() -> int:
 	return count
 
 
-func race(pilot: Pilot, times: PackedInt64Array, duration: int) -> Dictionary:
+func race(pilot: Pilot, rhythm: RaceRhythm, duration: int) -> Dictionary:
+	var times := rhythm.times
 	var flight := RaceFlight.new()
-	flight.configure(times, duration, course.sample)
+	flight.configure(times, duration, course.sample, rhythm.accents)
 	flight.skim_boost = RaceFlight.SKIM_MPS
 	flight.weight = pearls.solo_mass
 	var other := 0

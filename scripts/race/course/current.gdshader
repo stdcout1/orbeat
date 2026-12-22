@@ -3,6 +3,7 @@ render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_nev
 
 uniform float rush;
 uniform float tone;
+uniform float drift;
 
 vec2 speck(vec2 cell) {
 	vec3 p = fract(cell.xyx * vec3(0.1031, 0.1030, 0.0973));
@@ -11,7 +12,7 @@ vec2 speck(vec2 cell) {
 }
 
 void fragment() {
-	float along = UV.x;
+	float along = UV.x + drift;
 	float v = UV.y + 0.25*sin(2.6*along) + 0.105*sin(5.4*along);
 	float crosswind = v + 0.054*sin(3.1*along + 6.0*v);
 	float stratum = crosswind * 9.0;
