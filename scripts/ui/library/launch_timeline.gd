@@ -17,7 +17,7 @@ func set_chart(chart: ChartMap, length_ms: int) -> void:
 	if not visible:
 		return
 	_pace = LaunchPace.new(chart, length_ms)
-	tooltip_text = "Higher stars mean faster tapping. The curve shows how the pace changes."
+	tooltip_text = "Stars and pace show the original map, before Flow or Practice removes taps."
 	queue_redraw()
 
 

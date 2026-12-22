@@ -26,6 +26,11 @@ apart. The rest uses a regular tap grid and repeating steering, not a pilot
 derived from the course. Each runtime must resolve every expected target and
 chord mass from the source chart, earn a triple-chord surge, miss, crash and skim.
 
+A separate Normal check compares Flow and Practice. It taps each retained
+target on time, without steering, chord surge or skim boost. It checks the
+first boost, the first steering window, the retained targets and main beats,
+and the distance with those inputs.
+
 Event order, timestamps, judgements, crossing kinds and counters must match
 exactly. Maximum absolute differences are `1e-5` per geometry, steering, pull
 or path component and `1e-6` for distance (m), speed and surge (m/s). The test

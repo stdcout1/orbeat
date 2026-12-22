@@ -45,9 +45,9 @@ func _ready() -> void:
 	course.moon_fork = true
 	course.updraft = true
 	course.configure(song.package, world, null)
-	var times := ChartShards.race_times(song.chart)
-	shards.configure_solo(song.chart, 0.5, times)
-	flight.configure(times, song.package.duration_ms, course.sample)
+	var rhythm := RaceRhythm.new(song.chart, song.package.timing, course)
+	shards.configure_solo(song.chart, 0.5, rhythm.times)
+	flight.configure(rhythm.times, song.package.duration_ms, course.sample, rhythm.accents)
 	flight.weight = shards.solo_mass
 	flight.skim_boost = RaceFlight.SKIM_MPS
 	var chart := {
@@ -55,12 +55,13 @@ func _ready() -> void:
 		"map": song.chart.id,
 		"duration_ms": song.package.duration_ms,
 		"rows": song.chart.notes.size(),
-		"targets": times.size(),
+		"targets": rhythm.times.size(),
 	}
 	var trace := {
 		"web": OS.has_feature("web"),
 		"stream": song.stream.get_class(),
 		"chart": chart,
+		"normal": _normal(song.package),
 		"crossings": _crossings(),
 		"events": [],
 		"frames": [],
@@ -69,6 +70,35 @@ func _ready() -> void:
 	print("ORBEAT_PARITY ", JSON.stringify(trace, "", false, true))
 	if not OS.has_feature("web"):
 		get_tree().quit()
+
+
+func _normal(package: M2mPackage) -> Dictionary:
+	var chart := package.load_map("full.normal") as ChartMap
+	var world := SongWorld.build(package, SongLibrary.BUILTIN.get_base_dir(), [], chart)
+	var route := RaceCourse.new()
+	add_child(route)
+	route.moon_fork = true
+	route.updraft = true
+	route.configure(package, world, null)
+	var results := {}
+	for practice in [false, true]:
+		var rhythm := RaceRhythm.new(chart, package.timing, route, practice)
+		var run := RaceFlight.new()
+		run.configure(rhythm.times, package.duration_ms, route.sample, rhythm.accents)
+		var pace := 0.0
+		for at in rhythm.times:
+			run.advance(at, Vector2.ZERO, true)
+			if at == 125:
+				pace = run.pace
+		run.advance(package.duration_ms, Vector2.ZERO, false)
+		results["practice" if practice else "flow"] = {
+			"targets": rhythm.times,
+			"main": rhythm.accents.keys(),
+			"first_pace": pace,
+			"hits": run.hits,
+			"meters": run.distance_m,
+		}
+	return results
 
 
 func _crossings() -> Array:

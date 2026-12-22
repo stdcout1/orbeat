@@ -59,7 +59,17 @@ function expectedTargets() {
     return targets;
 }
 
-function check({ chart, crossings, events, frames, finish }) {
+function check({ chart, crossings, events, frames, finish, normal }) {
+    const { flow, practice } = normal;
+    assert.equal(flow.targets.length, 384);
+    assert.equal(practice.targets.length, 255);
+    assert.deepEqual(flow.main, practice.targets);
+    assert.deepEqual(practice.main, practice.targets);
+    assert.deepEqual(flow.targets.filter(t => t >= 2475 && t <= 4375), [2625, 3125, 3625, 4125]);
+    for (const run of [flow, practice]) {
+        assert.equal(run.hits, run.targets.length);
+        assert.equal(run.first_pace, 32.5);
+    }
     const targets = expectedTargets();
     assert.deepEqual(chart, { title: 'Dawnline', map: 'full.expert', duration_ms: song.duration_ms,
         rows: notes.length, targets: targets.size });
@@ -111,6 +121,12 @@ function compare(desktop, wasm) {
             `${where}: desktop ${a}, WASM ${b} (limit ${tolerance[group]})`);
         maxDelta[group] = Math.max(maxDelta[group], delta);
     }
+    for (const mode of ['flow', 'practice']) {
+        const { meters: native, ...a } = desktop.normal[mode];
+        const { meters: web, ...b } = wasm.normal[mode];
+        assert.deepEqual(a, b);
+        near('score', native, web, mode);
+    }
     assert.equal(desktop.crossings.length, wasm.crossings.length);
     for (const [i, a] of desktop.crossings.entries()) {
         const b = wasm.crossings[i];
@@ -150,7 +166,9 @@ async function run() {
     check(wasm);
     const maxDelta = compare(desktop, wasm);
     const { chart, crossings, events, frames, finish } = desktop;
-    console.log(JSON.stringify({ chromium, chart, crossings: crossings.length, events: events.length,
+    const normal = Object.fromEntries(Object.entries(desktop.normal).map(
+        ([mode, {hits, first_pace, meters}]) => [mode, {hits, first_pace, meters}]));
+    console.log(JSON.stringify({ chromium, chart, normal, crossings: crossings.length, events: events.length,
         frames: frames.length, finish, distance_m: frames.at(-1).distance_m, tolerance, maxDelta }, null, 2));
 }
 
