@@ -14,13 +14,11 @@ void vertex() {
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
-	float r = length(p);
+	float r2 = dot(p, p);
 	float a = atan(p.y, p.x + 0.00001);
-	float angle = 2.0 * a + 2.6 * TIME - 2.0 * release + 3.0 * r;
-	float curl = sin(angle + 0.47 * sin(7.0 * a + 2.0 * release));
-	float crest = r - 0.69 - 0.068 * curl;
-	float fringe = exp(-crest * crest * 680.0) + 0.31 * exp(-crest * crest * 71.0);
-	float sweep = 0.51 + 0.49 * sin(angle + 1.4);
-	vec3 tint = pow(orb_palette(0.18 + 0.42 * curl), vec3(1.6));
-	ALBEDO = tint * fringe * sweep * charge * 1.14;
+	float fold = sin(5.0 * a + 5.0 * r2 - 2.0 * release + sin(7.0 * a));
+	float mist = exp(-r2 * (9.0 + 3.0 * fold));
+	float flash = exp(-r2 * 36.0) + 0.67 * exp(-abs(p.y) * 39.0 - p.x * p.x * 6.0);
+	vec3 tint = pow(orb_palette(0.21 + 0.35 * fold), vec3(1.6));
+	ALBEDO = (tint * mist * 0.78 + (tint + 0.49) * flash * (1.0 - release)) * charge;
 }

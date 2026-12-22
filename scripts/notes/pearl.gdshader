@@ -88,7 +88,7 @@ void fragment() {
 		glass = vec3(1.0, 0.085, 0.014) * (0.1 + rim + 0.3 * light * light + core);
 		glass += vec3(1.0, 0.55, 0.17) * gleam;
 	}
-	float melt = smoothstep(0.13, 0.66, pearl.w);
+	float melt = smoothstep(0.48, 0.89, pearl.w);
 	glass = mix(glass, (fire * 1.6 + 0.36 * pearl_light) * (0.67 + 0.46 * core), melt);
 	ALBEDO = glass * (0.62 + 0.58 * focus);
 	ALPHA = pearl.z * (0.91 + 0.07 * focus) * (1.0 - melt);

@@ -30,6 +30,7 @@ const VOICE_HUES := {
 	Voice.VOCALS: 0.90,
 }
 const FEED_MS := 280.0
+const SPRAY_MS := 210.0
 const SOLO_LATE_MS := float(RaceFlight.WINDOW_MS)
 const REBOUND := -1.0
 
@@ -354,19 +355,27 @@ func _pearl(index: int, ms: float) -> void:
 	var batch := _crystals[0]
 	var opacity := smoothstep(0.0, 0.1, progress)
 	var phase := 0.0
+	var shape := Basis.IDENTITY
 	if since >= 0.0 and note.impact == Impact.ABSORB:
 		batch = _bursts
 		phase = minf(since / FEED_MS, 1.0)
-		var land := 1.0 - pow(1.0 - minf(phase / 0.35, 1.0), 2.0)
-		var join := smoothstep(0.04, 0.94, phase)
-		offset = offset.lerp(rim, land) * (1.0 - 0.24 * phase - 0.76 * join)
-		var reach := smoothstep(0.0, 0.22, phase) * (1.0 - smoothstep(0.38, 0.73, phase))
+		var land := 1.0 - pow(1.0 - minf(phase / 0.32, 1.0), 2.0)
+		var tug := smoothstep(0.0, 0.19, phase) * (1.0 - smoothstep(0.19, 0.47, phase))
+		var snap := smoothstep(0.43, 0.97, phase)
+		offset = offset.lerp(rim, land) * (1.0 - 0.19 * tug - snap * snap)
+		var reach := smoothstep(0.0, 0.16, phase) * (1.0 - smoothstep(0.59, 0.92, phase))
 		if reach > 0.0:
 			wisps.append(ray * reach)
-		size *= (1.0 + 0.08 * weight * reach) * (1.0 - 0.65 * join)
-		opacity *= 1.0 - smoothstep(0.62, 0.95, phase)
-		var dye := smoothstep(0.17, 0.65, phase) * (1.0 - smoothstep(190.0, 440.0, since))
-		dye *= 0.70 + 0.30 * weight
+			var stretch := reach * (0.38 + 0.62 * smoothstep(0.24, 0.69, phase))
+			var axis := Basis(ray, Vector3.BACK.cross(ray), Vector3.BACK)
+			shape = (
+				axis.scaled_local(Vector3(1.0 + 0.66 * stretch, 1.0 - 0.33 * stretch, 1.0))
+				* axis.transposed()
+			)
+		size *= 1.0 - 0.78 * snap
+		opacity *= 1.0 - smoothstep(0.78, 0.99, phase)
+		var dye := smoothstep(0.42, 0.9, phase) * (1.0 - smoothstep(FEED_MS, 450.0, since))
+		dye *= 0.78 + 0.22 * weight
 		if dye > infusion.y:
 			infusion = Vector2(note.pearl.tones.r, dye)
 	elif since >= 0.0 and note.impact == Impact.ESCAPE:
@@ -378,10 +387,14 @@ func _pearl(index: int, ms: float) -> void:
 		opacity *= 1.0 - smoothstep(0.46, 1.0, age)
 	var data := Color(note.pearl.voice, progress, opacity, phase)
 	var center := target + offset
-	batch.draw(Transform3D(Basis.IDENTITY * size, center), data, note.pearl.tones)
-	if opacity > 0.0:
+	batch.draw(Transform3D(shape * size, center), data, note.pearl.tones)
+	var wake := Color(size, offset.length() if phase > 0.0 else progress, opacity, phase)
+	if note.impact == Impact.ABSORB and since >= FEED_MS:
+		var spray_age := (since - FEED_MS) / SPRAY_MS
+		wake.a = 1.0 + spray_age
+		wake.b = 1.0 - smoothstep(0.29, 1.0, spray_age)
+	if wake.b > 0.0:
 		var tail := Basis(ray, Vector3.BACK.cross(ray), Vector3.BACK)
-		var wake := Color(size, offset.length() if phase > 0.0 else progress, opacity, phase)
 		_trails.draw(Transform3D(tail, center), wake, note.pearl.tones)
 
 

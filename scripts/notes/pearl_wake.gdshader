@@ -10,11 +10,41 @@ varying vec2 p;
 void vertex() {
 	pearl = INSTANCE_CUSTOM;
 	tones = COLOR;
-	p = vec2(UV.x * 5.1 - 1.7, (0.5 - UV.y) * 1.9);
+	if (pearl.w >= 1.0) {
+		p = vec2(UV.x - 0.5, 0.5 - UV.y) * 3.6;
+	} else {
+		float reach = max(1.7, pearl.y);
+		p = vec2(mix(-reach, 3.4, UV.x), (0.5 - UV.y) * 1.9);
+	}
 	VERTEX.xy = p;
 }
 
-void fragment() {
+vec3 spray(float age) {
+	float r = length(p);
+	float spread = 1.0 - (1.0 - age) * (1.0 - age) * (1.0 - age);
+	float angle = atan(p.y, p.x + 0.00001) + 0.39 * spread - 0.32 * r;
+	const float jets = 15.0;
+	float sector = fract(angle / TAU + tones.r) * jets;
+	float id = floor(sector);
+	vec3 jitter = fract(vec3(0.75488, 0.3123, 0.5836) * (id + id * id * 0.17 + 7.4 * tones.r));
+	float side = fract(sector) - 0.5 + 0.51 * (jitter.x - 0.5);
+	float reach = (0.49 + 0.91 * jitter.y) * (0.9 + 0.17 * tones.a);
+	float head = 0.10 + spread * reach;
+	float width = (0.017 + 0.038 * jitter.z) * (1.0 - 0.55 * age);
+	float x = (r - head) / width;
+	float y = side * (TAU / jets) * max(r, 0.31) / width;
+	float tip = exp(-0.48 * x * x - y * y);
+	float streak = exp(-abs(x) * (x > 0.0 ? 2.0 : 0.10 + age * age) - 3.0 * y * y);
+	float vapor = exp(-0.021 * x * x - 0.17 * y * y);
+	vec2 fleck = vec2(x - spread * (2.4 + 4.0 * jitter.x), y - jitter.y * 2.1);
+	float bead = exp(-dot(fleck, fleck) * 2.8);
+	float hue = jitter.z < 0.4 ? tones.r : (jitter.z < 0.7 ? tones.g : tones.b);
+	vec3 pigment = pow(palette(-hue + 0.24 * (jitter.x - 0.5)), vec3(1.7));
+	vec3 glint = (pigment + 0.27) * (tip * 2.3 + bead * 2.7) + pigment * (streak * 2.1 + vapor * 0.46);
+	return glint * (1.0 - smoothstep(0.39, 0.5, abs(fract(sector) - 0.5))) * smoothstep(0.0, 0.13, age);
+}
+
+vec3 wake() {
 	float focus = pearl.w > 0.0 ? 1.0 : smoothstep(0.6, 0.97, pearl.y);
 	float feed = max(0.0, pearl.w);
 	float weight = tones.a;
@@ -52,20 +82,22 @@ void fragment() {
 	vec3 wet = vec3(0.0);
 	if (feed > 0.0) {
 		float gap = pearl.y;
-		float drop = length(p) - size * 0.22;
-		float pilot = length(p + vec2(gap, 0.0)) - 0.37;
-		float blend = 0.48 + weight * 0.18;
-		float overlap = max(blend - abs(drop - pilot), 0.0);
-		float skin = min(drop, pilot) - 0.25 * overlap * overlap / blend;
-		float neck = smoothstep(0.0, 0.2, feed) * (1.0 - smoothstep(0.52, 0.92, feed));
-		float inside = 1.0 - smoothstep(-0.036, 0.08, skin);
-		float rim = exp(-abs(skin) * 37.0);
-		float current = exp(-abs(p.y) * 18.0) * (1.0 - smoothstep(0.03, 0.28, p.x));
-		float wetness = smoothstep(-0.1, 0.24, p.x + gap);
-		wet = neck * wetness * ((tint + 0.09) * inside * (0.78 + 1.2 * current)
-			+ (0.32 + silk) * rim * 1.42 + 0.34 * tint * exp(-abs(skin) * 8.0));
+		float u = clamp(-p.x / max(gap, 0.01), 0.0, 1.0);
+		float pinch = sin(PI * u);
+		float neck = smoothstep(0.0, 0.16, feed) * (1.0 - smoothstep(0.73, 0.97, feed));
+		float width_at_u = mix(0.22 * size, 0.29, u) * (1.0 - 0.69 * pinch);
+		float flow = sin(14.0 * u - 29.0 * feed) * pinch;
+		float skin = abs(y + 0.023 * flow) - width_at_u - 0.013 * flow;
+		float rim = exp(-abs(skin) * 48.0);
+		float current = exp(-abs(y) * 20.0);
+		wet = neck * smoothstep(0.0, 0.36, pinch) * ((silk + 0.22) * rim * 1.9
+			+ tint * (0.68 * exp(-max(skin, 0.0) * 12.0) + current * (1.5 + flow)));
 		crown *= 1.0 - smoothstep(0.02, 0.32, feed);
-		stream *= 1.0 - smoothstep(0.04, 0.52, feed);
+		stream *= 1.0 - smoothstep(0.2, 0.72, feed);
 	}
-	ALBEDO = (tint * aura + silk * stream * 0.82 + crown + wet) * (0.42 + 0.7 * focus) * pearl.z;
+	return (tint * aura + silk * stream * 0.82 + crown + wet) * (0.42 + 0.7 * focus);
+}
+
+void fragment() {
+	ALBEDO = (pearl.w >= 1.0 ? spray(pearl.w - 1.0) : wake()) * pearl.z;
 }

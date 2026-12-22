@@ -1,7 +1,7 @@
 class_name Strike
 extends MeshInstance3D
 
-const DECAY_MS := 210.0
+const DECAY_MS := 145.0
 
 var _fire := ShaderMaterial.new()
 var _hits: Array[Dictionary] = []
@@ -36,14 +36,15 @@ func present(ms: float, center: Vector3, hue: float) -> float:
 	var age := 0.0
 	for hit in _hits:
 		var since: float = ms - hit.at_ms
-		var strength := smoothstep(0.54, 0.96, since / ShardField.FEED_MS)
+		var strength := smoothstep(0.68, 1.0, since / ShardField.FEED_MS)
 		strength *= 1.0 - smoothstep(0.0, DECAY_MS, since - ShardField.FEED_MS)
 		strength *= 1.0 if hit.kind == "perfect" else 0.76
 		if strength >= charge:
 			charge = strength
 			age = since
-	var release := smoothstep(-60.0, DECAY_MS, age - ShardField.FEED_MS)
-	scale = Vector3.ONE * (0.28 + 0.24 * minf(1.0, age / ShardField.FEED_MS) + 0.96 * release)
+	var release := maxf(0.0, (age - ShardField.FEED_MS) / DECAY_MS)
+	var radius := 0.32 + 0.39 * minf(1.0, age / ShardField.FEED_MS)
+	scale = Vector3.ONE * (radius + 0.82 * (1.0 - (1.0 - release) ** 3))
 	_fire.set_shader_parameter(&"race_hue", hue)
 	_fire.set_shader_parameter(&"charge", charge)
 	_fire.set_shader_parameter(&"release", release)
