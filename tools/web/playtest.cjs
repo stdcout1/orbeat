@@ -13,6 +13,7 @@ fs.mkdirSync(out, { recursive: true });
 const host = '127.0.0.1';
 const port = Number(process.env.RACE_PORT || 8787);
 const site = serve(dir);
+const measure = process.env.SHARE_BENCH ? require('./sharing.cjs') : null;
 // The web client uses same-origin /race. Forward the upgrade including Origin.
 site.on('upgrade', (req, socket, head) => {
     if (!['/race', '/race/file'].includes(req.url)) return socket.destroy();
@@ -22,7 +23,8 @@ site.on('upgrade', (req, socket, head) => {
     const headers = Object.entries(req.headers).map(([k, v]) => `${k}: ${v}`);
     peer.write(`GET ${req.url} HTTP/1.1\r\n${headers.join('\r\n')}\r\n\r\n`);
     peer.write(head);
-    socket.pipe(peer).pipe(socket);
+    if (measure) measure.pipe(socket, peer);
+    else socket.pipe(peer).pipe(socket);
 });
 
 const errors = [];
@@ -77,6 +79,7 @@ async function player(browser, origin, name) {
         assert(await page.evaluate(() => crossOriginIsolated && audio.sinkId.type === 'none'));
     }
     await page.addInitScript(silentAudio);
+    if (measure) await page.addInitScript(measure.observe);
     await page.goto(origin);
     await menu();
     await click(1040, 580);
@@ -157,13 +160,18 @@ async function play(browser, origin) {
     assert(!a.messages.some(m => m.type === 'lock'));
     await a.click(226, 582);
     assert.equal((await a.frame('approve')).request_id, asked.seats.find(s => s.asking).request_id);
-    const ready = await a.frame('room', m => m.seats.length === 2 && m.seats.every(s => s.loaded));
+    const ready = await a.frame('room', m => m.seats.length === 2 && m.seats.every(s => s.loaded), 180000);
     assert.notEqual(ready.seats[0].hue, ready.seats[1].hue);
     console.log('Private transfer', offer.size, a.bytes, b.bytes);
     assert.equal(a.bytes.up, offer.size);
     assert.equal(b.bytes.down, offer.size);
     await b.stored();
     await both(p => p.shot('loaded'));
+    if (measure) {
+        assert.deepEqual(errors, []);
+        await measure.report(a.page, b.page, offer, out);
+        return;
+    }
     await a.click(142, 650);
     await both(p => p.playing());
     assert.equal((await a.frame('start')).start_ms, (await b.frame('start')).start_ms);
@@ -215,7 +223,12 @@ site.listen(0, host, async () => {
     try {
         browser = await launch();
         console.log('Chromium', browser.version(), origin);
-        await play(browser, origin);
+        const attempts = measure ? Number(process.env.SHARE_BENCH) : 1;
+        assert(Number.isInteger(attempts) && attempts > 0);
+        for (let i = 0; i < attempts; i++) {
+            await play(browser, origin);
+            for (const context of browser.contexts()) await context.close();
+        }
     } finally {
         race.kill();
         site.close();
