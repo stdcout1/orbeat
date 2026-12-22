@@ -9,6 +9,7 @@ render_mode unshaded, blend_add, cull_front, depth_draw_never, depth_test_disabl
 uniform vec4 puffs[16];
 uniform int puff_count = 0;
 uniform float bound = 2.3;
+uniform vec2 jitter_axis = vec2(0.06711056, 0.00583715);
 uniform float wobble = 0.17;
 uniform vec3 core_position;
 uniform float core_radius;
@@ -70,7 +71,7 @@ void fragment() {
 	float t0 = max(-b - h, 0.0);
 	float dt = (-b + h - t0) / float(STEPS);
 	// Interleaved-gradient offset: hides step banding without per-frame grain.
-	float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, jitter_axis)));
 	bool tidal = race_hue >= 0.0;
 	float pulse = 0.79 + 0.21 * swell + 0.17 * energy;
 	float spin = -0.58 * t - 0.38 * sin(1.4 * t);

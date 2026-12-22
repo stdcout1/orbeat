@@ -59,6 +59,12 @@ func set_race(
 		for material in _materials:
 			material.set_shader_parameter(&"race_hue", hue)
 	active_radius = RACE_RADIUS * global_basis.x.length()
+	var close_up := active_radius > 2.0 * RACE_RADIUS
+	if close_up != _flares.close_up:
+		_flares.close_up = close_up
+		_cloud.material_override.set_shader_parameter(
+			&"jitter_axis", Vector2.ZERO if close_up else null
+		)
 	echo_strength = 0.0
 	echo_offset = Vector2.ZERO
 	_cloud.material_override.set_shader_parameter(&"core_position", global_position)

@@ -22,6 +22,7 @@ class Arc:
 
 var arcs: Array[Arc] = []
 var tidal := false
+var close_up := false
 var pull := Vector3.ZERO
 var sink := Vector3.ZERO
 var _mesh := ImmediateMesh.new()
@@ -62,7 +63,8 @@ func rebuild(eye: Vector3, breath_cycles: float, flow_time: float, expand: float
 	_mesh.clear_surfaces()
 	if arcs.is_empty():
 		return
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var strips := 3 if close_up else 1
 	for arc in arcs:
 		var swell := 0.5 - 0.5 * cos(TAU * (breath_cycles + arc.lag))
 		var grow := expand * lerpf(0.55, 1.15, swell)
@@ -71,16 +73,31 @@ func rebuild(eye: Vector3, breath_cycles: float, flow_time: float, expand: float
 		sides.resize(SEGMENTS + 1)
 		for j in SEGMENTS + 1:
 			var tangent := points[mini(j + 1, SEGMENTS)] - points[maxi(j - 1, 0)]
-			sides[j] = tangent.cross(eye - points[j]).normalized()
-		for j in SEGMENTS:
-			var u0 := float(j) / SEGMENTS
-			var u1 := float(j + 1) / SEGMENTS
-			var w0 := sides[j] * _width(arc, u0, grow)
-			var w1 := sides[j + 1] * _width(arc, u1, grow)
-			_quad(
-				arc, points[j] - w0, points[j] + w0, points[j + 1] + w1, points[j + 1] - w1, u0, u1
-			)
+			var view := eye - points[j]
+			var side: Vector3
+			if close_up:
+				side = tangent.normalized().cross(view.normalized())
+				side *= 1.5 - 0.5 * side.length_squared()
+			else:
+				side = tangent.cross(view).normalized()
+			sides[j] = side * _width(arc, float(j) / SEGMENTS, grow)
+		_mesh.surface_set_uv2(Vector2(arc.phase, arc.fan))
+		for strip in strips:
+			_strip(points, sides, float(strip + 1) / strips, float(strip) / strips)
 	_mesh.surface_end()
+
+
+func _strip(points: PackedVector3Array, sides: PackedVector3Array, v0: float, v1: float) -> void:
+	var offset0 := 2.0 * v0 - 1.0
+	var offset1 := 2.0 * v1 - 1.0
+	_mesh.surface_add_vertex(points[0] + sides[0] * offset0)
+	for j in SEGMENTS + 1:
+		var u := float(j) / SEGMENTS
+		_mesh.surface_set_uv(Vector2(u, v0))
+		_mesh.surface_add_vertex(points[j] + sides[j] * offset0)
+		_mesh.surface_set_uv(Vector2(u, v1))
+		_mesh.surface_add_vertex(points[j] + sides[j] * offset1)
+	_mesh.surface_add_vertex(points[SEGMENTS] + sides[SEGMENTS] * offset1)
 
 
 func _tidal_spine(arc: Arc, grow: float, time: float) -> PackedVector3Array:
@@ -129,13 +146,3 @@ func _spine(arc: Arc, grow: float, flow_time: float) -> PackedVector3Array:
 func _width(arc: Arc, u: float, grow: float) -> float:
 	var fan := sin(PI * pow(u, 0.8)) * smoothstep(0.0, 0.35, u) * (0.3 + 0.7 * u)
 	return arc.root + arc.fan * fan * grow
-
-
-func _quad(arc: Arc, a: Vector3, b: Vector3, c: Vector3, d: Vector3, u0: float, u1: float) -> void:
-	var corners := [
-		[a, Vector2(u0, 0)], [b, Vector2(u0, 1)], [c, Vector2(u1, 1)], [d, Vector2(u1, 0)]
-	]
-	for k in [0, 1, 2, 0, 2, 3]:
-		_mesh.surface_set_uv(corners[k][1])
-		_mesh.surface_set_uv2(Vector2(arc.phase, arc.fan))
-		_mesh.surface_add_vertex(corners[k][0])
