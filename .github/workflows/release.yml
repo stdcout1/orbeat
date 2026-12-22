@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c
       - run: nix flake check -L --no-update-lock-file
-      - run: python3 -B -m unittest discover -s tools/native -v
+      - run: nix shell .#godot -c python3 -B -m unittest discover -s tools/native -v
 
   desktop:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'

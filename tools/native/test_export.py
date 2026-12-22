@@ -2,12 +2,22 @@
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 from tools.native import export
+
+
+class DesktopProjectTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("godot"), "requires Godot on PATH")
+    def test_packaged_dawnline_project_imports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            export.stage(project, "dawnline")
+            export.godot("godot", project, "--import")
 
 
 class NativeExportTest(unittest.TestCase):
