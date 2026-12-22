@@ -14,7 +14,7 @@ var _entries: Array[SongLibrary.Entry]
 
 func _ready() -> void:
 	super()
-	_heading = caption(self, "", Rect2(80, 186, 395, 58), 32)
+	_heading = caption(self, "", Rect2(80, 186, 395, 58), 36, ICE, true)
 	_filter = field(self, "Type to find a map", Rect2(80, 245, 510, 40), 100)
 	_filter.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_filter.clear_button_enabled = true
@@ -23,13 +23,13 @@ func _ready() -> void:
 	action(self, "Back", Rect2(501, 193, 84, 42), 19).pressed.connect(canceled.emit)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
-	_place(self, _scroll, Rect2(80, 300, 510, 331))
+	_place(self, _scroll, Rect2(80, 300, 510, 346))
 	_rows.size_flags_horizontal = SIZE_EXPAND_FILL
 	_scroll.add_child(_rows)
 	caption(
 		self,
 		"Up / Down to browse     Enter to select     Esc to go back",
-		Rect2(80, 640, 560, 40),
+		Rect2(80, 648, 560, 40),
 		16,
 		MUTED
 	)
@@ -38,7 +38,6 @@ func _ready() -> void:
 func set_tracks(entries: Array[SongLibrary.Entry], index: int) -> void:
 	if not is_same(_entries, entries):
 		_entries = entries
-		_heading.text = "Map library   ·   %d" % entries.size()
 		for child in _rows.get_children():
 			child.free()
 		var counts := {}
@@ -63,7 +62,7 @@ func _narrow(query: String) -> void:
 	for row: Button in _rows.get_children():
 		row.visible = term.is_empty() or row.text.containsn(term)
 		matches += int(row.visible)
-	_heading.text = "Map library   ·   %d" % matches if matches else "No matching maps"
+	_heading.text = "On this device   ·   %d" % matches if matches else "No matching maps"
 	_scroll.scroll_vertical = 0
 
 
@@ -113,11 +112,11 @@ func _add_row(entry: SongLibrary.Entry, index: int, duplicate: bool) -> void:
 		style.content_margin_left = 17
 		style.content_margin_bottom = 23
 		style.content_margin_right = 12
-		style.border_width_bottom = 0
-		if state in ["hover", "hover_pressed", "focus"]:
-			style.bg_color = Color(ICE, 0.09)
-		if state in ["pressed", "hover_pressed", "focus"]:
-			style.border_width_left = 3
+		if state == "focus":
+			style.set_expand_margin_all(0)
+		elif state in ["pressed", "hover_pressed"]:
+			style.border_width_bottom = 0
+			style.border_width_left = 4
 	var source := "Built in" if entry.package_dir == SongLibrary.BUILTIN else "Imported"
 	if duplicate and entry.package_dir != SongLibrary.BUILTIN:
 		source += "  #" + entry.package_dir.get_file().left(6)

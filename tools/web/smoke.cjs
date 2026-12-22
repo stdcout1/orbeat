@@ -19,7 +19,10 @@ async function smoke() {
         await page.goto(`http://127.0.0.1:${server.address().port}/`);
         await page.waitForSelector('#status', { state: 'detached', timeout: 60000 });
         await page.mouse.click(320, 180);
-        for (const key of (process.env.WEB_KEYS || 'Enter').split(',')) await page.keyboard.press(key);
+        for (const key of (process.env.WEB_KEYS || 'Enter,Enter').split(',')) {
+            await page.keyboard.press(key);
+            await page.waitForTimeout(180);
+        }
         await page.waitForTimeout(10000);
         await page.screenshot({ path: screenshot });
         const result = await page.evaluate(() => {

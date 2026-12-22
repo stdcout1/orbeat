@@ -60,7 +60,7 @@ func test_shared_song_round_trip_returns_selected_playable_course_and_reuses_cac
 			"digest": digest,
 			"duration_ms": 1000,
 			"map_id": NORMAL,
-			"key": ("race2:" + digest + ":" + NORMAL).sha256_text(),
+			"key": ("race5:" + digest + ":" + NORMAL).sha256_text(),
 			"size": bytes.size(),
 			"sha256": FileAccess.get_sha256(_zip),
 		}
@@ -92,6 +92,17 @@ func test_shared_song_round_trip_returns_selected_playable_course_and_reuses_cac
 	_assert_cache(_guest, [digest])
 
 
+func test_switching_difficulty_reuses_only_verified_audio_not_charts_or_shared_files() -> void:
+	var hard := _host.load_course(_course.package_dir, HARD, _course)
+	assert_eq(hard.stream, _course.stream)
+	assert_eq(hard.chart.id, HARD)
+	assert_eq(_course.chart.id, NORMAL)
+	assert_true(hard.key != _course.key)
+	_save(_course.package_dir.path_join(SECOND), "changed".to_ascii_buffer())
+	assert_eq(_host.load_course(_course.package_dir, HARD, _course), null)
+	assert_true(_host.share(hard).is_empty())
+
+
 func test_shared_song_offer_mismatches_never_publish_or_leave_pending_files() -> void:
 	var bytes := _host.share(_course)
 	var info := _host.offer(_course, bytes)
@@ -105,8 +116,8 @@ func test_shared_song_offer_mismatches_never_publish_or_leave_pending_files() ->
 		{"key": "0".repeat(64)},
 		{"map_id": HARD},
 		{"digest": "../../outside"},
-		{"digest": "a".repeat(64), "key": ("race2:" + "a".repeat(64) + ":" + NORMAL).sha256_text()},
-		{"map_id": "full.easy", "key": ("race2:" + info.digest + ":full.easy").sha256_text()},
+		{"digest": "a".repeat(64), "key": ("race5:" + "a".repeat(64) + ":" + NORMAL).sha256_text()},
+		{"map_id": "full.easy", "key": ("race5:" + info.digest + ":full.easy").sha256_text()},
 		{"extra": true},
 	]:
 		var bad := info.merged(changes, true)
@@ -129,7 +140,7 @@ func test_shared_song_validates_even_unselected_maps_and_rejects_bad_archives() 
 	bytes = _pack(invalid)
 	var info := _host.offer(_course, bytes)
 	info.digest = _hash(invalid["manifest.json"])
-	info.key = ("race2:" + info.digest + ":" + NORMAL).sha256_text()
+	info.key = ("race5:" + info.digest + ":" + NORMAL).sha256_text()
 	_reject(bytes, info)
 	assert_true("timing" in _guest.last_error, _guest.last_error)
 

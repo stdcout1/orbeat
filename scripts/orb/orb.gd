@@ -1,10 +1,6 @@
 class_name Orb
 extends Node3D
-## One energy orb: a raymarched plasma cloud shaped by the Sculta model's puffs, star flares
-## out of its core, and dust drifting off its edge. All three share one clock and colour law
-## (cloud.gdshaderinc), so the breath and hue cycle stay locked across them.
 
-const CLOUD := preload("res://scripts/orb/cloud.gdshader")
 const FLARE := preload("res://scripts/orb/flare.gdshader")
 const DUST := preload("res://scripts/orb/dust.gdshader")
 const MAX_PUFFS := 16
@@ -13,6 +9,12 @@ const BOUND := 2.3
 const CORE_SMOKE := 0.3
 const RACE_RADIUS := 0.38
 const AFTER_FLIGHT := 1
+
+static var cloud_shader := (
+	preload("res://scripts/orb/fast/cloud.gdshader")
+	if WebDetail.fast
+	else preload("res://scripts/orb/cloud.gdshader")
+)
 
 @export var params: OrbParams
 @export var model: PackedScene
@@ -59,6 +61,12 @@ func set_race(
 		for material in _materials:
 			material.set_shader_parameter(&"race_hue", hue)
 	active_radius = RACE_RADIUS * global_basis.x.length()
+	var close_up := active_radius > 2.0 * RACE_RADIUS
+	if close_up != _flares.close_up:
+		_flares.close_up = close_up
+		_cloud.material_override.set_shader_parameter(
+			&"jitter_axis", Vector2.ZERO if close_up else null
+		)
 	echo_strength = 0.0
 	echo_offset = Vector2.ZERO
 	_cloud.material_override.set_shader_parameter(&"core_position", global_position)
@@ -173,7 +181,8 @@ func _add_cloud() -> void:
 	puffs.append(Vector4(0.0, 0.0, 0.0, CORE_SMOKE))
 	var count := puffs.size()
 	puffs.resize(MAX_PUFFS)
-	var cloud := _material(CLOUD)
+	var cloud := _material(cloud_shader)
+	cloud.set_shader_parameter(&"noise_grid", ValueNoise.grid())
 	cloud.set_shader_parameter(&"puffs", puffs)
 	cloud.set_shader_parameter(&"puff_count", count)
 	cloud.set_shader_parameter(&"bound", BOUND)

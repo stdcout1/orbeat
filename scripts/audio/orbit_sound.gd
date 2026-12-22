@@ -5,6 +5,9 @@ extends Node
 const POLYPHONY := 3
 const ROOT_SAMPLES := 192
 
+var crash_style := OrbitVoices.TIME_SHEAR
+var skim_style := OrbitVoices.PRISM_WAKE
+
 var _chart: ChartMap
 var _harmony: Array[ChartMap] = []
 var _root: int
@@ -46,7 +49,7 @@ func configure(chart: ChartMap, world: SongWorld, timing: SongTiming) -> void:
 	_beat_s = 0.5
 	if timing and timing.anchors.size() >= 2:
 		_beat_s = clampf((timing.ms_at_beat(1.0) - timing.ms_at_beat(0.0)) * 0.001, 0.3, 0.8)
-	_voices = OrbitVoices.new(_root, _beat_s, seed_value)
+	_voices = OrbitVoices.new(_root, _beat_s, seed_value, crash_style, skim_style)
 
 
 func enter(trip: float) -> void:
@@ -88,6 +91,9 @@ func judge(kind: String, time_ms: int, mass: int, lead: ChartNote = null) -> voi
 	match kind:
 		"crash":
 			_play(_crash, _voices.crash)
+		"skim":
+			if _voices.skim:
+				_play(_crash, _voices.skim)
 		"miss", "stray":
 			_play(_glance, _voices.fall, 0.78 if kind == "miss" else 1.24)
 		"perfect", "hit":

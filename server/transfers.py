@@ -9,6 +9,7 @@ from websockets.exceptions import ConnectionClosed, ConnectionClosedOK
 
 CHUNK = 32768
 GROUP = 8
+WINDOW_GROUPS = 8
 MAX_FILE = 80 * 1024**2
 MAX_STORAGE = 160 * 1024**2
 MAX_ACTIVE = 16
@@ -69,6 +70,12 @@ class Transfers:
                 token = await ws.recv()
         except (TimeoutError, ConnectionClosed):
             return
+        if not isinstance(token, str):
+            return
+        window = 1
+        if token.startswith("window8:"):
+            token = token.removeprefix("window8:")
+            window = WINDOW_GROUPS
         player = self.tickets.pop(token, None)
         if not player:
             return
@@ -89,7 +96,7 @@ class Transfers:
         player.transfer = asyncio.current_task()
         try:
             async with asyncio.timeout(TOTAL_SECONDS):
-                await transfer(ws, room, upload=player.id == 0)
+                await transfer(ws, room, upload=player.id == 0, window=window)
         except asyncio.CancelledError:
             return
         except (ConnectionClosed, OSError, ValueError):
@@ -116,10 +123,11 @@ def read_chunk(spool, offset, length):
     return data
 
 
-async def transfer(ws, room, upload):
+async def transfer(ws, room, upload, window):
     size = room.offer["size"]
     digest = hashlib.sha256()
     spool = room.spool
+    outstanding = 0
     for start in range(0, size, GROUP * CHUNK):
         end = min(start + GROUP * CHUNK, size)
         async with asyncio.timeout(IDLE_SECONDS):
@@ -139,10 +147,21 @@ async def transfer(ws, room, upload):
                 raise ValueError
             if upload:
                 await ws.send("ok")
-            elif await ws.recv() != "ok":
-                raise ValueError
+            else:
+                outstanding += 1
+                if outstanding == window:
+                    await read_ack(ws)
+                    outstanding -= 1
     if upload:
         await await_sender_close(ws)
+    for _ in range(outstanding):
+        async with asyncio.timeout(IDLE_SECONDS):
+            await read_ack(ws)
+
+
+async def read_ack(ws):
+    if await ws.recv() != "ok":
+        raise ValueError
 
 
 async def await_sender_close(ws):

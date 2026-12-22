@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
 
 uniform float tone;
+uniform float drift;
 
 float filament(float offset, float width) {
 	float footprint = width + fwidth(offset);
@@ -19,7 +20,7 @@ float spray(vec2 p) {
 }
 
 void fragment() {
-	float along = UV.x;
+	float along = UV.x + drift;
 	float swell = sin(2.6 * along + 0.74 * sin(along * 4.1));
 	float v = UV.y + 0.32 * swell + 0.13 * cos(5.4 * along);
 	float eddy = sin(7.6 * along + 4.7 * v) + 0.45 * cos(15.2 * along + 8.0 * v);

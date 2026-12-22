@@ -8,7 +8,8 @@ const types = { html: 'text/html', js: 'text/javascript', wasm: 'application/was
 
 function serve(dir) {
     return http.createServer((req, res) => {
-        const name = req.url === '/' ? 'index.html' : req.url.slice(1);
+        const url = req.url.split('?', 1)[0];
+        const name = url === '/' ? 'index.html' : url.slice(1);
         const file = path.join(dir, name);
         if (!/^index\.[a-z.-]+$/.test(name) || !fs.existsSync(file)) {
             res.writeHead(404).end();
@@ -72,4 +73,19 @@ function silentAudio() {
     };
 }
 
-module.exports = { serve, launch, silentAudio };
+function proxyRaces(site, host, port, measurement) {
+    const net = require('node:net');
+    site.on('upgrade', (req, socket, head) => {
+        if (!['/race', '/race/file', '/race/library'].includes(req.url)) return socket.destroy();
+        const peer = net.connect(port, host);
+        peer.on('error', () => socket.destroy());
+        socket.on('error', () => peer.destroy());
+        const headers = Object.entries(req.headers).map(([k, v]) => `${k}: ${v}`);
+        peer.write(`GET ${req.url} HTTP/1.1\r\n${headers.join('\r\n')}\r\n\r\n`);
+        peer.write(head);
+        if (measurement) measurement.pipe(socket, peer);
+        else socket.pipe(peer).pipe(socket);
+    });
+}
+
+module.exports = { serve, launch, silentAudio, proxyRaces };

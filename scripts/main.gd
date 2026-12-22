@@ -23,11 +23,16 @@ static func beat_interval(bpm: float) -> float:
 
 func _ready() -> void:
 	print("Orbeat started")
+	if OS.has_feature("web"):
+		print("Web detail: ", "fast" if WebDetail.fast else "full")
+	if WebDetail.fast:
+		_world.msaa_3d = Viewport.MSAA_DISABLED
 	get_viewport().size_changed.connect(_size_world)
 	_size_world()
 	_stage.configure(_world, _camera, _orbs)
 	var args := OS.get_cmdline_user_args()
 	if not preview and "--preview" not in args and "--no-song" not in args:
+		RaceWarmup.prepare(self)
 		_orbs[1].hide()
 		_orbs[1].process_mode = Node.PROCESS_MODE_DISABLED
 		var game := RaceSession.new(_stage, _camera, _orbs[0])

@@ -144,12 +144,10 @@ vec3 sky_braid(vec2 uv, vec4 note, float dye, float trip) {
 	return note.y * light;
 }
 
+#include "res://scripts/world/value_noise.gdshaderinc"
+
 float sky_noise(vec2 p) {
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	vec4 cells = dot(floor(p), vec2(1.0, 157.0)) + vec4(0.0, 1.0, 157.0, 158.0);
-	vec4 n = fract(sin(cells) * 43758.55);
-	return mix(mix(n.x, n.y, f.x), mix(n.z, n.w, f.x), f.y);
+	return value_noise(vec3(p, 0.0));
 }
 
 float sky_cloud(vec2 p) {

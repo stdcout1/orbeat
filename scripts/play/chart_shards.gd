@@ -1,6 +1,7 @@
 class_name ChartShards
 extends RefCounted
 
+const GROUP_MS := 2 * RaceFlight.PERFECT_MS + 1
 const LANES_PER_PLAYER := 4
 const CORRIDORS := [
 	Vector3(0, 3.6, -4.4),
@@ -24,9 +25,8 @@ static func solo_times(chart: ChartMap, min_gap_ms := 1) -> PackedInt64Array:
 	return times
 
 
-## One button cannot distinguish overlapping perfect windows. Keep the first onset.
 static func race_times(chart: ChartMap) -> PackedInt64Array:
-	return solo_times(chart, 2 * RaceFlight.PERFECT_MS + 1)
+	return solo_times(chart, GROUP_MS)
 
 
 static func rows(chart: ChartMap) -> Array:

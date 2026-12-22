@@ -36,14 +36,10 @@ func test_title_to_play_to_results_and_replay() -> void:
 	assert_eq(game.selection.map_id, "full.expert")
 	run.song.clock.time_provider = func() -> float: return now
 	now = 125
-	var event := InputEventKey.new()
-	event.pressed = true
-	event.keycode = KEY_SPACE
-	run._input(event)
+	_key(KEY_K)
 	assert_eq(run.flight.hits, 1)
 	assert_true(run.flight.speed_mps > RaceFlight.CRUISE)
-	event.echo = true
-	run._input(event)
+	_key(KEY_K, false)
 	assert_eq(run.flight.errors, 0)
 	now = game.selection.package.duration_ms
 	run.song.clock._process(0)
@@ -64,6 +60,92 @@ func test_title_to_play_to_results_and_replay() -> void:
 	game.menu.back.emit()
 	assert_true(game.race == null)
 	assert_true(game.menu.visible)
+
+
+func test_practice_plays_the_main_beats_only_and_never_changes_the_next_run() -> void:
+	var chart := game.selection.chart
+	for mode: String in ["practice", "solo"]:
+		game.menu.show_setup()
+		game.menu.enter.emit(mode, "Juno", "")
+		var run := game.race
+		assert_false(game.menu.visible)
+		assert_false(game._online)
+		assert_true(run._course.moon_fork)
+		assert_true(run._course.updraft)
+		assert_eq(run.song.clock.player.pitch_scale, 1.0)
+		assert_eq(run.hud._times.size(), 255 if mode == "practice" else 384)
+		run._step(125.0, true)
+		assert_eq(run.flight.pace, 32.5)
+		run._step(game.selection.package.duration_ms, false)
+		assert_eq(run.flight.hits, 1)
+		assert_eq(run.flight.misses, run.hud._times.size() - 1)
+		var heading := "Practice complete" if mode == "practice" else "Solo finish"
+		assert_eq(game.menu._status_title.text, heading)
+		assert_true(game.selection.chart == chart)
+		assert_eq(ChartShards.race_times(chart).size(), 508)
+		game.menu.back.emit()
+
+
+func _key(code: Key, pressed := true, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = pressed
+	event.echo = echo
+	scene.get_viewport().push_input(event)
+
+
+func test_k_and_l_score_independently_while_held_but_not_on_echo_or_release() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var cities := run._stage.cities
+	var times := run.hud._times
+	run.song.clock.time_provider = func() -> float: return now
+	now = times[0]
+	_key(KEY_K)
+	assert_eq(run.flight.hits, 1)
+	assert_eq(run._stage.cities, cities)
+	now = times[1]
+	_key(KEY_K, true, true)
+	assert_eq(run.flight.hits, 1)
+	_key(KEY_L)
+	assert_eq(run.flight.hits, 2)
+	assert_eq(run._stage.cities, cities)
+	now = times[2]
+	_key(KEY_L, true, true)
+	_key(KEY_K, false)
+	_key(KEY_L, false)
+	assert_eq(run.flight.hits, 2)
+	_key(KEY_L)
+	assert_eq(run.flight.hits, 3)
+	now = times[3]
+	_key(KEY_K)
+	assert_eq(run.flight.hits, 4)
+	_key(KEY_L, false)
+	_key(KEY_K, false)
+	assert_eq(run.flight.errors, 0)
+	assert_eq(run.flight.misses, 0)
+
+
+func test_h_only_toggles_horizon_lights_and_space_no_longer_taps() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var cities := run._stage.cities
+	run.song.clock.time_provider = func() -> float: return now
+	now = ChartShards.race_times(game.selection.chart)[0]
+	_key(KEY_SPACE)
+	_key(KEY_SPACE, false)
+	assert_eq(run._stage.cities, cities)
+	_key(KEY_H)
+	assert_eq(run._stage.cities, not cities)
+	_key(KEY_H, true, true)
+	assert_eq(run._stage.cities, not cities)
+	_key(KEY_H, false)
+	assert_eq(run._stage.cities, not cities)
+	_key(KEY_H)
+	_key(KEY_H, false)
+	assert_eq(run._stage.cities, cities)
+	assert_eq(run.flight.hits, 0)
+	assert_eq(run.flight.errors, 0)
 
 
 func test_tap_sends_a_wave_around_the_orb_but_not_after_an_error_or_exit() -> void:
@@ -133,6 +215,53 @@ func test_star_lens_and_stream_follow_the_same_planet_until_it_passes_the_eye() 
 	assert_eq(orb._flares.sink, Vector3.ZERO)
 
 
+func test_the_camera_keeps_a_skim_clear_after_the_orb_leaves_the_station() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var eye := run._stage.course_eye
+	for ms in [8125, 20125, 23125]:
+		var well := run._course._well_at(ms)
+		var xy := well.center
+		if not well.paired():
+			xy.x += well.radius + Orb.RACE_RADIUS + 0.135
+		assert_true(well.clearance(xy) > 0.0)
+		for elapsed: int in [-800, -90, 0, 95, 200, 293, 350]:
+			var now: int = ms + elapsed
+			run.flight.advance(now, Vector2.ZERO, false)
+			var turn := Vector2.LEFT * 0.004 * maxf(0.0, elapsed - 95.0)
+			run.flight.xy = xy + turn
+			run._step(now, false)
+			if elapsed < 0:
+				continue
+			var pilot := game._orb.position - eye.position
+			var core := asin(Orb.RACE_RADIUS / pilot.length())
+			var centers := [run._course.planet_center]
+			if well.paired():
+				centers.append(run._course.companion)
+			for center: Vector3 in centers:
+				var ray := center - eye.position
+				var rim := asin(well.radius / ray.length())
+				assert_true(pilot.angle_to(ray) > core + rim, "overlap at %d" % now)
+
+
+func test_only_solo_offers_the_high_moon_route_and_thread_boost() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var top := Vector2(-1.58, RaceFlight.BOUNDS.y)
+	assert_true(game.race._course.approaching(97000) is Updraft.LightGate)
+	var solo := game.race._course._well_at(20125)
+	assert_true(solo.clearance(top) > 0.2)
+	assert_almost_eq(game.race.flight.skim_boost, RaceFlight.SKIM_MPS)
+	game.menu.back.emit()
+	game._online = true
+	game._prepare(game.selection)
+	var shared := game.race._course._well_at(20125)
+	assert_false(game.race._course.approaching(97000) is Updraft.LightGate)
+	assert_true(shared.clearance(Vector2(-shared.moon_offset, top.y)) < 0.0)
+	assert_eq(game.race.flight.skim_boost, 0.0)
+	assert_true(game.race.hud._times.size() < 508)
+	assert_true(game.race.hud._times.size() > 255)
+
+
 func test_passing_between_the_moons_bends_both_sides_and_clears_them_at_once() -> void:
 	game.menu.enter.emit("solo", "Juno", "")
 	var run := game.race
@@ -195,6 +324,71 @@ func test_fusion_and_passage_leave_the_music_attack_and_lifetime_intact() -> voi
 	assert_eq(
 		AudioServer.get_bus_effect_count(AudioServer.get_bus_index(MusicEnergy.BUS_NAME)), before
 	)
+
+
+func test_preview_stops_on_difficulty_change_and_before_the_countdown() -> void:
+	game.menu.show_setup()
+	game.menu.preview_requested.emit()
+	assert_true(game.preview.playing)
+	assert_eq(game.preview.stream, game.selection.stream)
+	game.menu.select_map.emit("hard")
+	assert_false(game.preview.playing)
+	assert_true(game.preview.stream == null)
+	game.menu.preview_requested.emit()
+	assert_true(game.preview.playing)
+	game.menu.enter.emit("solo", "Juno", "")
+	assert_false(game.preview.playing)
+	assert_eq(game.race.song.clock.player.stream, game.selection.stream)
+	assert_true(game.race.song.clock.song_ms < 0.0)
+
+
+func test_escape_cannot_leave_the_import_screen_while_the_browser_reads_the_zip() -> void:
+	game.menu.show_setup()
+	game.library.reading = true
+	game.library.reading_zip.emit()
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	game._unhandled_key_input(escape)
+	assert_true(game.menu._status.is_visible_in_tree())
+	assert_eq(game.menu._status_value.text, "Reading ZIP")
+	assert_false(game.menu._form.is_visible_in_tree())
+
+	game.library.reading = false
+	game._unhandled_key_input(escape)
+	assert_true(game.menu._form.is_visible_in_tree())
+	assert_false(game.menu._status.is_visible_in_tree())
+
+
+func test_import_requires_a_fresh_permission_decision_without_starting_a_race() -> void:
+	game.menu.show_setup()
+	for i in 2:
+		game.library.imported.emit(game.library.list_songs()[0])
+		assert_false(game.menu.visible)
+		assert_true(game.community.shelf.visible)
+		assert_eq(game.menu.get_viewport().gui_get_focus_owner().text, "Keep private")
+		game.menu.enter.emit("solo", "Juno", "")
+		assert_true(game.race == null)
+		game.community.shelf.back.emit()
+		assert_true(game.menu.visible)
+		assert_false(game.community.shelf.visible)
+		assert_eq(game.menu.get_viewport().gui_get_focus_owner().text, "START")
+
+
+func test_library_hit_selects_the_offered_tier_without_sharing_the_builtin() -> void:
+	var info := game.library.offer(game.selection, PackedByteArray())
+	game.menu.select_map.emit("expert")
+	game.menu.hide()
+	game.community.shelf.show_page([info], 0, 1)
+	game.community.shelf.download_requested.emit(info)
+	assert_eq(game.selection.map_id, "full.normal")
+	assert_eq(game.menu.get_viewport().gui_get_focus_owner().text, "START")
+	assert_true(game.menu.visible)
+	assert_false(game.community.shelf.visible)
+	assert_false(game.menu._share.visible)
+	game.community.shelf.publish_requested.emit()
+	assert_false(game.community.shelf.visible)
+	assert_false(game.community.is_processing())
 
 
 func test_bad_invite_returns_to_the_title_without_starting_audio() -> void:

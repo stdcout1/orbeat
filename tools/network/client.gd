@@ -10,6 +10,7 @@ var _race := 0
 var _start := -1
 var _updates := 0
 var _id := -1
+var _course: String
 
 
 func _initialize() -> void:
@@ -28,19 +29,41 @@ func _run() -> void:
 	_link.pack.connect(_pack)
 	_link.result.connect(_result)
 	if _name == "Bob":
+		_link.received.connect(_received)
 		_link.join_private(_url, _name, args[2].to_lower(), 100)
 		return
 	var digest := "a".repeat(64)
+	var archive := _payload()
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(archive)
 	var offer := {
 		"key": LibraryShare.course_key(digest, MAP),
 		"digest": digest,
 		"title": "Headless flight",
 		"duration_ms": DURATION,
 		"map_id": MAP,
-		"sha256": "",
-		"size": 0
+		"sha256": hash.finish().hex_encode(),
+		"size": archive.size()
 	}
-	_link.open_private(_url, _name, offer, PackedByteArray(), 100)
+	_link.open_private(_url, _name, offer, archive, 100)
+
+
+func _payload() -> PackedByteArray:
+	var bytes := PackedByteArray()
+	bytes.resize(RaceTransfer.WINDOW_BYTES + 19)
+	for pos in range(0, bytes.size(), RaceTransfer.CHUNK):
+		bytes.encode_u32(pos, pos)
+	bytes[-1] = 255
+	return bytes
+
+
+func _received(bytes: PackedByteArray) -> void:
+	if bytes != _payload():
+		_fail("File mismatch")
+		return
+	print("Bob verified full window and tail")
+	_link.loaded(_course, DURATION)
 
 
 func _room(data: Dictionary) -> void:
@@ -48,13 +71,17 @@ func _room(data: Dictionary) -> void:
 		_id = data.id
 		if _id == 0:
 			print("CODE ", data.code)
-		_link.loaded(data.offer.key, data.offer.duration_ms)
-	if (
-		_id == 0
-		and data.seats.size() == 2
-		and data.seats.all(func(s: Dictionary) -> bool: return s.loaded)
-	):
-		_link.lock_room()
+		if _id == 0 or data.offer.size == 0:
+			_link.loaded(data.offer.key, data.offer.duration_ms)
+		else:
+			_course = data.offer.key
+			_link.request_file()
+	if _id == 0 and data.seats.size() == 2:
+		for seat: Dictionary in data.seats:
+			if seat.asking:
+				_link.approve(seat.id)
+		if data.seats.all(func(s: Dictionary) -> bool: return s.loaded):
+			_link.lock_room()
 
 
 func _matched(id: int, seats: Array) -> void:

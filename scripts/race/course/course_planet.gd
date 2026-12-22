@@ -1,8 +1,9 @@
 class_name CoursePlanet
 extends MeshInstance3D
 
-static var _atmosphere := _sphere(3.6, 64)
-static var _moon := _sphere(1.0, 144)
+static var _web := WebDetail.fast or OS.has_feature("web")
+static var _atmosphere := _sphere(3.6, 16 if _web else 64)
+static var _moon := _moon_mesh()
 
 var _plasma := ShaderMaterial.new()
 var _lunar := ShaderMaterial.new()
@@ -20,10 +21,33 @@ static func _sphere(radius: float, segments: int) -> SphereMesh:
 	return sphere
 
 
+static func _moon_mesh() -> Mesh:
+	var segments := 96 if WebDetail.fast else 144
+	var sphere := _sphere(1.0, segments)
+	if not _web:
+		return sphere
+	var lods := {
+		1.0 / 32.0: _moon_indices(segments, 2),
+		1.0 / 12.0: _moon_indices(segments, 4),
+	}
+	var moon := ArrayMesh.new()
+	moon.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere.get_mesh_arrays(), [], lods)
+	return moon
+
+
+static func _moon_indices(segments: int, step: int) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for ring in range(0, segments / 2, step):
+		for segment in range(0, segments, step):
+			var top := ring * (segments + 1) + segment
+			var bottom := top + step * (segments + 1)
+			indices.append_array([top, top + step, bottom, top + step, bottom + step, bottom])
+	return indices
+
+
 func _init() -> void:
 	_plasma.shader = preload("res://scripts/race/course/well.gdshader")
 	_lunar.shader = preload("res://scripts/race/course/lunar.gdshader")
-	_lunar.render_priority = -1
 	_powder.shader = preload("res://scripts/race/course/powder.gdshader")
 	_lunar.next_pass = _powder
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -63,7 +87,7 @@ func place(
 		mesh = _atmosphere
 		material_override = _plasma
 		_plasma.set_shader_parameter(&"seed", tint)
-		_plasma.set_shader_parameter(&"belt_glow", 0.15 if radius > 2.0 else 0.89)
+		_plasma.set_shader_parameter(&"belt_glow", 0.38 if radius > 2.0 else 1.3)
 	transform = station * Transform3D(Basis.from_euler(tilt).scaled(Vector3.ONE * radius), at)
 	var surface := _lunar if paired else _plasma
 	surface.set_shader_parameter(&"seconds", seconds)

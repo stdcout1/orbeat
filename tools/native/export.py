@@ -86,10 +86,11 @@ def fetch(cache, url, digest, limit):
 RUNTIME = re.compile(
     r"project\.godot|export_presets\.cfg|icon\.svg(?:\.import)?|"
     r"scenes/(?:orb/)?\w+\.(?:tscn|tres)|models/(?:notes/)?\w+\.glb(?:\.import)?|"
-    r"scripts/(?:main|debug/tuning_panel|(?:audio|chart|library|network|notes|orb|play|stage|"
-    r"race(?:/course|/flight|/gates|/phrases|/pack)?|ui(?:/library|/room)?|world(?:/profile|/route|/sky)?)"
+    r"scripts/(?:main|debug/tuning_panel|(?:audio|chart|library|network|notes|play|(?:orb|stage)(?:/fast)?|"
+    r"race(?:/course|/flight|/gates|/phrases|/pack|/updraft)?|ui(?:/community|/library|/room)?|"
+    r"world(?:/profile|/route|/sky)?)"
     r"/\w+)\.(?:gd|gdshader|gdshaderinc)(?:\.uid)?|"
-    r"scripts/ui/(?:library/|visor/)?[\w-]+\.(?:svg|ttf|png)(?:\.import)?|scripts/ui/OFL\.txt"
+    r"scripts/ui/(?:community/|library/|visor/)?[\w-]+\.(?:svg|ttf|png)(?:\.import)?|scripts/ui/OFL\.txt"
 )
 
 

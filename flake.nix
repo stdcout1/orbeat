@@ -135,6 +135,7 @@
               {
                 nativeBuildInputs = with pkgs; [
                   binaryen
+                  nodejs
                   unzip
                   zip
                 ];
@@ -142,6 +143,10 @@
               }
               ''
                 unzip -q "$src"
+                cp ${./tools/web/present.cjs} present.cjs
+                cp ${./tools/web/test_present.cjs} test_present.cjs
+                node test_present.cjs godot.js
+                node present.cjs godot.js godot.js
                 export BINARYEN_CORES="$NIX_BUILD_CORES"
                 wasm-opt godot.wasm -o game.wasm -Oz \
                   --enable-threads --enable-bulk-memory --enable-sign-ext \

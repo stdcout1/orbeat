@@ -1,15 +1,20 @@
 class_name OrbStage
 extends ColorRect
 
-const LENS := preload("res://scripts/stage/lens.gdshader")
 const AFTERIMAGE := preload("res://scripts/stage/afterimage.gdshader")
 const CRUISE_MPS := RaceFlight.CRUISE
+
+static var lens_shader := (
+	preload("res://scripts/stage/fast/lens.gdshader")
+	if WebDetail.fast
+	else preload("res://scripts/stage/lens.gdshader")
+)
 
 ## World-space course tangent at the player, independent of camera bank and steering.
 var heading := Vector3.FORWARD
 
 var course_eye: Camera3D
-var coarse := "--coarse" in OS.get_cmdline_user_args()
+var coarse := not "--short-trails" in OS.get_cmdline_user_args()
 var cities := not "--dark" in OS.get_cmdline_user_args()
 var _scenery: SubViewport
 var _world: SubViewport
@@ -33,7 +38,8 @@ func configure(world: SubViewport, camera: Camera3D, orbs: Array[Orb]) -> void:
 	_world = world
 	_camera = camera
 	_orbs = orbs
-	_lens.shader = LENS
+	_lens.shader = lens_shader
+	_lens.set_shader_parameter(&"noise_grid", ValueNoise.grid())
 	_lens.set_shader_parameter(&"world", _world.get_texture())
 	material = _lens
 	_scenery = SubViewport.new()

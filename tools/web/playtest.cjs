@@ -2,10 +2,9 @@
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
-const net = require('node:net');
 const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
-const { serve, launch, silentAudio } = require('./browser.cjs');
+const { serve, launch, silentAudio, proxyRaces } = require('./browser.cjs');
 
 const [dir, executable, zip, out] = process.argv.slice(2);
 if (!out) throw Error('Usage: node playtest.cjs EXPORT_DIR ORBEAT_SERVER Daybreak.zip OUTPUT_DIR');
@@ -13,17 +12,12 @@ fs.mkdirSync(out, { recursive: true });
 const host = '127.0.0.1';
 const port = Number(process.env.RACE_PORT || 8787);
 const site = serve(dir);
-// The web client uses same-origin /race. Forward the upgrade including Origin.
-site.on('upgrade', (req, socket, head) => {
-    if (!['/race', '/race/file'].includes(req.url)) return socket.destroy();
-    const peer = net.connect(port, host);
-    peer.on('error', () => socket.destroy());
-    socket.on('error', () => peer.destroy());
-    const headers = Object.entries(req.headers).map(([k, v]) => `${k}: ${v}`);
-    peer.write(`GET ${req.url} HTTP/1.1\r\n${headers.join('\r\n')}\r\n\r\n`);
-    peer.write(head);
-    socket.pipe(peer).pipe(socket);
-});
+const measure = process.env.SHARE_BENCH ? require('./sharing.cjs') : null;
+if (measure) {
+    assert.equal(process.env.SHARE_BENCH, '1', 'Use one fresh output directory per transfer trial');
+    assert(!fs.existsSync(path.join(out, 'sharing.jsonl')), 'Transfer trial already recorded');
+}
+proxyRaces(site, host, port, measure);
 
 const errors = [];
 async function player(browser, origin, name) {
@@ -77,6 +71,7 @@ async function player(browser, origin, name) {
         assert(await page.evaluate(() => crossOriginIsolated && audio.sinkId.type === 'none'));
     }
     await page.addInitScript(silentAudio);
+    if (measure) await page.addInitScript(measure.observe);
     await page.goto(origin);
     await menu();
     await click(1040, 580);
@@ -95,18 +90,20 @@ async function player(browser, origin, name) {
         })));
     }
     async function loadSong() {
-        const [picker] = await Promise.all([page.waitForEvent('filechooser'), click(530, 336)]);
+        const [picker] = await Promise.all([page.waitForEvent('filechooser'), click(534, 203)]);
         assert.equal(await picker.element().getAttribute('accept'), '.zip');
         await picker.setFiles(zip);
         await stored();
         await shot('import');
+        await click(200, 391);
     }
     async function reload() {
         await stored();
         logs.length = messages.length = 0;
         await page.reload();
         await menu();
-        await click(415, 336);
+        await click(323, 460);
+        await click(535, 264);
         await page.keyboard.type('dayb', {delay: 100});
         await page.keyboard.press('Enter');
         await delay(550);
@@ -133,11 +130,15 @@ async function play(browser, origin) {
     const pilots = await Promise.all(['Sol', 'Luna'].map(name => player(browser, origin, name)));
     const [a, b] = pilots;
     const both = fn => Promise.all(pilots.map(fn));
+    await both(p => p.click(323, 460));
+    await a.shot('multiplayer');
     await a.loadSong();
-    await both(p => p.click(505, 263));
-    await a.click(97, 465);
+    await both(p => p.click(468, 555));
+    await b.shot('friends');
+    await a.shot('private-default');
+    await a.click(100, 480);
     await a.shot('permission');
-    await a.click(142, 265);
+    await a.click(190, 595);
     const { code, offer } = await a.frame('room');
     assert.match(code, /^[A-HJ-NP-Z2-9]{6}$/);
     assert.equal(offer.title, 'Daybreak');
@@ -157,20 +158,25 @@ async function play(browser, origin) {
     assert(!a.messages.some(m => m.type === 'lock'));
     await a.click(226, 582);
     assert.equal((await a.frame('approve')).request_id, asked.seats.find(s => s.asking).request_id);
-    const ready = await a.frame('room', m => m.seats.length === 2 && m.seats.every(s => s.loaded));
+    const ready = await a.frame('room', m => m.seats.length === 2 && m.seats.every(s => s.loaded), 180000);
     assert.notEqual(ready.seats[0].hue, ready.seats[1].hue);
     console.log('Private transfer', offer.size, a.bytes, b.bytes);
     assert.equal(a.bytes.up, offer.size);
     assert.equal(b.bytes.down, offer.size);
     await b.stored();
     await both(p => p.shot('loaded'));
+    if (measure) {
+        assert.deepEqual(errors, []);
+        await measure.report(a.page, b.page, offer, out);
+        return;
+    }
     await a.click(142, 650);
     await both(p => p.playing());
     assert.equal((await a.frame('start')).start_ms, (await b.frame('start')).start_ms);
     await both(p => p.shot('launch'));
     await a.page.keyboard.down('d');
     for (let i = 0; i < 12; i++) {
-        await a.page.keyboard.press('Space', { delay: 50 });
+        await a.page.keyboard.press(i % 2 ? 'l' : 'k', { delay: 50 });
         await delay(197);
     }
     await a.page.keyboard.up('d');
@@ -189,10 +195,10 @@ async function play(browser, origin) {
     }
     console.log('Finish', mine.rows);
     await both(p => p.reload());
-    await a.click(505, 216);
+    await a.click(207, 555);
     await a.frame('waiting');
     assert.equal((await a.frame('queue')).key, offer.key);
-    await b.click(505, 216);
+    await b.click(207, 555);
     assert.equal((await b.frame('queue')).key, offer.key);
     await both(p => p.playing());
     await b.page.keyboard.down('ArrowLeft');

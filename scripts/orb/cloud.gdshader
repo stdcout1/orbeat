@@ -9,6 +9,7 @@ render_mode unshaded, blend_add, cull_front, depth_draw_never, depth_test_disabl
 uniform vec4 puffs[16];
 uniform int puff_count = 0;
 uniform float bound = 2.3;
+uniform vec2 jitter_axis = vec2(0.06711056, 0.00583715);
 uniform float wobble = 0.17;
 uniform vec3 core_position;
 uniform float core_radius;
@@ -18,29 +19,16 @@ uniform float charge = 0.0;
 uniform vec2 infusion;
 
 const int STEPS = 48;
+const float INNER_RADIUS = 0.9;
+const float PUFF_MARGIN = 0.6;
 
-float hash(vec3 p) {
-	p = fract(p * 0.3183099 + 0.1);
-	p *= 17.0;
-	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-
-float noise(vec3 x) {
-	vec3 i = floor(x);
-	vec3 f = fract(x);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(
-		mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
-			mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
-			mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-}
+#include "res://scripts/world/value_noise.gdshaderinc"
 
 float fbm(vec3 p) {
 	float a = 0.5;
 	float s = 0.0;
 	for (int i = 0; i < 3; i++) {
-		s += a * noise(p);
+		s += a * value_noise(p);
 		p = p * 2.03 + 1.7;
 		a *= 0.5;
 	}
@@ -51,12 +39,22 @@ varying vec3 cam_local;
 varying vec3 frag_local;
 varying vec3 core_view;
 varying vec3 core_local;
+varying float extent;
+varying float spread;
+varying float puff_scale;
 
 void vertex() {
 	mat4 to_local = inverse(MODEL_MATRIX);
 	core_view = (VIEW_MATRIX * vec4(core_position, 1.0)).xyz;
 	core_local = (to_local * vec4(core_position, 1.0)).xyz;
 	frag_local = VERTEX;
+	spread = 1.25 + 0.35 * swell;
+	puff_scale = 1.55 + 0.35 * swell;
+	extent = INNER_RADIUS;
+	for (int i = 0; i < puff_count; i++) {
+		float r = puffs[i].w * puff_scale + PUFF_MARGIN;
+		extent = max(extent, length(puffs[i].xyz) * spread + r);
+	}
 	cam_local = (to_local * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
 }
 
@@ -73,14 +71,12 @@ void fragment() {
 	float t0 = max(-b - h, 0.0);
 	float dt = (-b + h - t0) / float(STEPS);
 	// Interleaved-gradient offset: hides step banding without per-frame grain.
-	float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, jitter_axis)));
 	bool tidal = race_hue >= 0.0;
 	float pulse = 0.79 + 0.21 * swell + 0.17 * energy;
 	float spin = -0.58 * t - 0.38 * sin(1.4 * t);
 	mat2 turn = mat2(vec2(cos(spin), sin(spin)), vec2(-sin(spin), cos(spin)));
 	float twist = tidal ? 1.65 + 0.5 * sin(t) : 0.0;
-	float spread = 1.25 + 0.35 * swell;
-	float puff_scale = 1.55 + 0.35 * swell;
 	float churn = 0.9 + 0.35 * swell + 2.0 * wobble;
 	vec3 col = vec3(0.0);
 	float trans = 1.0;
@@ -106,15 +102,16 @@ void fragment() {
 			p.xy = turn * p.xy / pulse;
 		}
 		float rad = length(p);
+		if (rad > extent + 0.001) { continue; }
 		float ang = 0.6 * sin(t * 0.3 + p.y * 1.7) + 0.07 * t + rad * twist;
 		vec3 q = vec3(cos(ang) * p.x - sin(ang) * p.z, p.y, sin(ang) * p.x + cos(ang) * p.z);
-		bool near = rad < 0.9;
+		bool near = rad < INNER_RADIUS;
 		for (int k = 0; k < 16 && !near; k++) {
 			if (k >= puff_count) {
 				break;
 			}
 			vec3 d = q - puffs[k].xyz * spread;
-			float r = puffs[k].w * puff_scale + 0.6;
+			float r = puffs[k].w * puff_scale + PUFF_MARGIN;
 			near = dot(d, d) < r * r;
 		}
 		if (!near) {

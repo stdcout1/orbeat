@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform vec3 tint : source_color;
 uniform float light;
@@ -7,39 +7,35 @@ uniform float seconds;
 uniform float pass;
 
 void vertex() {
-	float angle = UV.x * TAU;
-	vec2 axis = vec2(cos(angle), sin(angle));
-	float t = 2.0 * UV.y;
-	if (t <= 1.0) {
-		vec3 normal = vec3(axis * sin(t * PI), -cos(t * PI));
-		float ripple = 0.014 * sin(3.0 * angle + 4.0 * seconds + 11.0 * t);
-		VERTEX = normal * (0.315 + ripple * sin(t * PI));
-		NORMAL = normal;
-	} else {
-		t -= 1.0;
-		float radius = (0.38 + 0.27 * pass) * sin(PI * pow(t, 0.65));
-		VERTEX = vec3(radius * axis, 0.315 + t * (2.1 + 2.7 * pass));
-	}
+	MODELVIEW_MATRIX[0] = vec4(1.0, 0.0, 0.0, 0.0);
+	MODELVIEW_MATRIX[1] = vec4(0.0, 1.0, 0.0, 0.0);
+	MODELVIEW_MATRIX[2] = vec4(0.0, 0.0, 1.0, 0.0);
 }
 
 void fragment() {
-	float angle = UV.x * TAU;
-	float t = 2.0 * UV.y;
-	vec3 glow;
-	if (t <= 1.0) {
-		float face = abs(dot(normalize(NORMAL), VIEW));
-		float edge = exp(-4.8 * face);
-		float heart = pow(face, 12.0);
-		float wave = sin(4.0 * angle + 8.0 * t - 3.0 * seconds);
-		glow = tint * (0.13 + 0.06 * wave + 2.1 * edge + heart) + vec3(0.48 * heart * heart);
-	} else {
-		t -= 1.0;
-		float thread = sin(1.5 * angle + 8.0 * t - 2.6 * seconds);
-		float spark = 0.5 + 0.5 * sin(48.0 * t - 16.0 * seconds + 4.0 * angle);
-		float ray = exp(-22.0 * abs(thread));
-		glow = tint * (0.004 + ray * (0.38 + 1.2 * spark)) * (1.0 - t) * (0.55 + pass);
-	}
-	glow *= light;
-	ALBEDO = glow;
-	ALPHA = 1.0;
+	vec2 p = (UV - 0.5) * vec2(5.6, 2.8);
+	float beat = 3.4 * seconds + dot(tint, vec3(2.0, 3.0, 4.0));
+	float r = length(p);
+	float aa = max(0.001, fwidth(r));
+	float shell = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+	float edge = exp(-9.0 * abs(r - 0.92));
+	float curve = p.y - 0.15 * p.x * p.x;
+	float mask = length(vec2(0.4 * max(0.0, abs(p.x) - 0.36), 0.52 * (curve + 0.12)));
+	float visor = 1.0 - smoothstep(0.2 - aa, 0.2 + aa, mask);
+	float streak = p.x + 0.43 * p.y + 0.17 * sin(beat);
+	float sheen = exp(-15.0 * abs(streak + 0.35)) + 0.6 * exp(-26.0 * abs(streak + 0.13));
+	vec3 ice = tint + vec3(0.32);
+	vec3 dome = tint * (0.38 - 0.27 * p.y) + ice * (1.18 * edge + 0.28 * max(0.0, -p.y));
+	dome = mix(dome, 0.048 * tint + ice * (0.09 + 0.48 * sheen), visor);
+
+	float t = clamp((abs(p.x) - 0.65) / (1.75 + 0.32 * pass), 0.0, 1.0);
+	float y = p.y + 0.42 * t * t + 0.19 * t * sin(beat - 3.0 * t);
+	float width = 0.28 * (1.0 - t);
+	float feather = min(abs(y + 0.21) - width, abs(y - 0.32 + t * 0.3) - 0.16 + 0.23 * t);
+	float wing = (1.0 - smoothstep(-aa, aa, feather)) * (1.0 - smoothstep(0.85, 1.0, t));
+	float glint = exp(-9.0 * abs(y + width + 0.21));
+	vec3 plume = tint * (0.28 + t) + ice * glint;
+	float aura = exp(-7.0 * abs(r - 1.0));
+	ALBEDO = mix(mix(tint, plume, wing), dome, shell);
+	ALPHA = max(max(wing * 0.43, shell * 0.84), aura * 0.30) * light;
 }

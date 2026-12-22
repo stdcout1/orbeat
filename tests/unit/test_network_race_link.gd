@@ -43,7 +43,7 @@ func _offer(bytes := PackedByteArray()) -> Dictionary:
 		"title": "Test: 1.0",
 		"map_id": "full.normal",
 		"digest": digest,
-		"key": ("race2:" + digest + ":full.normal").sha256_text(),
+		"key": ("race5:" + digest + ":full.normal").sha256_text(),
 		"duration_ms": DURATION,
 		"size": bytes.size(),
 		"sha256": "" if bytes.is_empty() else hash.finish().hex_encode(),
@@ -174,6 +174,12 @@ func test_malformed_and_out_of_order_messages_fail_closed() -> void:
 
 
 func test_private_room_checks_offer_and_stable_roster() -> void:
+	var previous := _offer()
+	previous.key = ("race4:" + previous.digest + ":" + previous.map_id).sha256_text()
+	_enter("join")
+	_receive(_room(1, previous, _seats(2, false)))
+	assert_eq(_link._state, RaceLink.State.IDLE)
+	assert_eq(_failures.size(), 1)
 	for change: Dictionary in [
 		{"title": "A\nB"},
 		{"title": "x".repeat(161)},
@@ -359,6 +365,8 @@ func _file_ticket(upload: bool, bytes: PackedByteArray) -> void:
 	var token := "b".repeat(64)
 	_receive({"type": "ticket", "upload": upload, "token": token})
 	_pump(1)
+	if not upload and bytes.size() > RaceTransfer.ACK_BYTES:
+		token = "window8:" + token
 	assert_eq(_peer.get_packet().get_string_from_utf8(), token)
 	assert_true(_peer.was_string_packet())
 
@@ -370,8 +378,9 @@ func _pump(packets: int) -> void:
 			_link._poll_file()
 		if _listener.is_connection_available():
 			_peer = WebSocketPeer.new()
-			_peer.inbound_buffer_size = 524288
-			_peer.outbound_buffer_size = 524288
+			_peer.inbound_buffer_size = RaceTransfer.WINDOW_BYTES + RaceTransfer.CHUNK
+			_peer.max_queued_packets = RaceTransfer.WINDOW_GROUPS * RaceTransfer.GROUP + 2
+			_peer.outbound_buffer_size = RaceTransfer.WINDOW_BYTES + RaceTransfer.CHUNK
 			assert_eq(_peer.accept_stream(_listener.take_connection()), OK)
 		if _peer:
 			_peer.poll()
@@ -383,19 +392,21 @@ func _pump(packets: int) -> void:
 	fail("Timed out waiting for file peer: %s" % str(_failures))
 
 
-func test_upload_waits_for_each_ack_and_closes_first() -> void:
-	var bytes := "z".repeat(8 * 32768 + 1).to_ascii_buffer()
+func test_upload_bounds_outstanding_groups_and_closes_only_after_final_ack() -> void:
+	var bytes := "z".repeat(64 * 32768 + 1).to_ascii_buffer()
 	_file_ticket(true, bytes)
-	_pump(8)
-	assert_eq(_peer.get_available_packet_count(), 8)
-	for i in 8:
+	_pump(64)
+	assert_eq(_peer.get_available_packet_count(), 64)
+	for i in 64:
 		assert_eq(_peer.get_packet().size(), 32768)
 		assert_false(_peer.was_string_packet())
 	assert_eq(_link._file.done, 0)
 	_peer.send_text("ok")
 	_pump(1)
 	assert_eq(_peer.get_packet(), PackedByteArray([122]))
-	_peer.send_text("ok")
+	assert_eq(_link._file.done, 262144)
+	for i in 8:
+		_peer.send_text("ok")
 	_pump(0)
 	assert_true(_failures.is_empty())
 	assert_true(_downloads.is_empty())
@@ -403,10 +414,13 @@ func test_upload_waits_for_each_ack_and_closes_first() -> void:
 	assert_true(_link._archive.is_empty())
 
 
-func test_download_acks_groups_but_only_publishes_after_close() -> void:
+func test_legacy_download_retries_unspent_ticket_and_only_publishes_after_close() -> void:
 	var chunk := "g".repeat(32768).to_ascii_buffer()
 	var bytes := "g".repeat(8 * 32768 + 3).to_ascii_buffer()
 	_file_ticket(false, bytes)
+	_peer.close()
+	_pump(1)
+	assert_eq(_peer.get_packet().get_string_from_utf8(), "b".repeat(64))
 	for i in 8:
 		assert_eq(_peer.send(chunk), OK)
 	_pump(1)
@@ -424,6 +438,20 @@ func test_download_acks_groups_but_only_publishes_after_close() -> void:
 	_link.loaded(_offer().key, DURATION)
 	assert_eq(_link.sent.size(), 2)
 	assert_eq(_link.sent.back().type, "loaded")
+
+
+func test_batched_download_acks_every_group_and_rejects_a_truncated_tail() -> void:
+	var bytes := "g".repeat(64 * 32768 + 3).to_ascii_buffer()
+	_file_ticket(false, bytes)
+	for i in 64:
+		assert_eq(_peer.send(bytes.slice(0, 32768)), OK)
+	_pump(8)
+	for i in 8:
+		assert_eq(_peer.get_packet().get_string_from_utf8(), "ok")
+	_peer.close()
+	_pump(0)
+	assert_true(_downloads.is_empty())
+	assert_eq(_failures, ["Song transfer failed"])
 
 
 func test_terminal_error_discards_open_file_connection() -> void:

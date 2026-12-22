@@ -50,6 +50,7 @@ async def exercise(url, clients):
     if "ERROR" in text or any(client.returncode != 0 for client in clients):
         raise RuntimeError("Client failed")
     for line in (
+        "Bob verified full window and tail",
         "Alice win",
         "Bob loss",
         "Alice draw",

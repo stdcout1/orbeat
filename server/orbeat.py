@@ -13,6 +13,7 @@ import time
 import unicodedata
 from dataclasses import dataclass
 
+from course import course_key
 from transfers import CHUNK, MAX_FILE, Transfers
 from websockets.asyncio.server import ServerConnection, broadcast, serve
 from websockets.exceptions import ConnectionClosed
@@ -84,8 +85,7 @@ def valid_offer(offer):
         and not any(unicodedata.category(c) in ("Cc", "Cf", "Cs", "Zl", "Zp") for c in title)
         and matches(offer["map_id"], r"full\.(easy|normal|hard|expert)")
         and matches(offer["digest"], HEX)
-        and offer["key"]
-        == hashlib.sha256(f"race2:{offer['digest']}:{offer['map_id']}".encode()).hexdigest()
+        and offer["key"] == course_key(offer["digest"], offer["map_id"])
         and integer(offer["duration_ms"], 1, MAX_DURATION_MS)
         and integer(size, 0, MAX_FILE)
         and (matches(offer["sha256"], HEX) if size else offer["sha256"] == "")
@@ -361,7 +361,12 @@ class Room:
 
 
 class Lobby:
-    def __init__(self):
+    def __init__(self, library=None):
+        self.library = None
+        if library is not None:
+            from catalog import Catalog
+
+            self.library = Catalog(library, valid_offer)
         self.players = set()
         self.queue = []
         self.rooms = {}
@@ -454,6 +459,9 @@ class Lobby:
             raise ValueError
 
     async def handle(self, ws):
+        if ws.request.path == "/race/library":
+            await self.library.handle(ws)
+            return
         if ws.request.path == "/race/file":
             if self.file_sockets < MAX_PLAYERS:
                 self.file_sockets += 1
@@ -501,7 +509,11 @@ class Lobby:
 
 def race_server(lobby, host, port, origins):
     def check_path(connection, request):
-        if request.path == "/race/file":
+        if request.path == "/race/library" and lobby.library:
+            if lobby.library.full():
+                return connection.respond(503, "Library busy\n")
+            connection.protocol.max_message_size = CHUNK
+        elif request.path == "/race/file":
             connection.protocol.max_message_size = CHUNK
         elif request.path != "/race":
             return connection.respond(404, "Not found\n")
@@ -533,8 +545,11 @@ async def main():
     parser.add_argument(
         "--origin", action="append", default=[], help="allowed browser Origin (repeatable)"
     )
+    parser.add_argument(
+        "--library", metavar="DIR", help="enable the persistent public song library in DIR"
+    )
     args = parser.parse_args()
-    async with race_server(Lobby(), args.host, args.port, args.origin) as server:
+    async with race_server(Lobby(args.library), args.host, args.port, args.origin) as server:
         await server.serve_forever()
 
 

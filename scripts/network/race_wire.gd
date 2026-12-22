@@ -30,8 +30,8 @@ static var _strings := RegEx.create_from_string(
 static var _invalid := RegEx.create_from_string(r'[".+]|\d[eE]|(?<!\d)0\d|,\s*[}\]]')
 
 
-static func decode(packet: PackedByteArray) -> Variant:
-	if packet.size() > MAX_PACKET:
+static func decode(packet: PackedByteArray, limit := MAX_PACKET) -> Variant:
+	if packet.size() > limit:
 		return null
 	var text := packet.get_string_from_utf8()
 	# JSON.parse accepts trailing commas, silently replaces duplicate keys and
@@ -90,7 +90,7 @@ static func offer(info: Variant) -> bool:
 		and info.get("map_id") in MAP_IDS
 		and sha(info.get("digest"))
 		and sha(info.get("key"))
-		and info.key == ("race2:" + info.digest + ":" + info.map_id).sha256_text()
+		and info.key == LibraryShare.course_key(info.digest, info.map_id)
 		and integer(info.get("duration_ms"), 1, MAX_DURATION_MS)
 		and integer(info.get("size"), 0, MAX_BYTES)
 		and info.get("sha256") is String

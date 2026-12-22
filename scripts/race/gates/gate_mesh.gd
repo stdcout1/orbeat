@@ -3,26 +3,11 @@ extends RefCounted
 const PETALS := 17
 const ARC_STEPS := 10
 const PETAL_INNER_RADIUS := Crossing.EYE_RADIUS / cos(PI / (PETALS * ARC_STEPS))
-const CLEAVAGE := [
-	Vector3(0.55, 4.92, -0.26),
-	Vector3(-1.6, 4.1, 0.22),
-	Vector3(-2.5, 2.3, -0.77),
-	Vector3(-3.55, 2.44, 0.2),
-	Vector3(-5.6, 0.68, -0.56),
-	Vector3(-4.93, -0.35, -0.91),
-	Vector3(-5.2, -2.74, -0.37),
-	Vector3(-2.5, -2.35, 0.12),
-	Vector3(-2.1, -3.1, -0.2),
-	Vector3(0.72, -4.8, -0.35),
-	Vector3(1.6, -3.47, -0.79),
-	Vector3(2.14, -3.4, 0.42),
-	Vector3(4.3, -2.85, -0.48),
-	Vector3(4.82, -0.79, 0.35),
-	Vector3(4.15, 0.12, 0.1),
-	Vector3(6.6, 3.57, -0.55),
-	Vector3(2.92, 2.52, -0.7),
-	Vector3(2.32, 3.6, 0.21),
-]
+const GLASS_LENGTH := 34.0
+const GLASS_STEPS := 18
+const GLASS_CUTS := 12
+const CONTACT_ROW := GLASS_STEPS
+const OUTLET_ROW := CONTACT_ROW + 1
 
 static var glass := _build_glass()
 static var upper := _build_cliff(0.0)
@@ -33,30 +18,27 @@ static var eye := _build_eye()
 static func _build_glass() -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_grid(surface, CLEAVAGE.size(), 5, _crystal)
+	_grid(surface, 3 * GLASS_CUTS, OUTLET_ROW, _tunnel)
 	return surface.commit()
 
 
-static func _crystal(u: float, v: float) -> Vector3:
-	var i := roundi(u * CLEAVAGE.size()) % CLEAVAGE.size()
-	var side := floori(i / 6.0)
+static func _tunnel(u: float, v: float) -> Vector3:
+	var cut := roundi(u * 3 * GLASS_CUTS)
+	var side := floori(cut / float(GLASS_CUTS)) % 3
+	var across := (cut % GLASS_CUTS) / float(GLASS_CUTS)
 	var a: Vector2 = Crossing.PRISM[side]
-	var edge := a.lerp(Crossing.PRISM[(side + 1) % 3], (i % 6) / 6.0)
-	var lip := Vector3(edge.x, edge.y, 0.0)
-	var cut: Vector3 = CLEAVAGE[i]
-	var tilt := sin(2.34 * i)
-	match roundi(v * 5):
-		0:
-			return lip
-		1:
-			return lip * (1.19 + 0.05 * tilt) + Vector3.BACK * (0.42 + 0.13 * tilt)
-		2:
-			return lip.lerp(cut, 0.32 + 0.17 * tilt) + Vector3.BACK * (1.4 + 0.19 * tilt)
-		3:
-			return lip.lerp(cut, 0.81 - 0.11 * tilt) + Vector3.BACK * (0.6 - 0.55 * tilt)
-		4:
-			return cut
-	return cut * 0.93 + Vector3.FORWARD * 0.97
+	var edge := a.lerp(Crossing.PRISM[(side + 1) % 3], across)
+	var row := roundi(v * OUTLET_ROW)
+	if row == OUTLET_ROW:
+		return Vector3(edge.x * 1.45, edge.y * 1.45, -1.4)
+	if row == CONTACT_ROW:
+		return Vector3(edge.x, edge.y, 0.0)
+	var approach := (CONTACT_ROW - row) / float(GLASS_STEPS)
+	var z := GLASS_LENGTH * pow(approach, 1.6)
+	var flare := 0.58 * sqrt(z) + 0.046 * z
+	var flute := sin(PI * across) * (0.16 + 0.055 * cos(3.0 * TAU * across - 0.29 * z))
+	var wall := edge * (1.0 + flare * (1.0 + flute))
+	return Vector3(wall.x, wall.y, z)
 
 
 static func _build_cliff(phase: float) -> ArrayMesh:

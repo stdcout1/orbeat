@@ -7,6 +7,8 @@ const LOOKAHEAD := 1150.0
 const MOON := Color("b8dfe5")
 const SUN := Color("ffdbab")
 
+static var _dot := _dot_texture()
+
 var pilots := 1
 var meter := RaceMeter.new()
 var _duration_ms: int
@@ -16,11 +18,14 @@ var _ms := -INF
 var _title: Label
 
 
-func configure(course: SongLibrary.Course, flight: RaceFlight, times: PackedInt64Array) -> void:
+func configure(
+	course: SongLibrary.Course, flight: RaceFlight, times: PackedInt64Array, practice := false
+) -> void:
 	_flight = flight
 	_times = times
 	_duration_ms = course.package.duration_ms
-	_title = caption(self, course.title, Rect2(0, 0, 238, 30), 19)
+	var title := "Practice   /   " + course.title if practice else course.title
+	_title = caption(self, title, Rect2(0, 0, 238, 30), 19)
 	_title.add_theme_constant_override("outline_size", 4)
 	_title.add_theme_color_override("font_outline_color", Color(INK, 0.72))
 	add_child(meter)
@@ -42,10 +47,10 @@ func _draw() -> void:
 	_horizon()
 	_taps()
 	if meter.countdown:
-		var hint := "Dodge planets. Fly through openings. Tap Space on the beat."
+		var hint := "Dodge planets. Fly through openings."
 		if pilots > 1:
-			hint = "%d pilots    /    Farthest wins" % pilots
-		_label(Vector2(640, 171), hint, 22, ICE)
+			hint = "%d pilots    /    Farthest wins." % pilots
+		_label(Vector2(640, 171), hint + " Tap K or L on the beat.", 22, ICE)
 
 
 func _route() -> void:
@@ -57,7 +62,7 @@ func _route() -> void:
 	draw_line(cursor, end, Color(MOON, 0.46), 1, true)
 	draw_line(origin, cursor, SUN, 1.4, true)
 	_glint(cursor, Vector2(52, 30), SUN)
-	draw_circle(cursor, 3, SUN, true, -1, true)
+	_disc(cursor, 3, SUN)
 	_label(
 		origin + Vector2(0, 24),
 		"%d m" % roundi(_flight.distance_m),
@@ -80,7 +85,13 @@ func _route() -> void:
 func _horizon() -> void:
 	var rush := meter.rush
 	var origin := meter.crown + Vector2(0, 49 + 6 * rush)
-	_label(origin + Vector2(0, 5), "K M / H", 15, ICE)
+	var caption_at := origin + Vector2(0, 5)
+	if meter.response.x < 1.0:
+		_label(caption_at, "I M P A C T", 17, ALERT)
+	elif meter.response.z < 1.0:
+		_label(caption_at, "S K I M", 17, Color("80ffcd"))
+	else:
+		_label(caption_at, "K M / H", 15, ICE)
 	var fill := _flight.speed01
 	var high := meter.flare
 	if high > 0.01:
@@ -111,14 +122,30 @@ func _horizon() -> void:
 	draw_polyline(line, Color(INK, 0.8), 6, true)
 	draw_polyline_colors(line, colors, 2.4, true)
 	for i in 5:
-		draw_circle(_arc(origin, i / 4.0), 2.6, Color(ICE, 0.82), true, -1, true)
+		_disc(_arc(origin, i / 4.0), 2.6, Color(ICE, 0.82))
 	_glint(tip, Vector2(112, 62) * (0.72 + 0.28 * rush + meter.pulse * 0.45), SUN)
-	draw_circle(tip, 3.4 + meter.pulse, ICE, true, -1, true)
+	_disc(tip, 3.4 + meter.pulse, ICE)
 
 
 func _arc(origin: Vector2, t: float) -> Vector2:
 	var bend := 2.0 * t - 1.0
 	return origin + Vector2(bend * 182.0, 16.0 - 35.0 * bend * bend)
+
+
+static func _dot_texture() -> GradientTexture2D:
+	var disc := GradientTexture2D.new()
+	disc.fill = GradientTexture2D.FILL_RADIAL
+	disc.fill_from = Vector2(0.5, 0.5)
+	disc.fill_to = Vector2(1.0, 0.5)
+	disc.gradient = Gradient.new()
+	disc.gradient.offsets = PackedFloat32Array([0.82, 1.0])
+	disc.gradient.colors = PackedColorArray([Color.WHITE, Color(Color.WHITE, 0.0)])
+	return disc
+
+
+func _disc(at: Vector2, radius: float, ink: Color) -> void:
+	var half := Vector2.ONE * (radius * 1.1)
+	draw_texture_rect(_dot, Rect2(at - half, half * 2.0), false, ink)
 
 
 func _glint(at: Vector2, size: Vector2, ink: Color) -> void:
@@ -133,7 +160,7 @@ func _taps() -> void:
 	draw_polyline(rail, Color(MOON, 0.9), 1.7, true)
 	var color := meter.accent
 	var target := ICE.lerp(color, meter.pulse)
-	draw_circle(STRIKE, 19, Color(INK, 0.8), true, -1, true)
+	_disc(STRIKE, 19, Color(INK, 0.8))
 	draw_circle(STRIKE, 16, target, false, 2.5, true)
 	if meter.age_ms < 280.0:
 		var ring := meter.age_ms / 280.0
@@ -153,12 +180,12 @@ func _taps() -> void:
 		var near := absf(eta) <= RaceFlight.WINDOW_MS
 		if _flight.weight.is_valid() and _flight.weight.call(_times[i]) >= 3:
 			draw_circle(at, 12.8, SUN, false, 1.9, true)
-		draw_circle(at, 10, Color(INK, 0.82), true, -1, true)
-		draw_circle(at, 8 if near else 7, SUN if near else MOON, true, -1, true)
-		draw_circle(at - Vector2(1.4, 1.4), 5.1, ICE, true, -1, true)
+		_disc(at, 10, Color(INK, 0.82))
+		_disc(at, 8 if near else 7, SUN if near else MOON)
+		_disc(at - Vector2(1.4, 1.4), 5.1, ICE)
 		if near:
 			_glint(at, Vector2(55, 72), ICE)
-	_label(STRIKE + Vector2(0, 38), "S P A C E", 14, ICE)
+	_label(STRIKE + Vector2(0, 38), "K / L", 14, ICE)
 	_label(meter.streak_at + Vector2(0, 39), "HIT STREAK", 14, ICE)
 	if not meter.timing.is_empty():
 		_label(Vector2(404 + 12 * meter.rush, 687), meter.timing, 15, MOON)

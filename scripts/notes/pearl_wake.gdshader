@@ -10,7 +10,8 @@ varying vec2 p;
 void vertex() {
 	pearl = INSTANCE_CUSTOM;
 	tones = COLOR;
-	p = vec2(UV.x * 5.1 - 1.7, (0.5 - UV.y) * 1.9);
+	float reach = max(1.7, pearl.y);
+	p = vec2(mix(-reach, 3.4, UV.x), (0.5 - UV.y) * 1.9);
 	VERTEX.xy = p;
 }
 
@@ -52,20 +53,18 @@ void fragment() {
 	vec3 wet = vec3(0.0);
 	if (feed > 0.0) {
 		float gap = pearl.y;
-		float drop = length(p) - size * 0.22;
-		float pilot = length(p + vec2(gap, 0.0)) - 0.37;
-		float blend = 0.48 + weight * 0.18;
-		float overlap = max(blend - abs(drop - pilot), 0.0);
-		float skin = min(drop, pilot) - 0.25 * overlap * overlap / blend;
-		float neck = smoothstep(0.0, 0.2, feed) * (1.0 - smoothstep(0.52, 0.92, feed));
-		float inside = 1.0 - smoothstep(-0.036, 0.08, skin);
-		float rim = exp(-abs(skin) * 37.0);
-		float current = exp(-abs(p.y) * 18.0) * (1.0 - smoothstep(0.03, 0.28, p.x));
-		float wetness = smoothstep(-0.1, 0.24, p.x + gap);
-		wet = neck * wetness * ((tint + 0.09) * inside * (0.78 + 1.2 * current)
-			+ (0.32 + silk) * rim * 1.42 + 0.34 * tint * exp(-abs(skin) * 8.0));
+		float u = clamp(-p.x / max(gap, 0.01), 0.0, 1.0);
+		float pinch = sin(PI * u);
+		float neck = smoothstep(0.0, 0.16, feed) * (1.0 - smoothstep(0.73, 0.97, feed));
+		float width_at_u = mix(0.22 * size, 0.29, u) * (1.0 - 0.69 * pinch);
+		float flow = sin(14.0 * u - 29.0 * feed) * pinch;
+		float skin = abs(y + 0.023 * flow) - width_at_u - 0.013 * flow;
+		float rim = exp(-abs(skin) * 48.0);
+		float current = exp(-abs(y) * 20.0);
+		wet = neck * smoothstep(0.0, 0.36, pinch) * ((silk + 0.22) * rim * 1.9
+			+ tint * (0.68 * exp(-max(skin, 0.0) * 12.0) + current * (1.5 + flow)));
 		crown *= 1.0 - smoothstep(0.02, 0.32, feed);
-		stream *= 1.0 - smoothstep(0.04, 0.52, feed);
+		stream *= 1.0 - smoothstep(0.2, 0.72, feed);
 	}
 	ALBEDO = (tint * aura + silk * stream * 0.82 + crown + wet) * (0.42 + 0.7 * focus) * pearl.z;
 }

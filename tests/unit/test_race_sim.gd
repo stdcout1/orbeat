@@ -60,6 +60,44 @@ func test_judgement_includes_both_edges_and_expires_just_after() -> void:
 	assert_eq(flight.misses, 1)
 
 
+func test_one_late_attempt_pays_only_the_soft_miss_even_after_a_stall() -> void:
+	var flight := RaceFlight.new()
+	for late: float in [0.001, 15.0, 100.0, 100.001]:
+		flight.configure([500], 1200, _open_space)
+		var events := flight.advance(610.0 + late, Vector2.ZERO, true)
+		assert_eq(events[0].kind, "miss")
+		assert_eq(events[1].kind, "stray")
+		assert_eq(flight.errors, 1)
+		assert_eq(flight.hits, 0)
+		var after_miss := 25.0 - 2.5 * exp(-late / 2200.0)
+		var expected := after_miss if late <= 100.0 else after_miss - 7.0
+		assert_almost_eq(flight.pace, expected)
+		flight.advance(610.0 + late, Vector2.ZERO, true)
+		assert_almost_eq(flight.pace, maxf(expected - 7.0, 10.0))
+		assert_eq(flight.errors, 2)
+
+
+func test_a_valid_hit_uses_the_next_note_and_ends_miss_grace() -> void:
+	var flight := RaceFlight.new()
+	flight.configure([500, 735], 1200, _open_space)
+	flight.advance(611.0, Vector2.ZERO, false)
+	assert_eq(flight.advance(625.0, Vector2.ZERO, true)[0].kind, "hit")
+	var earned := flight.pace
+	flight.advance(625.0, Vector2.ZERO, true)
+	assert_almost_eq(flight.pace, earned - 7.0)
+	assert_eq(flight.hits, 1)
+	assert_eq(flight.misses, 1)
+
+
+func test_miss_grace_does_not_carry_into_a_new_race() -> void:
+	var flight := RaceFlight.new()
+	flight.configure([500], 1200, _open_space)
+	flight.advance(611.0, Vector2.ZERO, false)
+	flight.configure([500], 1200, _open_space)
+	flight.advance(1.0, Vector2.ZERO, true)
+	assert_eq(flight.pace, 18.0)
+
+
 func test_one_press_takes_one_nearest_group_with_earlier_ties() -> void:
 	var flight := RaceFlight.new()
 	flight.configure([300, 300, 380, 420], 1000, _open_space)

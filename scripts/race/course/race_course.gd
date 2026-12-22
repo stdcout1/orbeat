@@ -4,10 +4,14 @@ extends Control
 const MIN_GAP_MS := FlightPhrases.GAP_MS
 const WARNING_MS := float(FlightPhrases.WARNING_MS)
 const CROSSING_MS := 90.0
+const PROXIMITY_MS := 200.0
+const SKIM_CLEARANCE := 0.20
 const EXIT_MS := 600.0
 const PREVIEW_MS := 7000.0
 const STATION_COUNT := 1 + floori((PREVIEW_MS + EXIT_MS) / MIN_GAP_MS)
 
+var moon_fork := false
+var updraft := false
 var path: FlightPath
 var planet_center: Vector3
 var planet_radius: float
@@ -18,6 +22,8 @@ var _wells: Array[Crossing] = []
 var _camera: Camera3D
 var _gate: FlightGate
 var _stations: Array[Station] = []
+var _passage: Updraft
+var _glassway: Glassway
 
 
 class Station:
@@ -58,7 +64,7 @@ class Station:
 				planets.append(sphere)
 			var center := well.center
 			if well.paired():
-				center.x += Crossing.MOON_OFFSET * (2 * i - 1)
+				center.x += well.moon_offset * (2 * i - 1)
 			planets[i].place(
 				frame,
 				pilot,
@@ -83,6 +89,9 @@ func _init() -> void:
 
 func _release() -> void:
 	clear_planet()
+	if is_instance_valid(_glassway):
+		_glassway.queue_free()
+	_glassway = null
 	for station in _stations:
 		if is_instance_valid(station):
 			station.queue_free()
@@ -91,6 +100,8 @@ func _release() -> void:
 
 func clear_planet() -> void:
 	_clear_focus()
+	if is_instance_valid(_glassway):
+		_glassway.hide()
 	for station in _stations:
 		if is_instance_valid(station):
 			station.hide()
@@ -117,7 +128,7 @@ func configure(package: M2mPackage, world: SongWorld, camera: Camera3D, phrases 
 	var i := 0
 	for planet in _ordinary_planets(timing, world, package.duration_ms):
 		while i < marks.size() and marks[i].time_ms < planet.time_ms:
-			_wells.append(Crossing.from_mark(marks[i]))
+			_wells.append(Crossing.from_mark(marks[i], moon_fork))
 			i += 1
 		if i > 0 and planet.time_ms - marks[i - 1].time_ms < MIN_GAP_MS:
 			continue
@@ -130,8 +141,11 @@ func configure(package: M2mPackage, world: SongWorld, camera: Camera3D, phrases 
 			continue
 		_wells.append(planet)
 	while i < marks.size():
-		_wells.append(Crossing.from_mark(marks[i]))
+		_wells.append(Crossing.from_mark(marks[i], moon_fork))
 		i += 1
+	_passage = null
+	if updraft and phrases and not world.tracks.is_empty():
+		_passage = Updraft.install(timing, package.duration_ms, _wells)
 	for well in _wells:
 		_times.append(well.time_ms)
 
@@ -179,18 +193,33 @@ func _ordinary_planets(timing: SongTiming, world: SongWorld, duration_ms: int) -
 func sample(ms: float, xy: Vector2) -> Dictionary:
 	var tide := _tide_at(ms)
 	var well := _well_at(ms)
-	var pull := Vector2.ZERO
-	var contact := -1
+	var reading := {"pull": Vector2.ZERO, "contact_id": -1}
 	if well:
 		var delta := ms - well.time_ms
-		if absf(delta) <= CROSSING_MS and well.clearance(xy) <= 0.000001:
-			contact = well.time_ms
+		if absf(delta) <= PROXIMITY_MS:
+			_read_clearance(well, ms, xy, reading)
 		var strength := smoothstep(-WARNING_MS, -CROSSING_MS, delta)
 		strength *= 1.0 - smoothstep(CROSSING_MS, EXIT_MS, delta)
-		pull = well.gravity(xy) * strength
+		reading.pull = well.gravity(xy) * strength
 	if tide:
-		pull = Vector2.RIGHT * tide.side
-	return {"pull": pull, "contact_id": contact}
+		reading.pull = Vector2.RIGHT * tide.side
+	if _passage:
+		_passage.sample(ms, xy, reading)
+	return reading
+
+
+func _read_clearance(well: Crossing, ms: float, xy: Vector2, reading: Dictionary) -> void:
+	var point := Vector3(xy.x, xy.y, 0.0)
+	if ms != well.time_ms:
+		var frame := path.station(well.time_ms)
+		var pilot := path.station(ms)
+		point = frame.basis.transposed() * (pilot.origin - frame.origin + pilot.basis * point)
+	var gap := well.surface_gap(point)
+	if gap <= 0.000001:
+		reading.contact_id = well.time_ms
+	elif gap <= SKIM_CLEARANCE and absf(ms - well.time_ms) <= CROSSING_MS:
+		if not well.forked or well.surface_gap(point, true) <= SKIM_CLEARANCE:
+			reading.skim_id = well.time_ms
 
 
 func _tide_at(ms: float) -> Crossing:
@@ -202,7 +231,12 @@ func _tide_at(ms: float) -> Crossing:
 
 func approaching(ms: float) -> Crossing:
 	var i := _times.bsearch(ms)
-	return _wells[i] if i < _wells.size() else null
+	var next := _wells[i] if i < _wells.size() else null
+	if _passage:
+		var gate := _passage.approaching(ms)
+		if gate and (not next or gate.time_ms < next.time_ms):
+			return gate
+	return next
 
 
 func _well_at(ms: float) -> Crossing:
@@ -220,6 +254,12 @@ func present(ms: float, xy: Vector2) -> void:
 	if not is_visible_in_tree() or not is_instance_valid(_camera) or not _camera.is_inside_tree():
 		clear_planet()
 		return
+	if _passage:
+		if not is_instance_valid(_glassway):
+			_glassway = Glassway.new()
+			_camera.get_viewport().add_child(_glassway)
+			_glassway.build(path, _passage)
+		_glassway.present(ms)
 	while _stations.size() < STATION_COUNT:
 		var station := Station.new()
 		_camera.get_viewport().add_child(station)

@@ -24,7 +24,16 @@ def fingerprint(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def package(path):
+def package(path, full=False):
+    if full:
+        manifest = read("manifest.json")
+        manifest["song"]["title"] = "Daybreak"
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for row in manifest["files"]:
+                archive.write(SOURCE / row["file"], row["file"])
+            archive.writestr("manifest.json", encode(manifest))
+        return
+
     manifest = read("manifest.json")
     manifest["song"].update(title="Daybreak", duration_ms=DURATION_MS)
     manifest["parts"] = manifest["parts"][:1]
@@ -65,4 +74,4 @@ def package(path):
 
 
 if __name__ == "__main__":
-    package(sys.argv[1])
+    package(sys.argv[1], "--full" in sys.argv[2:])

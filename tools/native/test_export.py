@@ -2,12 +2,29 @@
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 from tools.native import export
+
+
+class DesktopProjectTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("godot"), "requires Godot on PATH")
+    def test_packaged_dawnline_project_imports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            export.stage(project, "dawnline")
+            paths = subprocess.check_output(
+                ["git", "ls-tree", "-rz", "--name-only", "HEAD", "--", "scripts", "scenes", "models"]
+            )
+            for name in os.fsdecode(paths).split("\0")[:-1]:
+                if name.startswith("scripts/notes/demo/") or name.endswith((".sh", ".sculta")):
+                    continue
+                self.assertTrue((project / name).is_file(), f"Not staged for desktop: {name}")
+            export.godot("godot", project, "--import")
 
 
 class NativeExportTest(unittest.TestCase):

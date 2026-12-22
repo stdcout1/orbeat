@@ -7,7 +7,11 @@ var library := SongLibrary.new()
 var menu := LaunchMenu.new()
 var race: RaceRun
 var link := RaceLink.new()
+var community := CommunityLibrary.new()
+var preview := AudioStreamPlayer.new()
 var selection: SongLibrary.Course
+
+var _preview_fade: Tween
 
 var _stage: OrbStage
 var _camera: Camera3D
@@ -34,9 +38,21 @@ func _ready() -> void:
 	add_child(library)
 	add_child(menu)
 	add_child(link)
+	add_child(community)
+	add_child(preview)
+	community.connect_menu(menu, library, _url)
+	community.installed.connect(_use_download)
+	menu.preview_requested.connect(_preview)
+	menu.preview_stopped.connect(_stop_preview)
+	preview.finished.connect(_stop_preview)
 	menu.import_requested.connect(library.pick_import)
+	library.reading_zip.connect(
+		menu.show_status.bind(
+			"Local import", "Reading ZIP", "Checking the map and audio on this device.", ""
+		)
+	)
 	library.imported.connect(_imported)
-	library.import_failed.connect(menu.show_menu)
+	library.import_failed.connect(_import_failed)
 	menu.select_song.connect(_select_song)
 	menu.select_map.connect(_select_map)
 	menu.pilot_changed.connect(_paint)
@@ -87,16 +103,49 @@ func _refresh_songs() -> void:
 	)
 
 
+func _preview() -> void:
+	if not selection or race or _online:
+		return
+	_stop_preview()
+	preview.stream = selection.stream
+	preview.volume_linear = 0.0
+	var length := selection.package.duration_ms / 1000.0
+	var span := minf(length, 12.0)
+	preview.play(minf(length * 0.33, length - span))
+	menu.set_previewing(true)
+	_preview_fade = create_tween()
+	var fade := minf(span * 0.25, 0.25)
+	_preview_fade.tween_property(preview, "volume_linear", 0.55, fade)
+	_preview_fade.tween_interval(span - 2.0 * fade)
+	_preview_fade.tween_property(preview, "volume_linear", 0.0, fade)
+	_preview_fade.tween_callback(_stop_preview)
+
+
+func _stop_preview() -> void:
+	if _preview_fade:
+		_preview_fade.kill()
+		_preview_fade = null
+	preview.stop()
+	preview.stream = null
+	menu.set_previewing(false)
+
+
+func _import_failed(message: String) -> void:
+	if not race and not _online and menu.visible:
+		menu.return_to_setup(message)
+
+
 func _imported(entry: SongLibrary.Entry) -> void:
-	if race or _online:
+	if race or _online or not menu.visible:
 		return
 	_refresh_songs()
 	for i in _songs.size():
 		if _songs[i].package_dir == entry.package_dir:
 			_select_song(i)
-			menu.show_menu(library.last_error)
+			if selection:
+				community.imported(selection)
 			return
-	menu.show_menu("Could not reopen that map.")
+	menu.return_to_setup("Could not reopen that map.")
 
 
 func _select_song(index: int) -> void:
@@ -112,25 +161,27 @@ func _select_song(index: int) -> void:
 
 func _select_map(tier: String) -> void:
 	_tier = tier
-	selection = library.load_course(_songs[_index].package_dir, "full." + tier)
+	selection = library.load_course(_songs[_index].package_dir, "full." + tier, selection)
 	if selection:
 		menu.set_chart(selection.chart, selection.package.duration_ms)
 		menu.set_shareable(selection.package_dir != SongLibrary.BUILTIN)
 	else:
 		menu.set_chart(null, 0)
-		menu.show_menu(library.last_error)
+		menu.return_to_setup(library.last_error)
 
 
 func _enter(mode: String, username: String, code: String) -> void:
-	if race or _online or (mode != "join" and not selection):
+	if race or _online or not menu.visible or (mode != "join" and not selection):
 		return
+	if preview.stream:
+		_stop_preview()
 	var file := FileAccess.open(pilot_file, FileAccess.WRITE)
 	if file:
 		file.store_string(username)
 		file.close()
-	_online = mode != "solo"
+	_online = mode not in ["solo", "practice"]
 	if not _online:
-		_prepare(selection)
+		_prepare(selection, RaceRun.Mode.PRACTICE if mode == "practice" else RaceRun.Mode.SOLO)
 		_start(RaceRun.LEAD_MS)
 		return
 	menu.show_status("Online race", "Connecting", "")
@@ -156,10 +207,10 @@ func _enter(mode: String, username: String, code: String) -> void:
 	link.open_private(_url(), username, offer, archive, RaceRun.LEAD_MS)
 
 
-func _prepare(course: SongLibrary.Course) -> void:
+func _prepare(course: SongLibrary.Course, mode := RaceRun.Mode.ONLINE) -> void:
 	race = RaceRun.new()
 	add_child(race)
-	race.prepare(course, _stage, _camera, _orb, FlightConsole.pilot_hue(menu.pilot_name()))
+	race.prepare(course, _stage, _camera, _orb, FlightConsole.pilot_hue(menu.pilot_name()), mode)
 	race.completed.connect(_completed)
 
 
@@ -231,6 +282,11 @@ func _received(bytes: PackedByteArray) -> void:
 	if not course:
 		_back(library.last_error)
 		return
+	_use_download(course)
+	_load_room(course)
+
+
+func _use_download(course: SongLibrary.Course) -> void:
 	_refresh_songs()
 	for i in _songs.size():
 		if _songs[i].package_dir == course.package_dir:
@@ -239,9 +295,8 @@ func _received(bytes: PackedByteArray) -> void:
 			_tier = course.map_id.trim_prefix("full.")
 			menu.set_tracks(_songs, i)
 			menu.set_chart(course.chart, course.package.duration_ms)
-			menu.set_shareable(true)
+			menu.set_shareable(course.package_dir != SongLibrary.BUILTIN)
 			break
-	_load_room(course)
 
 
 func _load_room(course: SongLibrary.Course) -> void:
@@ -279,7 +334,7 @@ func _completed() -> void:
 			race.stop()
 			menu.show_status("Finish", "Waiting", "Checking the final distances.", "")
 	else:
-		_result("solo", 1, [])
+		_result("practice" if race.mode == RaceRun.Mode.PRACTICE else "solo", 1, [])
 
 
 func _result(outcome: String, rank: int, rows: Array) -> void:
@@ -287,6 +342,7 @@ func _result(outcome: String, rank: int, rows: Array) -> void:
 	var heading := (
 		{
 			"solo": "Solo finish",
+			"practice": "Practice complete",
 			"win": "You win",
 			"loss": "Race finish",
 			"draw": "Tie for first",
@@ -330,6 +386,6 @@ func _close() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.keycode == KEY_ESCAPE and event.pressed and not event.echo:
-		if not (race and race.flight.finished):
+		if not library.reading and not (race and race.flight.finished):
 			_back()
 		get_viewport().set_input_as_handled()

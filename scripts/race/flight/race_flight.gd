@@ -12,12 +12,15 @@ const CRUISE := 25.0
 const MIN_SPEED := 10.0
 const MAX_SPEED := 60.0
 const RECOVERY_S := 2.2
+const MAIN_BOOST := 1.5
 const WINDOW_MS := 110
 const PERFECT_MS := 45
-const SPEED_CHANGE := {"perfect": 5.0, "hit": 3.0, "miss": -5.0, "stray": -7.0, "crash": -25.0}
+const LATE_GRACE_MS := 100
+const SPEED_CHANGE := {"perfect": 5.0, "hit": 3.0, "miss": -2.5, "stray": -7.0, "crash": -25.0}
 
 const SURGE_S := 0.42
 const MEGA_MPS := 15.0
+const SKIM_MPS := 9.0
 
 var xy := Vector2.ZERO
 var pull := Vector2.ZERO
@@ -36,17 +39,22 @@ var misses := 0
 var streak := 0
 var best_streak := 0
 var collisions := 0
+var skims := 0
+var skim_boost := 0.0
 var errors := 0
 var finished := false
 
+var _accents: Dictionary[int, bool]
 var _charges: Array[Vector2] = []
 var _duration_ms: int
 var _sample_course: Callable
 var _onset_stack := PackedInt64Array()
 var _contacts: Dictionary[int, bool] = {}
+var _skim_after := INF
 var _velocity := Vector2.ZERO
 var _motion_ms := -INF
 var _score_ms := 0.0
+var _stray_grace_until := -INF
 
 
 func bloom(ms: float) -> float:
@@ -58,7 +66,13 @@ func bloom(ms: float) -> float:
 	return light
 
 
-func configure(times_ms: PackedInt64Array, duration_ms: int, sample_course: Callable) -> void:
+func configure(
+	times_ms: PackedInt64Array,
+	duration_ms: int,
+	sample_course: Callable,
+	accents: Dictionary[int, bool] = {}
+) -> void:
+	_accents = accents
 	_duration_ms = duration_ms
 	_sample_course = sample_course
 	_onset_stack.clear()
@@ -71,9 +85,12 @@ func configure(times_ms: PackedInt64Array, duration_ms: int, sample_course: Call
 			_onset_stack.append(time)
 	_onset_stack.reverse()
 	_contacts.clear()
+	_skim_after = INF
+	skims = 0
 	_velocity = Vector2.ZERO
 	_motion_ms = -INF
 	_score_ms = 0.0
+	_stray_grace_until = -INF
 	xy = Vector2.ZERO
 	pull = Vector2.ZERO
 	pace = CRUISE
@@ -124,11 +141,24 @@ func _sample(events: Array[Dictionary]) -> void:
 	var sample: Dictionary = _sample_course.call(_motion_ms, xy)
 	pull = sample.pull
 	var id: int = sample.contact_id
-	if _motion_ms >= 0.0 and id >= 0 and not _contacts.has(id):
+	if _motion_ms < 0:
+		return
+	if id >= 0 and not _contacts.has(id):
 		_contacts[id] = true
+		_skim_after = INF
 		_score_until(_motion_ms, events)
 		collisions += 1
 		_judge("crash", -1, _motion_ms, events)
+	if skim_boost <= 0.0:
+		return
+	if sample.has("skim_id") and not _contacts.has(sample.skim_id):
+		_skim_after = sample.skim_id + RaceCourse.CROSSING_MS
+	if _motion_ms > _skim_after:
+		_skim_after = INF
+		_score_until(_motion_ms, events)
+		skims += 1
+		surge = minf(MEGA_MPS, surge + skim_boost)
+		events.append({"kind": "skim", "time_ms": -1, "at_ms": _motion_ms})
 
 
 func _score_until(ms: float, events: Array[Dictionary]) -> void:
@@ -179,7 +209,14 @@ func _press(ms: float, events: Array[Dictionary]) -> void:
 
 
 func _judge(kind: String, time_ms: int, at_ms: float, events: Array[Dictionary]) -> void:
+	events.append({"kind": kind, "time_ms": time_ms, "at_ms": at_ms})
+	var late_attempt := kind == "stray" and at_ms <= _stray_grace_until
+	_stray_grace_until = at_ms + LATE_GRACE_MS if kind == "miss" else -INF
+	if late_attempt:
+		return
 	var change: float = SPEED_CHANGE[kind]
+	if change > 0.0 and _accents.has(time_ms):
+		change *= MAIN_BOOST
 	pace = clampf(pace + change, MIN_SPEED, MAX_SPEED)
 	var mass := 1
 	if change <= 0.0:
@@ -195,4 +232,3 @@ func _judge(kind: String, time_ms: int, at_ms: float, events: Array[Dictionary])
 			_charges.append(Vector2(at_ms, impact))
 	streak = streak + 1 if change > 0.0 else 0
 	best_streak = maxi(best_streak, streak)
-	events.append({"kind": kind, "time_ms": time_ms, "at_ms": at_ms})

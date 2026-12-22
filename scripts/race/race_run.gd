@@ -3,7 +3,11 @@ extends Node
 
 signal completed
 
+enum Mode { SOLO, PRACTICE, ONLINE }
+
 const LEAD_MS := 3000
+
+var mode: Mode
 
 var song := SongStage.new()
 var flight := RaceFlight.new()
@@ -23,10 +27,15 @@ var _rest: Basis
 var _world: SongWorld
 var _hue: float
 var _started := false
+var _response_motion := 1.0 if "--soft-kick" in OS.get_cmdline_user_args() else 2.0
 var _ms := -INF
+var _frames := FlightFrames.new()
+var _timeline: JavaScriptObject
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		_timeline = JavaScriptBridge.get_interface("document").timeline
 	add_child(song)
 	add_child(sound)
 	add_child(pack)
@@ -37,8 +46,15 @@ func _ready() -> void:
 
 
 func prepare(
-	selection: SongLibrary.Course, stage: OrbStage, camera: Camera3D, orb: Orb, hue: float
+	selection: SongLibrary.Course,
+	stage: OrbStage,
+	camera: Camera3D,
+	orb: Orb,
+	hue: float,
+	kind: Mode
 ) -> void:
+	mode = kind
+	var solo := mode != Mode.ONLINE
 	_selection = selection
 	_stage = stage
 	_orb = orb
@@ -49,19 +65,22 @@ func prepare(
 		SongLibrary.BUILTIN.get_base_dir() if selection.package_dir == SongLibrary.BUILTIN else ""
 	)
 	_world = SongWorld.build(package, directory, [], selection.chart)
+	_course.moon_fork = solo
+	_course.updraft = solo
+	flight.skim_boost = RaceFlight.SKIM_MPS if solo else 0.0
 	_course.configure(package, _world, stage.course_eye)
-	var times := ChartShards.race_times(selection.chart)
-	flight.configure(times, package.duration_ms, _course.sample)
-	_view = FlightView.new(camera)
+	var rhythm := RaceRhythm.new(selection.chart, package.timing, _course, mode == Mode.PRACTICE)
+	flight.configure(rhythm.times, package.duration_ms, _course.sample, rhythm.accents)
+	_view = FlightView.new(camera, _course)
 	stage.course_eye.get_viewport().add_child(_current)
 	_current.build(_course.path, _world.fingerprint.tone)
 	_current.hide()
 	camera.get_viewport().add_child(_wave)
 	camera.get_viewport().add_child(shards)
-	shards.configure_solo(selection.chart, hue, times)
+	shards.configure_solo(selection.chart, hue, rhythm.times)
 	flight.weight = shards.solo_mass
 	sound.configure(selection.chart, _world, package.timing)
-	hud.configure(selection, flight, times)
+	hud.configure(selection, flight, rhythm.times, mode == Mode.PRACTICE)
 
 
 func join_pack(camera: Camera3D, id: int, seats: Array) -> void:
@@ -80,6 +99,10 @@ func start(lead_ms: int) -> void:
 	_orb.scale = Vector3.ONE
 	_course.show()
 	_current.show()
+	if WebDetail.fast and _course.moon_fork:
+		RaceWarmup.prime_moons(
+			_stage.course_eye.get_viewport(), _course.path.station(song.clock.song_ms)
+		)
 	_started = true
 	_step(song.clock.song_ms, false)
 	print("Race started: %s, %s" % [_selection.title, _selection.map_id])
@@ -98,6 +121,7 @@ func stop() -> void:
 	_current.hide()
 	_orb.absorb([], Basis.IDENTITY, 0.0)
 	_stage._lens.set_shader_parameter(&"surge", 0.0)
+	_stage._lens.set_shader_parameter(&"response", Vector3.ONE)
 	_orb.basis = _rest
 	_view.reset()
 
@@ -115,11 +139,11 @@ func _input(event: InputEvent) -> void:
 		_view.momentum = not _view.momentum
 	if event.keycode == KEY_X:
 		_view.soft_lens = not _view.soft_lens
-	if event.keycode == KEY_L:
+	if event.keycode == KEY_H:
 		_stage.cities = not _stage.cities
 	if event.keycode == KEY_G:
 		_stage.coarse = not _stage.coarse
-	if event.keycode == KEY_SPACE:
+	if event.keycode == KEY_K or event.keycode == KEY_L:
 		get_viewport().set_input_as_handled()
 		_step(song.clock.input_ms(), true)
 
@@ -152,15 +176,33 @@ func _step(ms: float, press: bool) -> void:
 			sound.judge(
 				event.kind, event.time_ms, pearl.mass if pearl else 1, pearl.lead if pearl else null
 			)
-		_wave.judge(event)
+		if event.kind != "skim":
+			_wave.judge(event)
 		hud.meter.judge(event)
 	sound.travel(_ms, flight, _course.approaching(_ms))
-	var station := _course.path.station(_ms)
+	_present(_frame_time())
+	if flight.finished:
+		_started = false
+		completed.emit()
+
+
+func _frame_time() -> float:
+	if _timeline == null or song.clock.time_provider.is_valid():
+		return _ms
+	var stamp: Variant = _timeline.currentTime
+	if not stamp is float and not stamp is int:
+		return _ms
+	var next := _course.approaching(_ms - FlightFrames.APPROACH_MS)
+	return _frames.sample(_ms, stamp, next.time_ms if next else INF)
+
+
+func _present(view_ms: float) -> void:
+	var station := _course.path.station(view_ms)
 	var local := Vector3(flight.xy.x, flight.xy.y, 0.0)
-	_view.follow(_ms, flight, station)
-	_current.present(_ms, flight.speed01)
+	_view.follow(view_ms, flight, station)
+	_current.present(view_ms, flight.speed01)
 	_orb.transform = station * Transform3D(_rest, local)
-	_course.present(_ms, flight.xy)
+	_course.present(view_ms, flight.xy)
 	var pull := flight.pull + pack.present(_ms, station, flight)
 	_orb.set_race(_hue, pull, _course.planet_center, _course.planet_radius, station.basis)
 	shards.transform = station
@@ -171,9 +213,11 @@ func _step(ms: float, press: bool) -> void:
 	_wave.scale *= 1.0 + 0.74 * bloom
 	_stage._lens.set_shader_parameter(&"surge", bloom * 0.42 if _view.soft_lens else 0.0)
 	_stage.heading = -station.basis.z
-	_stage.show_race(_world, _ms, flight.speed01, flight.distance_m)
+	var distance := flight.distance_m + (view_ms - _ms) * flight.speed_mps * 0.001
+	_stage.show_race(_world, view_ms, flight.speed01, maxf(distance, 0.0))
 	_stage.bend_stars(_course.planet_center, _course.planet_radius, _course.companion)
 	hud.present(_ms)
-	if flight.finished:
-		_started = false
-		completed.emit()
+	_stage._lens.set_shader_parameter(&"response", hud.meter.response)
+	_stage._lens.set_shader_parameter(
+		&"response_motion", _response_motion if _view.soft_lens else 0.0
+	)

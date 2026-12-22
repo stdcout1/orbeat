@@ -18,9 +18,13 @@ var family := ""
 var start_ms := 0
 var side := 1.0
 var release_ms := 0
+var forked := false
+var moon_offset: float:
+	get:
+		return radius + CORE + 0.10 if forked else MOON_OFFSET
 
 
-static func from_mark(mark: FlightPhrases.Mark) -> Crossing:
+static func from_mark(mark: FlightPhrases.Mark, moon_fork := false) -> Crossing:
 	var pass_by := Crossing.new()
 	pass_by.kind = mark.kind
 	pass_by.family = mark.family
@@ -39,8 +43,12 @@ static func from_mark(mark: FlightPhrases.Mark) -> Crossing:
 			pass_by.radius = 1.54
 		"moons", "exit":
 			pass_by.radius = 2.18
-			if mark.kind == "exit":
-				pass_by.center.x = mark.side * 1.08
+			var shoulder := mark.side * 1.08
+			if moon_fork:
+				pass_by.forked = true
+				pass_by.center = Vector2(shoulder if mark.kind == "exit" else -shoulder, -1.2)
+			elif mark.kind == "exit":
+				pass_by.center.x = shoulder
 		"slit":
 			pass_by.center.y = -0.93 * mark.side
 		"eye":
@@ -52,19 +60,30 @@ func paired() -> bool:
 	return kind == "moons" or kind == "exit"
 
 
-func clearance(xy: Vector2) -> float:
-	var offset := xy - center
+func clearance(xy: Vector2, far_moon := false) -> float:
+	return surface_gap(Vector3(xy.x, xy.y, 0.0), far_moon)
+
+
+func surface_gap(point: Vector3, far_moon := false) -> float:
+	var offset := point - Vector3(center.x, center.y, 0.0)
 	match kind:
 		"eye":
-			return EYE_RADIUS - offset.length() - CORE
+			return _rim_gap(EYE_RADIUS - Vector2(offset.x, offset.y).length(), point.z)
 		"slit":
-			return SLIT_HALF_HEIGHT - absf(offset.y) - CORE
+			return _rim_gap(SLIT_HALF_HEIGHT - absf(offset.y), point.z)
 		"glass":
-			return -_triangle_distance(offset / GLASS_SCALE) * GLASS_SCALE - CORE
+			var local := Vector2(offset.x, offset.y) / GLASS_SCALE
+			return _rim_gap(-_triangle_distance(local) * GLASS_SCALE, point.z)
 		"moons", "exit":
-			offset.x = absf(offset.x) - MOON_OFFSET
+			offset.x = absf(offset.x) + (moon_offset if far_moon else -moon_offset)
 	var gap := offset.length() - radius - CORE
-	return minf(gap, FRONT_EDGE - front * xy.x - CORE) if front != 0.0 else gap
+	if front == 0.0:
+		return gap
+	return minf(gap, _rim_gap(FRONT_EDGE - front * point.x, point.z))
+
+
+func _rim_gap(opening: float, depth: float) -> float:
+	return Vector2(maxf(0.0, opening), depth).length() - CORE
 
 
 func gravity(xy: Vector2) -> Vector2:
@@ -72,7 +91,7 @@ func gravity(xy: Vector2) -> Vector2:
 		return Vector2.ZERO
 	var delta := center - xy
 	if paired():
-		var arm := MOON_OFFSET * Vector2.RIGHT
+		var arm := moon_offset * Vector2.RIGHT
 		return (_pull(delta - arm) + _pull(delta + arm)).limit_length()
 	return _pull(delta)
 

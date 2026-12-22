@@ -110,6 +110,11 @@ func _file_ok(name: String, limit: int) -> bool:
 
 
 func validate(selection := "", check_all := false) -> String:
+	var error := validate_charts(selection, check_all)
+	return _load_audio() if error.is_empty() else error
+
+
+func validate_charts(selection: String, check_all := false) -> String:
 	if not selection.is_empty() and selection not in map_ids:
 		return "That difficulty is not playable."
 	if package.timing is ChartError:
@@ -126,7 +131,7 @@ func validate(selection := "", check_all := false) -> String:
 			return "Map disagrees with its summary or has invalid note timing: " + entry.id
 		if entry.id == selection:
 			chart = result
-	return _load_audio()
+	return ""
 
 
 func _valid_timing(timing: SongTiming) -> bool:
