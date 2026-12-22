@@ -6,11 +6,32 @@ const [dir, output, resolution = '1280', seconds = '12'] = process.argv.slice(2)
 if (!output) throw Error('Usage: node frames.cjs EXPORT_DIR OUTPUT.json [WIDTH] [SECONDS]');
 const site = serve(dir);
 
-function measure() {
+function measure(byDraw) {
     const proto = WebGL2RenderingContext.prototype;
     const frames = window.framesDrawn = [];
     const pending = [];
-    let current, ext;
+    let current, ext, program;
+    const clouds = new WeakSet();
+    if (byDraw) {
+        const shaderSource = proto.shaderSource, attachShader = proto.attachShader, useProgram = proto.useProgram;
+        proto.shaderSource = function (shader, source) {
+            if (source.includes('core_radius') && source.includes('wisp_count')) clouds.add(shader);
+            return shaderSource.call(this, shader, source);
+        };
+        proto.attachShader = function (object, shader) {
+            if (clouds.has(shader)) clouds.add(object);
+            return attachShader.call(this, object, shader);
+        };
+        proto.useProgram = function (object) {
+            program = object;
+            return useProgram.call(this, object);
+        };
+    }
+    function begin(gl, frame) {
+        const query = gl.createQuery();
+        gl.beginQuery(ext.TIME_ELAPSED_EXT, query);
+        pending.push([query, frame, byDraw && clouds.has(program)]);
+    }
     for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
         const draw = proto[name];
         proto[name] = function (...args) {
@@ -20,25 +41,33 @@ function measure() {
                 frames.push(frame);
                 if (ext) {
                     const invalid = this.getParameter(ext.GPU_DISJOINT_EXT);
-                    while (pending.length) {
-                        const [query, old] = pending[0];
+                    let n = 0;
+                    for (const [query, old, cloud] of pending) {
                         if (!invalid && !this.getQueryParameter(query, this.QUERY_RESULT_AVAILABLE)) break;
-                        if (!invalid) old.gpu = this.getQueryParameter(query, this.QUERY_RESULT) / 1e6;
+                        if (!invalid) {
+                            const ms = this.getQueryParameter(query, this.QUERY_RESULT) / 1e6;
+                            old.gpu = (old.gpu || 0) + ms;
+                            if (cloud) old.cloud = (old.cloud || 0) + ms;
+                            old.timed = (old.timed || 0) + 1;
+                        }
                         this.deleteQuery(query);
-                        pending.shift();
+                        n++;
                     }
-                    const query = this.createQuery();
-                    this.beginQuery(ext.TIME_ELAPSED_EXT, query);
-                    pending.push([query, frame]);
+                    pending.splice(0, n);
+                    if (!byDraw) begin(this, frame);
                 }
                 queueMicrotask(() => {
-                    if (ext) this.endQuery(ext.TIME_ELAPSED_EXT);
+                    if (ext && !byDraw) this.endQuery(ext.TIME_ELAPSED_EXT);
                     frame.submit = performance.now() - frame.at;
                     current = null;
                 });
             }
             current.draws++;
-            return draw.apply(this, args);
+            if (!byDraw || !ext) return draw.apply(this, args);
+            begin(this, current);
+            const value = draw.apply(this, args);
+            this.endQuery(ext.TIME_ELAPSED_EXT);
+            return value;
         };
     }
 }
@@ -60,7 +89,8 @@ async function run() {
             if (msg.type() === 'error' || /SCRIPT ERROR|SHADER ERROR/.test(msg.text())) errors.push(msg.text());
         });
         await p.addInitScript(silentAudio);
-        await p.addInitScript(measure);
+        const byDraw = process.env.WEB_DRAW_TIMERS === '1';
+        await p.addInitScript(measure, byDraw);
         const ready = p.waitForEvent('console', m => m.text().startsWith('Ready:'));
         await p.goto('http://127.0.0.1:' + site.address().port);
         await ready;
@@ -90,10 +120,12 @@ async function run() {
         const interval = (from, to) => {
             const rows = raw.frames.filter(r => r.at >= from && r.at < to);
             const dt = rows.slice(1).map((r, i) => r.at - rows[i].at);
-            return { fps: rows.length * 1000 / (to - from), interval: stats(dt), gpu: stats(rows.map(r => r.gpu)),
+            const measured = rows.filter(r => r.timed === (byDraw ? r.draws : 1));
+            return { fps: rows.length * 1000 / (to - from), interval: stats(dt), gpu: stats(measured.map(r => r.gpu)),
+                cloud: byDraw ? stats(measured.map(r => r.cloud)) : undefined,
                 submit: stats(rows.map(r => r.submit)), draws: stats(rows.map(r => r.draws)), over25: dt.filter(ms => ms > 25).length };
         };
-        const report = { browser: browser.version(), device: raw.device, size: raw.size, audio: raw.audio,
+        const report = { byDraw, browser: browser.version(), device: raw.device, size: raw.size, audio: raw.audio,
             menu: interval(menu, endMenu), race: interval(flight, end), times: [menu, endMenu, flight, end] };
         console.log(JSON.stringify(report));
         fs.writeFileSync(output, JSON.stringify({ ...report, frames: raw.frames }));
