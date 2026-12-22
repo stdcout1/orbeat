@@ -25,9 +25,13 @@ var _hue: float
 var _started := false
 var _response_motion := 1.0 if "--soft-kick" in OS.get_cmdline_user_args() else 2.0
 var _ms := -INF
+var _frames := FlightFrames.new()
+var _timeline: JavaScriptObject
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		_timeline = JavaScriptBridge.get_interface("document").timeline
 	add_child(song)
 	add_child(sound)
 	add_child(pack)
@@ -166,12 +170,29 @@ func _step(ms: float, press: bool) -> void:
 			_wave.judge(event)
 		hud.meter.judge(event)
 	sound.travel(_ms, flight, _course.approaching(_ms))
-	var station := _course.path.station(_ms)
+	_present(_frame_time())
+	if flight.finished:
+		_started = false
+		completed.emit()
+
+
+func _frame_time() -> float:
+	if _timeline == null or song.clock.time_provider.is_valid():
+		return _ms
+	var stamp: Variant = _timeline.currentTime
+	if not stamp is float and not stamp is int:
+		return _ms
+	var next := _course.approaching(_ms - FlightFrames.APPROACH_MS)
+	return _frames.sample(_ms, stamp, next.time_ms if next else INF)
+
+
+func _present(view_ms: float) -> void:
+	var station := _course.path.station(view_ms)
 	var local := Vector3(flight.xy.x, flight.xy.y, 0.0)
-	_view.follow(_ms, flight, station)
-	_current.present(_ms, flight.speed01)
+	_view.follow(view_ms, flight, station)
+	_current.present(view_ms, flight.speed01)
 	_orb.transform = station * Transform3D(_rest, local)
-	_course.present(_ms, flight.xy)
+	_course.present(view_ms, flight.xy)
 	var pull := flight.pull + pack.present(_ms, station, flight)
 	_orb.set_race(_hue, pull, _course.planet_center, _course.planet_radius, station.basis)
 	shards.transform = station
@@ -182,13 +203,11 @@ func _step(ms: float, press: bool) -> void:
 	_wave.scale *= 1.0 + 0.74 * bloom
 	_stage._lens.set_shader_parameter(&"surge", bloom * 0.42 if _view.soft_lens else 0.0)
 	_stage.heading = -station.basis.z
-	_stage.show_race(_world, _ms, flight.speed01, flight.distance_m)
+	var distance := flight.distance_m + (view_ms - _ms) * flight.speed_mps * 0.001
+	_stage.show_race(_world, view_ms, flight.speed01, maxf(distance, 0.0))
 	_stage.bend_stars(_course.planet_center, _course.planet_radius, _course.companion)
 	hud.present(_ms)
 	_stage._lens.set_shader_parameter(&"response", hud.meter.response)
 	_stage._lens.set_shader_parameter(
 		&"response_motion", _response_motion if _view.soft_lens else 0.0
 	)
-	if flight.finished:
-		_started = false
-		completed.emit()
