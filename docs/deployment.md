@@ -3,6 +3,20 @@
 `dev` runs checks. Merge a tested revision to `main` to run the release
 workflow. A push to the game alone does **not** have to change the live server.
 
+## Download a desktop release
+
+Each push to `main` builds the commit at its tip. After the Linux and Windows
+boot checks pass, the workflow publishes both x86-64 archives and
+`SHA256SUMS` on [GitHub Releases](https://github.com/stdcout1/orbeat/releases).
+The tag is `main-` followed by the first 12 characters of the commit ID.
+Download the archives and `SHA256SUMS` into the same directory.
+Run `sha256sum --check SHA256SUMS` before extracting them.
+
+Rerun a failed release job on the same push to finish a draft. A rerun
+leaves published files alone. A build that finishes after a newer push
+does not mark its release as latest. Manual runs do not create releases.
+Desktop publication is independent of web deployment.
+
 ## First deployment
 
 1. Create an **A** record for **orbeat.nasirk.ca** pointing at the same
