@@ -44,10 +44,10 @@ func _draw() -> void:
 	_horizon()
 	_taps()
 	if meter.countdown:
-		var hint := "Dodge planets. Fly through openings. Tap Space on the beat."
+		var hint := "Dodge planets. Fly through openings."
 		if pilots > 1:
-			hint = "%d pilots    /    Farthest wins" % pilots
-		_label(Vector2(640, 171), hint, 22, ICE)
+			hint = "%d pilots    /    Farthest wins." % pilots
+		_label(Vector2(640, 171), hint + " Tap K or L on the beat.", 22, ICE)
 
 
 func _route() -> void:
@@ -182,7 +182,7 @@ func _taps() -> void:
 		_disc(at - Vector2(1.4, 1.4), 5.1, ICE)
 		if near:
 			_glint(at, Vector2(55, 72), ICE)
-	_label(STRIKE + Vector2(0, 38), "S P A C E", 14, ICE)
+	_label(STRIKE + Vector2(0, 38), "K / L", 14, ICE)
 	_label(meter.streak_at + Vector2(0, 39), "HIT STREAK", 14, ICE)
 	if not meter.timing.is_empty():
 		_label(Vector2(404 + 12 * meter.rush, 687), meter.timing, 15, MOON)

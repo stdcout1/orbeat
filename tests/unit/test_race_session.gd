@@ -36,14 +36,10 @@ func test_title_to_play_to_results_and_replay() -> void:
 	assert_eq(game.selection.map_id, "full.expert")
 	run.song.clock.time_provider = func() -> float: return now
 	now = 125
-	var event := InputEventKey.new()
-	event.pressed = true
-	event.keycode = KEY_SPACE
-	run._input(event)
+	_key(KEY_K)
 	assert_eq(run.flight.hits, 1)
 	assert_true(run.flight.speed_mps > RaceFlight.CRUISE)
-	event.echo = true
-	run._input(event)
+	_key(KEY_K, false)
 	assert_eq(run.flight.errors, 0)
 	now = game.selection.package.duration_ms
 	run.song.clock._process(0)
@@ -64,6 +60,68 @@ func test_title_to_play_to_results_and_replay() -> void:
 	game.menu.back.emit()
 	assert_true(game.race == null)
 	assert_true(game.menu.visible)
+
+
+func _key(code: Key, pressed := true, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = pressed
+	event.echo = echo
+	scene.get_viewport().push_input(event)
+
+
+func test_k_and_l_score_independently_while_held_but_not_on_echo_or_release() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var cities := run._stage.cities
+	var times := ChartShards.race_times(game.selection.chart)
+	run.song.clock.time_provider = func() -> float: return now
+	now = times[0]
+	_key(KEY_K)
+	assert_eq(run.flight.hits, 1)
+	assert_eq(run._stage.cities, cities)
+	now = times[1]
+	_key(KEY_K, true, true)
+	assert_eq(run.flight.hits, 1)
+	_key(KEY_L)
+	assert_eq(run.flight.hits, 2)
+	assert_eq(run._stage.cities, cities)
+	now = times[2]
+	_key(KEY_L, true, true)
+	_key(KEY_K, false)
+	_key(KEY_L, false)
+	assert_eq(run.flight.hits, 2)
+	_key(KEY_L)
+	assert_eq(run.flight.hits, 3)
+	now = times[3]
+	_key(KEY_K)
+	assert_eq(run.flight.hits, 4)
+	_key(KEY_L, false)
+	_key(KEY_K, false)
+	assert_eq(run.flight.errors, 0)
+	assert_eq(run.flight.misses, 0)
+
+
+func test_h_only_toggles_horizon_lights_and_space_no_longer_taps() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var cities := run._stage.cities
+	run.song.clock.time_provider = func() -> float: return now
+	now = ChartShards.race_times(game.selection.chart)[0]
+	_key(KEY_SPACE)
+	_key(KEY_SPACE, false)
+	assert_eq(run._stage.cities, cities)
+	_key(KEY_H)
+	assert_eq(run._stage.cities, not cities)
+	_key(KEY_H, true, true)
+	assert_eq(run._stage.cities, not cities)
+	_key(KEY_H, false)
+	assert_eq(run._stage.cities, not cities)
+	_key(KEY_H)
+	_key(KEY_H, false)
+	assert_eq(run._stage.cities, cities)
+	assert_eq(run.flight.hits, 0)
+	assert_eq(run.flight.errors, 0)
 
 
 func test_tap_sends_a_wave_around_the_orb_but_not_after_an_error_or_exit() -> void:

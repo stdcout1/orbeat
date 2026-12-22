@@ -20,29 +20,23 @@ vec3 recoil(vec2 p, inout vec2 displacement, inout vec2 split, inout float expos
 	float bend;
 	if (crash) {
 		tint = vec3(0.46, 0.074, 0.014);
-		bend = 0.012;
+		bend = 0.0;
 		float punch = 1.0 - smoothstep(0.03, 0.52, age);
 		float ash = 1.0 - smoothstep(0.20, 1.0, age);
 		ink = tint * ash * core * 0.8;
 		ink += vec3(0.75, 0.05, 0.028) * punch * wings * 0.42 * lens;
 		exposure *= 1.0 - ash * core * 0.67 - punch * lens * wings * 0.29;
-		float bump = punch * sin(19.0 * age - 0.4);
-		displacement += v / aspect_ratio * lens * (0.052 * bump - 0.033 * punch);
-		if (kick) {
-			float shear = mix(-0.82, 0.82, smoothstep(-scale, scale, v.y));
-			displacement.x += 0.014 * punch * sin(age * 59.0 + shear);
-			displacement.y += 0.008 * punch * cos(age * 42.0);
-		}
 		split += axis * punch * mix(0.002, kick ? 0.013 : 0.006, wings) * lens;
 	} else if (miss) {
 		tint = vec3(0.17, 0.024, 0.094);
-		bend = 0.009;
+		float miss_motion = 1.0 / 3.0;
+		bend = 0.009 * miss_motion;
 		float loss = 1.0 - smoothstep(0.16, 1.0, age);
 		exposure *= 1.0 - loss * (0.49 * core + 0.23 * wings * lens);
 		float dip = smoothstep(0.0, 0.20, age) * loss;
-		displacement += v / aspect_ratio * 0.026 * dip * lens;
+		displacement += v / aspect_ratio * 0.026 * dip * lens * miss_motion;
 		if (kick) {
-			displacement.y -= 0.012 * loss * sin(15.0 * age);
+			displacement.y -= 0.012 * loss * sin(15.0 * age) * miss_motion;
 			split += axis * loss * mix(0.001, 0.006, wings);
 		}
 	} else {

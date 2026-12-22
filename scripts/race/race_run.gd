@@ -133,11 +133,11 @@ func _input(event: InputEvent) -> void:
 		_view.momentum = not _view.momentum
 	if event.keycode == KEY_X:
 		_view.soft_lens = not _view.soft_lens
-	if event.keycode == KEY_L:
+	if event.keycode == KEY_H:
 		_stage.cities = not _stage.cities
 	if event.keycode == KEY_G:
 		_stage.coarse = not _stage.coarse
-	if event.keycode == KEY_SPACE:
+	if event.keycode == KEY_K or event.keycode == KEY_L:
 		get_viewport().set_input_as_handled()
 		_step(song.clock.input_ms(), true)
 

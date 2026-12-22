@@ -59,7 +59,7 @@ func test_menu_restricts_missing_tiers_and_reports_the_actual_friend_mode() -> v
 	assert_true(_button(menu, "CANCEL").is_visible_in_tree())
 	menu.show_status("Finish", "Waiting", "", "")
 	for b: Button in menu.find_children("*", "Button", true, false):
-		assert_false(b.is_visible_in_tree(), "a final Space press must not forfeit")
+		assert_false(b.is_visible_in_tree(), "a final K or L press must not forfeit")
 	menu.show_status("You win", "5000 m", "", "Back to menu")
 	assert_true(_button(menu, "BACK TO MENU").has_focus())
 	menu.free()

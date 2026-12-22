@@ -161,12 +161,12 @@ async function play(page, origin) {
         console.log('Toggle banking (V), lens motion (X), light trails (G)');
         for (const key of ['v', 'x', 'g']) await press(key);
     }
-    async function boost(label, noteMS) {
+    async function boost(key, label, noteMS) {
         const target = daybreakStart + noteMS;
         assert(performance.now() < target, `Missed test input at ${noteMS} ms`);
         await delay(target - performance.now());
-        await press('Space');
-        await see(label, v => v.exit && (v.hit || v.perfect), 430);
+        await press(key);
+        await see(`${key}-${label}`, v => v.exit && (v.hit || v.perfect), 430);
     }
     async function audioSample(after = 0) {
         await page.waitForFunction(n => window.samples?.active > n + 375, after);
@@ -183,9 +183,9 @@ async function play(page, origin) {
     await menu('expert', 'expert');
     await start('Dawnline', 'expert');
     await see('horizon', v => v.exit && v.lights > 8);
-    await press('l');
+    await press('h');
     await see('lights-off', v => v.exit && v.lights < 2);
-    await press('l');
+    await press('h');
     await see('lights-on', v => v.exit && v.lights > 8);
     await press('Escape');
     await setup('escape', 'expert');
@@ -221,9 +221,9 @@ async function play(page, origin) {
     await audioSample();
     await steer('ArrowRight', 'ArrowUp', 1);
     await steer('a', 's', -1);
-    await boost('space-alternate-effects', 6125);
+    await boost('k', 'alternate-effects', 6125);
     await toggleEffects();
-    await boost('space-default-effects', 11125);
+    await boost('l', 'default-effects', 11125);
     const finish = await wait('solo finish', () => logs.find(line => line.startsWith('Finish:')), 35000);
     assert.match(finish, /^Finish: solo, [1-9]\d*\.\d{3} m$/);
     await see('finish', v => v.results && !v.exit);

@@ -53,7 +53,8 @@ function workload() {
         if (at >= duration - 80) break;
         if (at - last <= 90) continue;
         last = at;
-        if (at % 12000 < 6400 || at % 12000 > 7100) events.push([at, 'press', 'Space']);
+        if (at % 12000 < 6400 || at % 12000 > 7100)
+            events.push([at, 'press', events.length % 2 ? 'KeyL' : 'KeyK']);
     }
     const moves = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
     for (let i = 0, at = 340; at + 560 < duration; ++i, at += 1350) {

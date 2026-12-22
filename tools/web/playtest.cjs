@@ -176,7 +176,7 @@ async function play(browser, origin) {
     await both(p => p.shot('launch'));
     await a.page.keyboard.down('d');
     for (let i = 0; i < 12; i++) {
-        await a.page.keyboard.press('Space', { delay: 50 });
+        await a.page.keyboard.press(i % 2 ? 'l' : 'k', { delay: 50 });
         await delay(197);
     }
     await a.page.keyboard.up('d');

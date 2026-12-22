@@ -18,8 +18,9 @@ node tools/web/playtest.cjs "$web" "$host" "$out/Daybreak.zip" "$out/pair"
 ```
 
 The real browser tests use a silent Web Audio sink. They exercise the menu,
-difficulty selection, bad and good imports, search, reload, solo controls,
-restart, results, private sharing, a public rematch and a forfeit. Check the
+difficulty selection, bad and good imports, search, reload, solo controls
+(including K and L taps and the H horizon lights toggle), restart, results,
+private sharing, a public rematch and a forfeit. Check the
 screenshots alongside the assertions. The community test starts its own
 library, holds a pending file read open, checks the private default, confirms
 publication and an exact duplicate, then downloads and reuses the map in a
@@ -79,7 +80,7 @@ WEB_GPU=0 WEB_QUALITY=180p node tools/web/pacing.cjs "$web" "$out/scaled.json" 1
 Use a new output path per trial. Repeat at width 3840. For a pre-split
 title that starts solo on the first Enter, set `OLD_MENU=1`. Each run starts
 a fresh Chromium process, measures two seconds on the home screen, then
-sends steering and Space events on Dawnline Normal. The race interval
+steers and alternates K and L taps on Dawnline Normal. The race interval
 starts three seconds after the start log. Check the input delays and
 actual drawing buffer, not just the requested width. Compare at least
 five pairs with alternating order. Use up to 144 seconds for a longer run.
