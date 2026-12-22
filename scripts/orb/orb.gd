@@ -1,10 +1,9 @@
 class_name Orb
 extends Node3D
-## One energy orb: a raymarched plasma cloud shaped by the Sculta model's puffs, star flares
+## One energy orb: a plasma cloud shaped by the Sculta model's puffs, star flares
 ## out of its core, and dust drifting off its edge. All three share one clock and colour law
 ## (cloud.gdshaderinc), so the breath and hue cycle stay locked across them.
 
-const CLOUD := preload("res://scripts/orb/cloud.gdshader")
 const FLARE := preload("res://scripts/orb/flare.gdshader")
 const DUST := preload("res://scripts/orb/dust.gdshader")
 const MAX_PUFFS := 16
@@ -13,6 +12,13 @@ const BOUND := 2.3
 const CORE_SMOKE := 0.3
 const RACE_RADIUS := 0.38
 const AFTER_FLIGHT := 1
+
+# gdlint:ignore=class-variable-name
+static var CLOUD := (
+	preload("res://scripts/orb/fast/cloud.gdshader")
+	if WebDetail.fast
+	else preload("res://scripts/orb/cloud.gdshader")
+)
 
 @export var params: OrbParams
 @export var model: PackedScene
