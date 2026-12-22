@@ -30,8 +30,8 @@ static var _strings := RegEx.create_from_string(
 static var _invalid := RegEx.create_from_string(r'[".+]|\d[eE]|(?<!\d)0\d|,\s*[}\]]')
 
 
-static func decode(packet: PackedByteArray) -> Variant:
-	if packet.size() > MAX_PACKET:
+static func decode(packet: PackedByteArray, limit := MAX_PACKET) -> Variant:
+	if packet.size() > limit:
 		return null
 	var text := packet.get_string_from_utf8()
 	# JSON.parse accepts trailing commas, silently replaces duplicate keys and

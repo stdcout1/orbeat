@@ -213,6 +213,37 @@ func test_fusion_and_passage_leave_the_music_attack_and_lifetime_intact() -> voi
 	)
 
 
+func test_preview_stops_on_difficulty_change_and_before_the_countdown() -> void:
+	game.menu.show_setup()
+	game.menu.preview_requested.emit()
+	assert_true(game.preview.playing)
+	assert_eq(game.preview.stream, game.selection.stream)
+	game.menu.select_map.emit("hard")
+	assert_false(game.preview.playing)
+	assert_true(game.preview.stream == null)
+	game.menu.preview_requested.emit()
+	assert_true(game.preview.playing)
+	game.menu.enter.emit("solo", "Juno", "")
+	assert_false(game.preview.playing)
+	assert_eq(game.race.song.clock.player.stream, game.selection.stream)
+	assert_true(game.race.song.clock.song_ms < 0.0)
+
+
+func test_import_requires_a_fresh_permission_decision_without_starting_a_race() -> void:
+	game.menu.show_setup()
+	for i in 2:
+		game.library.imported.emit(game.library.list_songs()[0])
+		assert_false(game.menu.visible)
+		assert_true(game.community.shelf.visible)
+		assert_eq(game.menu.get_viewport().gui_get_focus_owner().text, "Keep private")
+		game.menu.enter.emit("solo", "Juno", "")
+		assert_true(game.race == null)
+		game.community.shelf.back.emit()
+		assert_true(game.menu.visible)
+		assert_false(game.community.shelf.visible)
+		assert_eq(game.menu.get_viewport().gui_get_focus_owner().text, "START")
+
+
 func test_bad_invite_returns_to_the_title_without_starting_audio() -> void:
 	game.menu.enter.emit("join", "Juno", "IIIIII")
 	assert_true(game.menu.visible)

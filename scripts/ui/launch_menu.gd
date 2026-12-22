@@ -190,6 +190,10 @@ func show_setup(message := "") -> void:
 	_show_page(Page.SOLO, message)
 
 
+func return_to_setup(message := "") -> void:
+	_show_page(Page.SOLO if _page == Page.HOME else _page, message)
+
+
 func _show_page(page: Page, message := "") -> void:
 	_page = page
 	_show_panel(_form)

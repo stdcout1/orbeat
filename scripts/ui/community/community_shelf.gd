@@ -6,7 +6,7 @@ signal download_requested(offer: Dictionary)
 signal publish_requested
 signal back
 
-const PAGE_SIZE := 12
+const PAGE_SIZE := LibraryRequest.PAGE_SIZE
 
 var _page := Control.new()
 var _permission := Control.new()
