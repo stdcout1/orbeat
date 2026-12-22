@@ -1,0 +1,114 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const present = require('./present.cjs');
+
+if (!process.argv[2]) throw Error('Usage: node test_present.cjs UNMODIFIED_INDEX.js');
+const original = fs.readFileSync(process.argv[2], 'utf8');
+const patched = present(original);
+assert.throws(() => present(original + ' '), /Unsupported/);
+assert.throws(() => present(patched), /Unsupported/);
+new vm.Script(patched);
+
+function runtime(source) {
+    const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end));
+    const env = { Module: {}, HEAP32: new Int32Array(4), growMemViews() {} };
+    vm.runInNewContext(section('var GL={', 'var __emscripten_proxied_gl_context_activated') +
+        section('var _emscripten_glBindFramebuffer=', 'var _emscripten_glGenQueries=') +
+        section('var _emscripten_webgl_do_commit_frame=', 'function _emscripten_webgl_create_context_proxied'), env);
+    return env;
+}
+
+function open({ GL }, handle, scissor, antialias = false) {
+    const gl = new Proxy({
+        FRAMEBUFFER: 36160, READ_FRAMEBUFFER: 36008, DRAW_FRAMEBUFFER: 36009, SCISSOR_TEST: 3089,
+        canvas: { width: 3840, height: 2160 }, scissor, queries: [], blits: 0, draws: 0,
+        getContextAttributes() { return { antialias }; },
+        createVertexArray() { return {}; },
+        createFramebuffer() { return { owner: this }; },
+        bindFramebuffer(target, fbo) {
+            if (fbo && fbo.owner !== this) return;
+            if (target === 36160 || target === 36008) this.read = fbo;
+            if (target === 36160 || target === 36009) this.draw = fbo;
+        },
+        deleteFramebuffer(fbo) {
+            if (this.read === fbo) this.read = null;
+            if (this.draw === fbo) this.draw = null;
+        },
+        isEnabled(cap) { this.queries.push(cap); return this.scissor; },
+        enable(cap) { if (cap === 3089) this.scissor = true; },
+        disable(cap) { if (cap === 3089) this.scissor = false; },
+        getParameter(key) {
+            this.queries.push(key);
+            if (key === 3089) return this.scissor;
+            if (key === 36006) return this.draw;
+            return null;
+        },
+        blitFramebuffer(...args) {
+            assert.equal(this.read, context.defaultFbo);
+            assert.equal(this.draw, null);
+            assert.equal(this.scissor, false);
+            const { width, height } = this.canvas;
+            assert.deepEqual(args, [0, 0, width, height, 0, 0, width, height, 16384, 9728]);
+            this.blits++;
+        },
+        drawArrays() { this.draws++; },
+    }, { get: (obj, key) => key in obj ? obj[key] : () => {} });
+    const context = GL.contexts[handle] = { GLctx: gl };
+    GL.createOffscreenFramebuffer(context);
+    GL.makeContextCurrent(handle);
+    gl.queries.length = 0;
+    return gl;
+}
+
+function commit(env, queries = []) {
+    const { GLctx: gl } = env;
+    const { read, draw, scissor, blits } = gl;
+    assert.equal(env._emscripten_webgl_do_commit_frame(), 0);
+    assert.equal(gl.blits, blits + 1);
+    assert.deepEqual(gl.queries, queries);
+    assert.equal(gl.read, read);
+    assert.equal(gl.draw, draw);
+    assert.equal(gl.scissor, scissor);
+}
+
+const base = runtime(original);
+open(base, 1, true);
+commit(base, [3089, 36006]);
+const app = runtime(patched);
+const first = open(app, 1, true);
+commit(app);
+app._emscripten_glGenFramebuffers(2, 0);
+app._emscripten_glBindFramebuffer(36160, app.HEAP32[0]);
+app._emscripten_glBindFramebuffer(36008, app.HEAP32[1]);
+const { read, draw, blitFramebuffer } = first;
+assert.notEqual(read, draw);
+first.blitFramebuffer = () => { throw Error('failed blit'); };
+assert.throws(app._emscripten_webgl_do_commit_frame, /failed blit/);
+assert.equal(first.read, read);
+assert.equal(first.draw, draw);
+assert.equal(first.scissor, true);
+first.blitFramebuffer = blitFramebuffer;
+app._emscripten_glDisable(3089);
+commit(app);
+open(app, 2, false);
+app._emscripten_glBindFramebuffer(36009, app.HEAP32[0]);
+app._emscripten_glEnable(3089);
+app._emscripten_glDisable(3042);
+commit(app);
+app.GL.makeContextCurrent(1);
+first.canvas.width = 1920;
+commit(app);
+app._emscripten_glDeleteFramebuffers(1, 0);
+commit(app);
+app._emscripten_glBindFramebuffer(36009, 0);
+app._emscripten_glDeleteFramebuffers(1, 4);
+commit(app);
+const fallback = open(app, 3, true, true);
+assert.equal(app._emscripten_webgl_do_commit_frame(), 0);
+assert.equal(fallback.draws, 1);
+assert.equal(fallback.blits, 0);
+assert.equal(fallback.scissor, true);
+assert.equal(fallback.draw, app.GL.currentContext.defaultFbo);
+assert.deepEqual(fallback.queries.slice(0, 2), [3089, 36006]);
+console.log('PASS: two stock present queries, zero with native blit; GL state, context switches and shader fallback');
