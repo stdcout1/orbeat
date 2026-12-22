@@ -72,6 +72,10 @@ func test_race_shaders_have_visible_samples_in_their_draw_modes() -> void:
 			if not file.ends_with(".gdshader"):
 				continue
 			var shader: Shader = load(path.path_join(file))
+			if shader == preload("res://scripts/orb/cloud.gdshader"):
+				shader = Orb.cloud_shader
+			elif shader == preload("res://scripts/stage/lens.gdshader"):
+				shader = OrbStage.lens_shader
 			var sample: Node = samples.get(shader)
 			if folder == "stage":
 				assert_true(sample is ColorRect, shader.resource_path)

@@ -25,6 +25,8 @@ func _ready() -> void:
 	print("Orbeat started")
 	if OS.has_feature("web"):
 		print("Web detail: ", "fast" if WebDetail.fast else "full")
+	if WebDetail.fast:
+		_world.msaa_3d = Viewport.MSAA_DISABLED
 	get_viewport().size_changed.connect(_size_world)
 	_size_world()
 	_stage.configure(_world, _camera, _orbs)

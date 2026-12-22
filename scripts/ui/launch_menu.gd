@@ -468,7 +468,6 @@ func _build_friends() -> void:
 
 
 func _draw_share_box() -> void:
-	# Release templates can omit both of the default checkbox icons.
 	var box := Rect2(4, 14, 16, 16)
 	if _share.button_pressed:
 		_share.draw_rect(box, SIGNAL)

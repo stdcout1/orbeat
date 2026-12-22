@@ -44,7 +44,6 @@ void fragment() {
 		float ring = orbit + 0.77 * (1.0 - fill) - 0.19 * release;
 		d = abs(r - ring);
 		float arc = min(abs(p.x), abs(p.y)) / ring;
-		// Perfect hits snap fill to one, but crest retains the actual timing offset.
 		float closure = smoothstep(0.5, 1.0, crest);
 		band = 1.0 - smoothstep(0.12, 0.49 + 0.28 * crest, arc - 0.6 * closure * closure);
 		width = mix(width, 0.018, closure);

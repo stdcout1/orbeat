@@ -48,7 +48,7 @@ func _ready() -> void:
 	rival.set_shader_parameter(&"light", 1.0)
 	var strike := _mesh(quad, preload("res://scripts/race/strike.gdshader"))
 	strike.set_shader_parameter(&"charge", 1.0)
-	_mesh(sphere, Orb.CLOUD)
+	_mesh(sphere, Orb.cloud_shader)
 
 	_batch(quad, Orb.DUST, true)
 	_batch(sphere, preload("res://scripts/notes/pearl.gdshader"), true)
@@ -59,7 +59,7 @@ func _ready() -> void:
 	_batch(quad, preload("res://scripts/notes/impact.gdshader"))
 
 	for shader in [
-		OrbStage.LENS, OrbStage.AFTERIMAGE, preload("res://scripts/ui/phase_type.gdshader")
+		OrbStage.lens_shader, OrbStage.AFTERIMAGE, preload("res://scripts/ui/phase_type.gdshader")
 	]:
 		var layer := ColorRect.new()
 		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -72,7 +72,7 @@ func _ready() -> void:
 func _material(shader: Shader) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = shader
-	if shader == Orb.CLOUD or shader == OrbStage.LENS:
+	if shader == Orb.cloud_shader or shader == OrbStage.lens_shader:
 		material.set_shader_parameter(&"noise_grid", ValueNoise.grid())
 	return material
 

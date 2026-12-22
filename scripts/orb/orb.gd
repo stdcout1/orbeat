@@ -1,8 +1,5 @@
 class_name Orb
 extends Node3D
-## One energy orb: a plasma cloud shaped by the Sculta model's puffs, star flares
-## out of its core, and dust drifting off its edge. All three share one clock and colour law
-## (cloud.gdshaderinc), so the breath and hue cycle stay locked across them.
 
 const FLARE := preload("res://scripts/orb/flare.gdshader")
 const DUST := preload("res://scripts/orb/dust.gdshader")
@@ -13,8 +10,7 @@ const CORE_SMOKE := 0.3
 const RACE_RADIUS := 0.38
 const AFTER_FLIGHT := 1
 
-# gdlint:ignore=class-variable-name
-static var CLOUD := (
+static var cloud_shader := (
 	preload("res://scripts/orb/fast/cloud.gdshader")
 	if WebDetail.fast
 	else preload("res://scripts/orb/cloud.gdshader")
@@ -185,7 +181,7 @@ func _add_cloud() -> void:
 	puffs.append(Vector4(0.0, 0.0, 0.0, CORE_SMOKE))
 	var count := puffs.size()
 	puffs.resize(MAX_PUFFS)
-	var cloud := _material(CLOUD)
+	var cloud := _material(cloud_shader)
 	cloud.set_shader_parameter(&"noise_grid", ValueNoise.grid())
 	cloud.set_shader_parameter(&"puffs", puffs)
 	cloud.set_shader_parameter(&"puff_count", count)

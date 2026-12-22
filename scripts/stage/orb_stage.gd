@@ -4,11 +4,10 @@ extends ColorRect
 const AFTERIMAGE := preload("res://scripts/stage/afterimage.gdshader")
 const CRUISE_MPS := RaceFlight.CRUISE
 
-# gdlint:ignore = class-variable-name
-static var LENS: Shader = (
-	load("res://scripts/stage/fast/lens.gdshader")
+static var lens_shader := (
+	preload("res://scripts/stage/fast/lens.gdshader")
 	if WebDetail.fast
-	else load("res://scripts/stage/lens.gdshader")
+	else preload("res://scripts/stage/lens.gdshader")
 )
 
 ## World-space course tangent at the player, independent of camera bank and steering.
@@ -39,7 +38,7 @@ func configure(world: SubViewport, camera: Camera3D, orbs: Array[Orb]) -> void:
 	_world = world
 	_camera = camera
 	_orbs = orbs
-	_lens.shader = LENS
+	_lens.shader = lens_shader
 	_lens.set_shader_parameter(&"noise_grid", ValueNoise.grid())
 	_lens.set_shader_parameter(&"world", _world.get_texture())
 	material = _lens
