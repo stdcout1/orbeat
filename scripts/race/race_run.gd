@@ -56,6 +56,7 @@ func prepare(
 	)
 	_world = SongWorld.build(package, directory, [], selection.chart)
 	_course.moon_fork = solo
+	_course.updraft = solo
 	flight.skim_boost = RaceFlight.SKIM_MPS if solo else 0.0
 	_course.configure(package, _world, stage.course_eye)
 	var times := ChartShards.race_times(selection.chart)

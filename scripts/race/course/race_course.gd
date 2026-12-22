@@ -10,6 +10,7 @@ const PREVIEW_MS := 7000.0
 const STATION_COUNT := 1 + floori((PREVIEW_MS + EXIT_MS) / MIN_GAP_MS)
 
 var moon_fork := false
+var updraft := false
 var path: FlightPath
 var planet_center: Vector3
 var planet_radius: float
@@ -20,6 +21,8 @@ var _wells: Array[Crossing] = []
 var _camera: Camera3D
 var _gate: FlightGate
 var _stations: Array[Station] = []
+var _passage: Updraft
+var _glassway: Glassway
 
 
 class Station:
@@ -85,6 +88,9 @@ func _init() -> void:
 
 func _release() -> void:
 	clear_planet()
+	if is_instance_valid(_glassway):
+		_glassway.queue_free()
+	_glassway = null
 	for station in _stations:
 		if is_instance_valid(station):
 			station.queue_free()
@@ -93,6 +99,8 @@ func _release() -> void:
 
 func clear_planet() -> void:
 	_clear_focus()
+	if is_instance_valid(_glassway):
+		_glassway.hide()
 	for station in _stations:
 		if is_instance_valid(station):
 			station.hide()
@@ -134,6 +142,9 @@ func configure(package: M2mPackage, world: SongWorld, camera: Camera3D, phrases 
 	while i < marks.size():
 		_wells.append(Crossing.from_mark(marks[i], moon_fork))
 		i += 1
+	_passage = null
+	if updraft and phrases and not world.tracks.is_empty():
+		_passage = Updraft.install(timing, package.duration_ms, _wells)
 	for well in _wells:
 		_times.append(well.time_ms)
 
@@ -196,6 +207,8 @@ func sample(ms: float, xy: Vector2) -> Dictionary:
 		reading.pull = well.gravity(xy) * strength
 	if tide:
 		reading.pull = Vector2.RIGHT * tide.side
+	if _passage:
+		_passage.sample(ms, xy, reading)
 	return reading
 
 
@@ -208,7 +221,12 @@ func _tide_at(ms: float) -> Crossing:
 
 func approaching(ms: float) -> Crossing:
 	var i := _times.bsearch(ms)
-	return _wells[i] if i < _wells.size() else null
+	var next := _wells[i] if i < _wells.size() else null
+	if _passage:
+		var gate := _passage.approaching(ms)
+		if gate and (not next or gate.time_ms < next.time_ms):
+			return gate
+	return next
 
 
 func _well_at(ms: float) -> Crossing:
@@ -226,6 +244,12 @@ func present(ms: float, xy: Vector2) -> void:
 	if not is_visible_in_tree() or not is_instance_valid(_camera) or not _camera.is_inside_tree():
 		clear_planet()
 		return
+	if _passage:
+		if not is_instance_valid(_glassway):
+			_glassway = Glassway.new()
+			_camera.get_viewport().add_child(_glassway)
+			_glassway.build(path, _passage)
+		_glassway.present(ms)
 	while _stations.size() < STATION_COUNT:
 		var station := Station.new()
 		_camera.get_viewport().add_child(station)
