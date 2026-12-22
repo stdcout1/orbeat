@@ -3,7 +3,6 @@ render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, shadows_
 
 #include "res://scripts/orb/cloud.gdshaderinc"
 
-uniform int KICK;
 uniform int SNARE;
 uniform int HIHAT;
 uniform int CYMBAL;
@@ -15,13 +14,12 @@ uniform int VOCALS;
 
 varying vec4 pearl;
 varying vec4 tones;
-varying vec2 face;
 
 void vertex() {
 	pearl = INSTANCE_CUSTOM;
 	tones = COLOR;
 	int voice = int(pearl.x);
-	face = NORMAL.xy;
+	vec2 face = NORMAL.xy;
 	float a = atan(face.y, face.x + 0.00001);
 	float edge = dot(face, face);
 	vec2 shape = vec2(1.0);
@@ -46,13 +44,7 @@ void vertex() {
 	VERTEX.xy *= shape;
 }
 
-float thread(float distance_to_line) {
-	float d = distance_to_line / max(fwidth(distance_to_line), 0.043);
-	return exp(-d * d);
-}
-
 void fragment() {
-	int voice = int(pearl.x + 0.5);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float r2 = 1.0 - facing * facing;
 	float light = clamp(dot(NORMAL, normalize(vec3(-0.45, 0.67, 0.57))), -1.0, 1.0);
@@ -71,19 +63,6 @@ void fragment() {
 	glass += pearl_light * (0.44 + light * light) * rim * 1.9;
 	glass += (fire + 0.16) * core * (1.18 + 1.66 * focus);
 	glass += vec3(2.5, 2.6, 3.0) * gleam;
-	float mark = 0.0;
-	if (voice == KICK || voice == TOM || voice == RIDE) {
-		mark = thread(length(face) - 0.61 - 0.04 * sin(6.0 * TIME));
-	} else if (voice == SNARE) {
-		mark = thread(abs(face.y + 0.28 * face.x) - 0.25);
-	} else if (voice == HIHAT) {
-		mark = thread(abs(face.y) - 0.12);
-	} else if (voice == GUITAR) {
-		mark = thread(abs(face.x - 0.22 * face.y) - 0.19);
-	} else if (voice == BASS || voice == VOCALS) {
-		mark = thread(face.y - 0.31 * sin(5.0 * face.x + TIME * 3.5));
-	}
-	glass += pearl_light * mark * 0.76;
 	if (pearl.w < 0.0) {
 		glass = vec3(1.0, 0.085, 0.014) * (0.1 + rim + 0.3 * light * light + core);
 		glass += vec3(1.0, 0.55, 0.17) * gleam;

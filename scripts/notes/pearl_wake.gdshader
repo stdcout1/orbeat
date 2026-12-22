@@ -10,41 +10,12 @@ varying vec2 p;
 void vertex() {
 	pearl = INSTANCE_CUSTOM;
 	tones = COLOR;
-	if (pearl.w >= 1.0) {
-		p = vec2(UV.x - 0.5, 0.5 - UV.y) * 3.6;
-	} else {
-		float reach = max(1.7, pearl.y);
-		p = vec2(mix(-reach, 3.4, UV.x), (0.5 - UV.y) * 1.9);
-	}
+	float reach = max(1.7, pearl.y);
+	p = vec2(mix(-reach, 3.4, UV.x), (0.5 - UV.y) * 1.9);
 	VERTEX.xy = p;
 }
 
-vec3 spray(float age) {
-	float r = length(p);
-	float spread = 1.0 - (1.0 - age) * (1.0 - age) * (1.0 - age);
-	float angle = atan(p.y, p.x + 0.00001) + 0.39 * spread - 0.32 * r;
-	const float jets = 15.0;
-	float sector = fract(angle / TAU + tones.r) * jets;
-	float id = floor(sector);
-	vec3 jitter = fract(vec3(0.75488, 0.3123, 0.5836) * (id + id * id * 0.17 + 7.4 * tones.r));
-	float side = fract(sector) - 0.5 + 0.51 * (jitter.x - 0.5);
-	float reach = (0.49 + 0.91 * jitter.y) * (0.9 + 0.17 * tones.a);
-	float head = 0.10 + spread * reach;
-	float width = (0.017 + 0.038 * jitter.z) * (1.0 - 0.55 * age);
-	float x = (r - head) / width;
-	float y = side * (TAU / jets) * max(r, 0.31) / width;
-	float tip = exp(-0.48 * x * x - y * y);
-	float streak = exp(-abs(x) * (x > 0.0 ? 2.0 : 0.10 + age * age) - 3.0 * y * y);
-	float vapor = exp(-0.021 * x * x - 0.17 * y * y);
-	vec2 fleck = vec2(x - spread * (2.4 + 4.0 * jitter.x), y - jitter.y * 2.1);
-	float bead = exp(-dot(fleck, fleck) * 2.8);
-	float hue = jitter.z < 0.4 ? tones.r : (jitter.z < 0.7 ? tones.g : tones.b);
-	vec3 pigment = pow(palette(-hue + 0.24 * (jitter.x - 0.5)), vec3(1.7));
-	vec3 glint = (pigment + 0.27) * (tip * 2.3 + bead * 2.7) + pigment * (streak * 2.1 + vapor * 0.46);
-	return glint * (1.0 - smoothstep(0.39, 0.5, abs(fract(sector) - 0.5))) * smoothstep(0.0, 0.13, age);
-}
-
-vec3 wake() {
+void fragment() {
 	float focus = pearl.w > 0.0 ? 1.0 : smoothstep(0.6, 0.97, pearl.y);
 	float feed = max(0.0, pearl.w);
 	float weight = tones.a;
@@ -95,9 +66,5 @@ vec3 wake() {
 		crown *= 1.0 - smoothstep(0.02, 0.32, feed);
 		stream *= 1.0 - smoothstep(0.2, 0.72, feed);
 	}
-	return (tint * aura + silk * stream * 0.82 + crown + wet) * (0.42 + 0.7 * focus);
-}
-
-void fragment() {
-	ALBEDO = (pearl.w >= 1.0 ? spray(pearl.w - 1.0) : wake()) * pearl.z;
+	ALBEDO = (tint * aura + silk * stream * 0.82 + crown + wet) * (0.42 + 0.7 * focus) * pearl.z;
 }

@@ -9,12 +9,12 @@ func after_each() -> void:
 
 func test_negative_lead_charges_once_per_group_and_peaks_at_the_onset() -> void:
 	_configure([0, 0, 37, 90, 91, 91, 125, 216])
-	assert_eq(_field.charge_style, 1)
+	assert_eq(_field.charge_style, 2)
 	assert_eq(_visible(-ShardField.CHARGE_MS), 0)
 	assert_eq(_visible(-180.0), 1)
 	assert_almost_eq(_field._charge_at(0, -180.0).r, 0.5)
 	assert_eq(_visible(0.0), 1)
-	assert_eq(_field._charge_at(0, 0.0), Color(1.0, 1.0, 1.0, 1.0))
+	assert_eq(_field._charge_at(0, 0.0), Color(1.0, 1.0, 2.0, 1.0))
 	assert_eq(_visible(37.0), 2)
 	assert_eq(_field._charge_at(0, 45.0).g, 0.5)
 	assert_eq(_field._charge_at(4, 45.0).g, 0.0)
@@ -68,6 +68,18 @@ func test_expiry_and_forced_finish_do_not_flash_again() -> void:
 	assert_eq(_visible(501.0), 0)
 	assert_eq(_visible(520.0), 0)
 	assert_eq(_field.active_count(), 1)
+
+
+func test_catch_tugs_then_leaves_only_the_next_groups_wake() -> void:
+	_configure([0, 0, 37, 375])
+	_field.judge_solo(0, true, 0.0)
+	_visible(90.0)
+	assert_eq(_field.wisps.size(), 1)
+	assert_eq(_field._trails.multimesh.visible_instance_count, 2)
+	assert_eq(_visible(ShardField.FEED_MS), 1)
+	assert_eq(_field.wisps.size(), 0)
+	assert_true(_field.infusion.y > 0.0)
+	assert_eq(_field._trails.multimesh.visible_instance_count, 1)
 
 
 func test_style_switch_preserves_absorption_and_non_race_fields() -> void:

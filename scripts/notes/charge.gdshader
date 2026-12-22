@@ -27,8 +27,7 @@ void fragment() {
 	float guide = exp(-rim * rim * 3550.0);
 	float d;
 	float band;
-	float glint;
-	float key;
+	float sparks = 0.0;
 	if (charge.z < 1.5) {
 		float turn = atan(abs(p.x), -p.y + 0.00001) / PI;
 		float front = fill - turn;
@@ -36,22 +35,20 @@ void fragment() {
 		band *= 0.42 + 0.58 * exp(-abs(front) * 4.4);
 		d = rim;
 		vec2 tip = vec2(sin(PI * fill), -cos(PI * fill)) * orbit;
-		glint = star(vec2(abs(p.x), p.y) - tip);
+		float glint = star(vec2(abs(p.x), p.y) - tip);
 		vec2 lock = abs(p - vec2(0.0, orbit));
-		key = exp(-abs(lock.x + lock.y * 0.77 - 0.077) * 77.0);
+		float key = exp(-abs(lock.x + lock.y * 0.77 - 0.077) * 77.0);
+		sparks = glint * (0.70 + 0.30 * fill + crest) + key * 0.48;
 	} else {
 		float ring = orbit + 0.77 * (1.0 - fill) - 0.19 * release;
-		vec2 q = abs(p);
-		vec2 quadrant = vec2(max(q.x, q.y), min(q.x, q.y));
 		d = abs(r - ring);
-		band = 1.0 - smoothstep(0.19, 0.61 + crest * 0.15, quadrant.y / ring);
-		glint = star(quadrant - vec2(ring, 0.0)) * 0.84;
-		key = exp(-abs(abs(quadrant.x - orbit) + quadrant.y * 0.76 - 0.045) * 79.0);
+		float arc = min(abs(p.x), abs(p.y)) / ring;
+		band = 1.0 - smoothstep(0.12, 0.49 + 0.28 * crest, arc);
+		guide *= 0.48;
 	}
 	float width = 0.021 + 0.012 * crest;
 	float strand = exp(-d * d / (width * width)) * band;
 	float halo = exp(-d * 14.0) * band;
-	float sparks = glint * (0.70 + 0.30 * fill + crest) + key * 0.48;
 	float ink = guide * (0.21 + 0.39 * crest) + strand + sparks;
 	vec3 ice = mix(vec3(0.035, 0.73, 1.0), vec3(0.33, 0.17, 0.71), smoothstep(0.0, 0.5, release));
 	vec3 light = mix(ice, vec3(1.0, 0.43, 0.075), gold);

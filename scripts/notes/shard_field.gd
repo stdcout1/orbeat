@@ -31,11 +31,10 @@ const VOICE_HUES := {
 }
 const CHARGE_MS := 360.0
 const FEED_MS := 280.0
-const SPRAY_MS := 210.0
 const SOLO_LATE_MS := float(RaceFlight.WINDOW_MS)
 const REBOUND := -1.0
 
-@export_enum("Off", "Conjunction", "Eclipse") var charge_style: int = 1
+@export_enum("Off", "Conjunction", "Eclipse") var charge_style: int = 2
 
 var shard_material := ShaderMaterial.new()
 var max_travel_ms := 0.0
@@ -426,12 +425,8 @@ func _pearl(index: int, ms: float) -> void:
 	var data := Color(note.pearl.voice, progress, opacity, phase)
 	var center := target + offset
 	batch.draw(Transform3D(shape * size, center), data, note.pearl.tones)
-	var wake := Color(size, offset.length() if phase > 0.0 else progress, opacity, phase)
-	if note.impact == Impact.ABSORB and since >= FEED_MS:
-		var spray_age := (since - FEED_MS) / SPRAY_MS
-		wake.a = 1.0 + spray_age
-		wake.b = 1.0 - smoothstep(0.29, 1.0, spray_age)
-	if wake.b > 0.0:
+	if opacity > 0.0:
+		var wake := Color(size, offset.length() if phase > 0.0 else progress, opacity, phase)
 		var tail := Basis(ray, Vector3.BACK.cross(ray), Vector3.BACK)
 		_trails.draw(Transform3D(tail, center), wake, note.pearl.tones)
 
@@ -517,7 +512,7 @@ func _build_pearls(capacity: int) -> void:
 	pearl.rings = 24
 	shard_material.shader = preload("res://scripts/notes/pearl.gdshader")
 	for voice: String in Voice:
-		if Voice[voice] != Voice.OTHER:
+		if Voice[voice] not in [Voice.OTHER, Voice.KICK]:
 			shard_material.set_shader_parameter(voice, Voice[voice])
 	shard_material.render_priority = 2
 	_crystals.append(Batch.new(pearl, shard_material, capacity, true))
