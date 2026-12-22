@@ -46,7 +46,6 @@ void vertex() {
 	crater(land, p, vec3(-0.73, 0.09, 0.68), 0.090);
 	crater(land, p, vec3(-0.14, -0.69, 0.71), 0.061);
 	crater(land, p, vec3(0.84, -0.36, 0.42), 0.076);
-	VERTEX *= 1.0 + land.height;
 	stone = p * (1.0 + land.height);
 	relief = p - (land.gradient - p * dot(p, land.gradient));
 	vec3 eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
@@ -108,6 +107,5 @@ void fragment() {
 	float clearance = length(cross(VIEW, core));
 	color *= mix(0.08, 1.0, smoothstep(0.34, 1.13, clearance));
 	ALBEDO = OUTPUT_IS_SRGB ? sqrt(max(color, vec3(0.0))) : color;
-	ALPHA = smoothstep(-7.0, -5.0, seconds) * (1.0 - smoothstep(0.09, 0.49, seconds))
-		* (0.80 + 0.20 * smoothstep(0.12, 0.61, limb + 0.2 * dust));
+	ALPHA = smoothstep(-7.0, -5.0, seconds) * (1.0 - smoothstep(0.09, 0.42, seconds));
 }

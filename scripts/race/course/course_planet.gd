@@ -23,7 +23,6 @@ static func _sphere(radius: float, segments: int) -> SphereMesh:
 func _init() -> void:
 	_plasma.shader = preload("res://scripts/race/course/well.gdshader")
 	_lunar.shader = preload("res://scripts/race/course/lunar.gdshader")
-	_lunar.render_priority = -1
 	_powder.shader = preload("res://scripts/race/course/powder.gdshader")
 	_lunar.next_pass = _powder
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -63,7 +62,7 @@ func place(
 		mesh = _atmosphere
 		material_override = _plasma
 		_plasma.set_shader_parameter(&"seed", tint)
-		_plasma.set_shader_parameter(&"belt_glow", 0.15 if radius > 2.0 else 0.89)
+		_plasma.set_shader_parameter(&"belt_glow", 0.38 if radius > 2.0 else 1.3)
 	transform = station * Transform3D(Basis.from_euler(tilt).scaled(Vector3.ONE * radius), at)
 	var surface := _lunar if paired else _plasma
 	surface.set_shader_parameter(&"seconds", seconds)
