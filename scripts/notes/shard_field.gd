@@ -208,7 +208,10 @@ func configure_solo(chart: ChartMap, _hue: float, starts := PackedInt64Array()) 
 	for row in chart.notes:
 		var onset := row.time_ms
 		if not starts.is_empty():
-			onset = starts[starts.bsearch(onset, false) - 1]
+			var slot := starts.bsearch(onset, false) - 1
+			if slot < 0 or onset - starts[slot] >= ChartShards.GROUP_MS:
+				continue
+			onset = starts[slot]
 		var first := _times.is_empty() or _times[-1] != onset
 		if first:
 			group += 1

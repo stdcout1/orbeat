@@ -12,6 +12,7 @@ const CRUISE := 25.0
 const MIN_SPEED := 10.0
 const MAX_SPEED := 60.0
 const RECOVERY_S := 2.2
+const MAIN_BOOST := 1.5
 const WINDOW_MS := 110
 const PERFECT_MS := 45
 const SPEED_CHANGE := {"perfect": 5.0, "hit": 3.0, "miss": -5.0, "stray": -7.0, "crash": -25.0}
@@ -42,6 +43,7 @@ var skim_boost := 0.0
 var errors := 0
 var finished := false
 
+var _accents: Dictionary[int, bool]
 var _charges: Array[Vector2] = []
 var _duration_ms: int
 var _sample_course: Callable
@@ -62,7 +64,13 @@ func bloom(ms: float) -> float:
 	return light
 
 
-func configure(times_ms: PackedInt64Array, duration_ms: int, sample_course: Callable) -> void:
+func configure(
+	times_ms: PackedInt64Array,
+	duration_ms: int,
+	sample_course: Callable,
+	accents: Dictionary[int, bool] = {}
+) -> void:
+	_accents = accents
 	_duration_ms = duration_ms
 	_sample_course = sample_course
 	_onset_stack.clear()
@@ -199,6 +207,8 @@ func _press(ms: float, events: Array[Dictionary]) -> void:
 
 func _judge(kind: String, time_ms: int, at_ms: float, events: Array[Dictionary]) -> void:
 	var change: float = SPEED_CHANGE[kind]
+	if change > 0.0 and _accents.has(time_ms):
+		change *= MAIN_BOOST
 	pace = clampf(pace + change, MIN_SPEED, MAX_SPEED)
 	var mass := 1
 	if change <= 0.0:
