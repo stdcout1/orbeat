@@ -43,7 +43,7 @@ func _offer(bytes := PackedByteArray()) -> Dictionary:
 		"title": "Test: 1.0",
 		"map_id": "full.normal",
 		"digest": digest,
-		"key": ("race3:" + digest + ":full.normal").sha256_text(),
+		"key": ("race4:" + digest + ":full.normal").sha256_text(),
 		"duration_ms": DURATION,
 		"size": bytes.size(),
 		"sha256": "" if bytes.is_empty() else hash.finish().hex_encode(),
@@ -174,6 +174,12 @@ func test_malformed_and_out_of_order_messages_fail_closed() -> void:
 
 
 func test_private_room_checks_offer_and_stable_roster() -> void:
+	var previous := _offer()
+	previous.key = ("race3:" + previous.digest + ":" + previous.map_id).sha256_text()
+	_enter("join")
+	_receive(_room(1, previous, _seats(2, false)))
+	assert_eq(_link._state, RaceLink.State.IDLE)
+	assert_eq(_failures.size(), 1)
 	for change: Dictionary in [
 		{"title": "A\nB"},
 		{"title": "x".repeat(161)},

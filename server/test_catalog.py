@@ -1,13 +1,17 @@
 import asyncio
+import io
 import json
+import sqlite3
 import tempfile
 import threading
 import zipfile
+from contextlib import closing
 from unittest.mock import patch
 
 from catalog_package import validate_package
+from course import course_key
 from orbeat import Lobby, race_server
-from test_catalog_package import HARD, key, pack, seal, song
+from test_catalog_package import HARD, pack, seal, sha, song
 from test_orbeat import ORIGIN, WireCase
 from transfers import CHUNK, GROUP, MAX_FILE, WINDOW_GROUPS
 from websockets.asyncio.client import connect
@@ -159,14 +163,33 @@ class CatalogTests(WireCase):
         self.assertEqual(await self.request(put(offer)), {"type": "duplicate", "offer": offer})
         self.assertEqual((await self.request(LIST))["total"], 1)
 
+    async def test_stored_offer_rekeys_on_list_download_and_all_duplicate_paths(self):
+        await self.upload(self.data, self.offer)
+        library = self.lobby.library
+        digest = self.offer["digest"]
+        stale = dict(self.offer, key=sha(f"race3:{digest}:full.easy".encode()))
+        with closing(sqlite3.connect(library.path)) as db:
+            with db:
+                db.execute("UPDATE packages SET offer = ?", (json.dumps(stale),))
+            self.assertEqual((await self.request(LIST))["items"], [self.offer])
+            await self.download(self.offer, self.data)
+            self.assertEqual((await self.request(put(stale)))["type"], "error")
+            duplicate = {"type": "duplicate", "offer": self.offer}
+            hard = dict(self.offer, map_id="full.hard", key=course_key(digest, "full.hard"))
+            self.assertEqual(await self.request(put(hard)), duplicate)
+            self.assertEqual(library.publish(io.BytesIO(self.data), hard), duplicate)
+            self.assertEqual(await self.upload(*pack(seal(song("Repacked")))), duplicate)
+            (raw,) = db.execute("SELECT offer FROM packages").fetchone()
+            self.assertEqual(json.loads(raw), stale)
+
     async def test_manifest_offer_checks_and_invalid_unselected_chart(self):
         digest = "0" * 64
         for update in (
-            {"digest": digest, "key": key(digest)},
+            {"digest": digest, "key": course_key(digest, "full.easy")},
             {"sha256": digest},
             {"title": "Another"},
             {"duration_ms": 999},
-            {"map_id": "full.expert", "key": key(self.offer["digest"], "full.expert")},
+            {"map_id": "full.expert", "key": course_key(self.offer["digest"], "full.expert")},
         ):
             with self.subTest(update=update):
                 result = await self.upload(self.data, dict(self.offer, **update))

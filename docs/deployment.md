@@ -51,8 +51,10 @@ nix run . -- -- --server=ws://127.0.0.1:8787/race
 
 ## Optional community library
 
-Roll out the server and clients together. Race keys now start from the
-`race3:` ruleset. Don't mix releases in a room.
+Roll out the server and clients together. The Flow chart and boost rules use
+`race4:` course keys. Don't mix releases in a room. The server derives current
+keys from each stored offer's verified manifest digest and map ID on read.
+Existing libraries need no migration or re-upload.
 
 By default the server returns 404 on `/race/library`. To try it locally,
 replace the server command above with:

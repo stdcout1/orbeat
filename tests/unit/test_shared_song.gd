@@ -60,7 +60,7 @@ func test_shared_song_round_trip_returns_selected_playable_course_and_reuses_cac
 			"digest": digest,
 			"duration_ms": 1000,
 			"map_id": NORMAL,
-			"key": ("race3:" + digest + ":" + NORMAL).sha256_text(),
+			"key": ("race4:" + digest + ":" + NORMAL).sha256_text(),
 			"size": bytes.size(),
 			"sha256": FileAccess.get_sha256(_zip),
 		}
@@ -116,8 +116,8 @@ func test_shared_song_offer_mismatches_never_publish_or_leave_pending_files() ->
 		{"key": "0".repeat(64)},
 		{"map_id": HARD},
 		{"digest": "../../outside"},
-		{"digest": "a".repeat(64), "key": ("race3:" + "a".repeat(64) + ":" + NORMAL).sha256_text()},
-		{"map_id": "full.easy", "key": ("race3:" + info.digest + ":full.easy").sha256_text()},
+		{"digest": "a".repeat(64), "key": ("race4:" + "a".repeat(64) + ":" + NORMAL).sha256_text()},
+		{"map_id": "full.easy", "key": ("race4:" + info.digest + ":full.easy").sha256_text()},
 		{"extra": true},
 	]:
 		var bad := info.merged(changes, true)
@@ -140,7 +140,7 @@ func test_shared_song_validates_even_unselected_maps_and_rejects_bad_archives() 
 	bytes = _pack(invalid)
 	var info := _host.offer(_course, bytes)
 	info.digest = _hash(invalid["manifest.json"])
-	info.key = ("race3:" + info.digest + ":" + NORMAL).sha256_text()
+	info.key = ("race4:" + info.digest + ":" + NORMAL).sha256_text()
 	_reject(bytes, info)
 	assert_true("timing" in _guest.last_error, _guest.last_error)
 

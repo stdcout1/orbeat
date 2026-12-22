@@ -13,6 +13,7 @@ import time
 import unicodedata
 from dataclasses import dataclass
 
+from course import course_key
 from transfers import CHUNK, MAX_FILE, Transfers
 from websockets.asyncio.server import ServerConnection, broadcast, serve
 from websockets.exceptions import ConnectionClosed
@@ -84,8 +85,7 @@ def valid_offer(offer):
         and not any(unicodedata.category(c) in ("Cc", "Cf", "Cs", "Zl", "Zp") for c in title)
         and matches(offer["map_id"], r"full\.(easy|normal|hard|expert)")
         and matches(offer["digest"], HEX)
-        and offer["key"]
-        == hashlib.sha256(f"race3:{offer['digest']}:{offer['map_id']}".encode()).hexdigest()
+        and offer["key"] == course_key(offer["digest"], offer["map_id"])
         and integer(offer["duration_ms"], 1, MAX_DURATION_MS)
         and integer(size, 0, MAX_FILE)
         and (matches(offer["sha256"], HEX) if size else offer["sha256"] == "")

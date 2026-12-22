@@ -7,6 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 from catalog_package import unique_fields, validate_package
+from course import course_key
 from similarity import similar
 from transfers import CHUNK, GROUP, IDLE_SECONDS, TOTAL_SECONDS, WINDOW_GROUPS, read_ack
 from websockets.exceptions import ConnectionClosed
@@ -22,6 +23,13 @@ GROUP_BYTES = CHUNK * GROUP
 
 def encode(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def stored_offer(raw):
+    # The stored digest and map were verified at publication, but the ruleset can change.
+    offer = json.loads(raw)
+    offer["key"] = course_key(offer["digest"], offer["map_id"])
+    return offer
 
 
 class Catalog:
@@ -53,7 +61,7 @@ class Catalog:
             rows = db.execute(
                 "SELECT offer FROM packages ORDER BY id LIMIT ? OFFSET ?", (PAGE_SIZE, offset)
             )
-            items = [json.loads(offer) for (offer,) in rows]
+            items = [stored_offer(offer) for (offer,) in rows]
         return {"type": "page", "offset": offset, "total": total, "items": items}
 
     def find(self, digest):
@@ -61,7 +69,7 @@ class Catalog:
             row = db.execute(
                 "SELECT id, offer FROM packages WHERE digest = ?", (digest,)
             ).fetchone()
-            return (row[0], json.loads(row[1])) if row else (None, None)
+            return (row[0], stored_offer(row[1])) if row else (None, None)
 
     def read(self, package, start, length):
         with closing(sqlite3.connect(self.path)) as db:
@@ -82,14 +90,14 @@ class Catalog:
                 "SELECT offer FROM packages WHERE digest = ?", (offer["digest"],)
             ).fetchone()
             if row:
-                return {"type": "duplicate", "offer": json.loads(row[0])}
+                return {"type": "duplicate", "offer": stored_offer(row[0])}
             versions = 0
             for saved, other in db.execute(
                 "SELECT offer, charts FROM packages WHERE audio = ? ORDER BY id", (audio,)
             ):
                 existing = {key: list(map(tuple, rows)) for key, rows in json.loads(other).items()}
                 if similar(existing, charts):
-                    return {"type": "duplicate", "offer": json.loads(saved)}
+                    return {"type": "duplicate", "offer": stored_offer(saved)}
                 versions += 1
             if versions >= MAX_VERSIONS:
                 return {"type": "error", "reason": "Too many versions of this recording"}

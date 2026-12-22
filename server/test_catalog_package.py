@@ -6,6 +6,7 @@ import unittest
 import zipfile
 
 from catalog_package import validate_package
+from course import course_key
 from orbeat import valid_offer
 
 EASY = "maps/full.easy.json"
@@ -72,10 +73,6 @@ def seal(files):
     return files
 
 
-def key(digest, map_id="full.easy"):
-    return sha(f"race3:{digest}:{map_id}".encode())
-
-
 def pack(files, compression=zipfile.ZIP_DEFLATED):
     stream = io.BytesIO()
     manifest = files["manifest.json"]
@@ -92,7 +89,7 @@ def pack(files, compression=zipfile.ZIP_DEFLATED):
         "map_id": "full.easy",
         "duration_ms": manifest["song"]["duration_ms"],
         "digest": digest,
-        "key": key(digest),
+        "key": course_key(digest, "full.easy"),
         "size": len(data),
         "sha256": sha(data),
     }
