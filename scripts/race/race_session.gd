@@ -46,6 +46,11 @@ func _ready() -> void:
 	menu.preview_stopped.connect(_stop_preview)
 	preview.finished.connect(_stop_preview)
 	menu.import_requested.connect(library.pick_import)
+	library.reading_zip.connect(
+		menu.show_status.bind(
+			"Local import", "Reading ZIP", "Checking the map and audio on this device.", ""
+		)
+	)
 	library.imported.connect(_imported)
 	library.import_failed.connect(_import_failed)
 	menu.select_song.connect(_select_song)
@@ -156,7 +161,7 @@ func _select_song(index: int) -> void:
 
 func _select_map(tier: String) -> void:
 	_tier = tier
-	selection = library.load_course(_songs[_index].package_dir, "full." + tier)
+	selection = library.load_course(_songs[_index].package_dir, "full." + tier, selection)
 	if selection:
 		menu.set_chart(selection.chart, selection.package.duration_ms)
 		menu.set_shareable(selection.package_dir != SongLibrary.BUILTIN)
@@ -292,7 +297,7 @@ func _use_download(course: SongLibrary.Course) -> void:
 			_tier = course.map_id.trim_prefix("full.")
 			menu.set_tracks(_songs, i)
 			menu.set_chart(course.chart, course.package.duration_ms)
-			menu.set_shareable(true)
+			menu.set_shareable(course.package_dir != SongLibrary.BUILTIN)
 			break
 
 
@@ -382,6 +387,6 @@ func _close() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.keycode == KEY_ESCAPE and event.pressed and not event.echo:
-		if not (race and race.flight.finished):
+		if not library.reading and not (race and race.flight.finished):
 			_back()
 		get_viewport().set_input_as_handled()

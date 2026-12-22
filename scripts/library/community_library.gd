@@ -56,11 +56,11 @@ func _publish() -> void:
 	_pending = null
 	var bytes := _songs.share(course)
 	if bytes.is_empty():
-		shelf.show_notice(_songs.last_error)
+		shelf.show_notice(_songs.last_error + "\nImport the ZIP again to retry.")
 		return
 	var offer := _songs.offer(course, bytes)
 	if offer.is_empty():
-		shelf.show_notice(_songs.last_error)
+		shelf.show_notice(_songs.last_error + "\nImport the ZIP again to retry.")
 		return
 	_request = LibraryRequest.new()
 	_start(_request.publish(_server.call(), offer, bytes), "Uploading…")
@@ -118,7 +118,7 @@ func _failed() -> void:
 	_cancel()
 	shelf.show_notice(
 		(
-			"Publication not confirmed. Check the library before retrying."
+			"Publication not confirmed. Check the library before importing again to retry."
 			if sent
 			else "Could not reach the library or verify its response. Your local maps are safe."
 		)

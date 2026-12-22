@@ -2,6 +2,7 @@ class_name SongLibrary
 extends Node
 ## Add to the scene before calling pick_import() from a button press.
 
+signal reading_zip
 signal imported(entry: Entry)
 signal import_failed(reason: String)
 signal import_canceled
@@ -31,6 +32,7 @@ class Course:
 	var stream: AudioStream
 
 
+var reading := false
 var last_error := "":
 	set(value):
 		last_error = value.strip_escapes().left(200)
@@ -58,12 +60,23 @@ func list_songs() -> Array[Entry]:
 	return entries
 
 
-func load_course(package_dir: String, map_id: String) -> Course:
+func load_course(package_dir: String, map_id: String, current: Course = null) -> Course:
 	last_error = ""
 	var source := _read(package_dir)
 	if not source:
 		return null
-	last_error = "Choose a difficulty." if map_id.is_empty() else source.validate(map_id)
+	if map_id.is_empty():
+		last_error = "Choose a difficulty."
+	elif (
+		current
+		and current.package_dir == package_dir
+		and current.digest == source.digest
+		and current.stream
+	):
+		last_error = source.validate_charts(map_id)
+		source.stream = current.stream
+	else:
+		last_error = source.validate(map_id)
 	if not last_error.is_empty():
 		return null
 	return _course(package_dir, map_id, source)
@@ -295,6 +308,8 @@ func _web_file(_args: Array) -> void:
 		last_error = "ZIP is larger than 80 MiB."
 		_finish(null)
 	else:
+		reading = true
+		reading_zip.emit()
 		file.arrayBuffer().then(_on_bytes, _on_error)
 
 
@@ -309,6 +324,7 @@ func _web_error(_args: Array) -> void:
 
 
 func _finish(entry: Entry) -> void:
+	reading = false
 	if entry:
 		imported.emit(entry)
 	else:

@@ -93,7 +93,22 @@ async function exercise(browser, origin) {
     await host.shot('empty');
     await host.page.keyboard.press('Escape');
     await delay(300);
-    await host.pick();
+    await host.page.evaluate(() => {
+        const read = File.prototype.arrayBuffer;
+        File.prototype.arrayBuffer = async function () {
+            File.prototype.arrayBuffer = read;
+            await new Promise(resolve => { window.resumeRead = resolve; });
+            return read.call(this);
+        };
+    });
+    const picking = host.pick();
+    await host.page.waitForFunction(() => !!window.resumeRead);
+    await host.page.keyboard.press('Escape');
+    await host.click(406, 203);
+    await host.shot('reading');
+    await host.page.evaluate(() => resumeRead());
+    await picking;
+    await delay(450);
     await host.shot('consent');
     await host.page.keyboard.press('Enter');
     await delay(300);

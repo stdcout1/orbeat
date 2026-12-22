@@ -92,6 +92,17 @@ func test_shared_song_round_trip_returns_selected_playable_course_and_reuses_cac
 	_assert_cache(_guest, [digest])
 
 
+func test_switching_difficulty_reuses_only_verified_audio_not_charts_or_shared_files() -> void:
+	var hard := _host.load_course(_course.package_dir, HARD, _course)
+	assert_eq(hard.stream, _course.stream)
+	assert_eq(hard.chart.id, HARD)
+	assert_eq(_course.chart.id, NORMAL)
+	assert_true(hard.key != _course.key)
+	_save(_course.package_dir.path_join(SECOND), "changed".to_ascii_buffer())
+	assert_eq(_host.load_course(_course.package_dir, HARD, _course), null)
+	assert_true(_host.share(hard).is_empty())
+
+
 func test_shared_song_offer_mismatches_never_publish_or_leave_pending_files() -> void:
 	var bytes := _host.share(_course)
 	var info := _host.offer(_course, bytes)
