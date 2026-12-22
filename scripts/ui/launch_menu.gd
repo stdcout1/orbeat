@@ -452,7 +452,14 @@ func _build_friends() -> void:
 	_share.text = "Share this map and audio. I have permission."
 	_share.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	_share.add_theme_color_override("font_pressed_color", SIGNAL)
+	_share.add_theme_color_override("font_hover_pressed_color", SIGNAL)
 	_share.add_theme_constant_override("h_separation", 10)
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.set_corner_radius_all(6)
+	ring.set_border_width_all(2)
+	ring.border_color = SIGNAL
+	_share.add_theme_stylebox_override("focus", ring)
 	_share.draw.connect(_draw_share_box)
 	_place(_friends, _share, Rect2(77, 458, 510, 44))
 	_permission = caption(_friends, "", Rect2(81, 500, 510, 56), 16, MUTED)
@@ -461,8 +468,13 @@ func _build_friends() -> void:
 
 
 func _draw_share_box() -> void:
-	if not _share.button_pressed:
-		_share.draw_rect(Rect2(4, 14, 16, 16), MUTED, false, 2)
+	# Release templates can omit both of the default checkbox icons.
+	var box := Rect2(4, 14, 16, 16)
+	if _share.button_pressed:
+		_share.draw_rect(box, SIGNAL)
+		_share.draw_polyline([Vector2(7, 22), Vector2(11, 26), Vector2(17, 18)], INK, 2.5, true)
+	else:
+		_share.draw_rect(box, MUTED, false, 2)
 
 
 func _paste_code() -> void:

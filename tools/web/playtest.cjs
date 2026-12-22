@@ -135,6 +135,7 @@ async function play(browser, origin) {
     await a.loadSong();
     await both(p => p.click(468, 555));
     await b.shot('friends');
+    await a.shot('private-default');
     await a.click(100, 480);
     await a.shot('permission');
     await a.click(190, 595);
