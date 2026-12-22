@@ -1,7 +1,7 @@
 # Orbeat
 
 [Play Orbeat in your browser](https://orbeat.nasirk.ca/) or
-[download it for Windows and Linux](https://github.com/stdcout1/orbeat/releases/latest).
+[download it for Windows and Linux](https://github.com/stdcout1/orbeat/releases).
 
 Race the length of a song. Steer with **WASD** or the **arrow keys**. Press
 **K** or **L** when the four arcs close on your core. Alternate the keys for

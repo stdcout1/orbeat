@@ -17,6 +17,13 @@ class DesktopProjectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "project"
             export.stage(project, "dawnline")
+            paths = subprocess.check_output(
+                ["git", "ls-tree", "-rz", "--name-only", "HEAD", "--", "scripts", "scenes", "models"]
+            )
+            for name in os.fsdecode(paths).split("\0")[:-1]:
+                if name.startswith("scripts/notes/demo/") or name.endswith((".sh", ".sculta")):
+                    continue
+                self.assertTrue((project / name).is_file(), f"Not staged for desktop: {name}")
             export.godot("godot", project, "--import")
 
 
