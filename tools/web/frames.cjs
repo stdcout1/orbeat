@@ -100,6 +100,8 @@ async function run() {
         const start = p.waitForEvent('console', m => m.text().startsWith('Race started: Dawnline, full.normal'));
         const endMenu = await p.evaluate(() => performance.now());
         await p.keyboard.press('Enter');
+        await p.waitForTimeout(200);
+        await p.keyboard.press('Enter');
         await start;
         await p.waitForFunction(() => window.samples?.active >= 129);
         const flight = await p.evaluate(() => performance.now());

@@ -36,7 +36,7 @@ function readScreen() {
     const signal = near(156, 249, 231);
     const ice = near(255, 251, 244);
     const tiers = ['easy', 'normal', 'hard', 'expert'];
-    const tier = tiers.filter((_, i) => count(80 + 135 * i, 379, 100, 31, signal) > 75).join();
+    const tier = tiers.filter((_, i) => count(192 + 101 * i, 344, 94, 5, signal) > 75).join();
     const rows = [310, 380].map(y => count(95, y, 110, 24, (r, g, b) =>
         ice(r, g, b) || signal(r, g, b)) > 150);
     const moon = near(184, 223, 229);
@@ -46,10 +46,12 @@ function readScreen() {
     const hit = earlyOrLate && count(339, 630, 106, 42, aqua) > 300;
     const perfect = [223, 330].every(x => count(x, 630, 107, 42, gold) > 150);
     const view = {
-        play: count(98, 209, 236, 70, signal) > 10000,
+        home: count(106, 300, 421, 80, signal) > 16000,
+        play: count(96, 526, 244, 54, signal) > 6800,
+        consent: count(96, 370, 207, 39, signal) > 4000,
         tier, rows,
-        daybreakDescender: count(109, 349, 32, 10, ice) > 12,
-        zipAlert: count(80, 590, 454, 32, near(255, 139, 148)) > 500,
+        daybreakDescender: count(106, 281, 45, 9, ice) > 10,
+        zipAlert: count(80, 644, 522, 62, near(255, 139, 148)) > 150,
         exit: count(1130, 22, 122, 45, moon) > 50,
         lights: count(980, 646, 270, 74, (r, g, b) => r > 145 && g > 70 && r > b + 30 && r > 1.23 * g),
         kmh: ink(588, 93, 104, 22, (r, g, b) => ice(r, g, b) && r >= g && g >= b),
@@ -126,19 +128,24 @@ async function play(page, origin) {
         logs.length = 0;
         await navigate();
         await page.waitForSelector('#status', { state: 'detached', timeout: 60000 });
-        await menu(label, 'normal');
+        await setup(label, 'normal');
         assert(logs.includes('Ready: Dawnline (full.normal)'));
         assert(await page.evaluate(() => crossOriginIsolated && audio.sinkId.type === 'none'));
     }
+    async function setup(label, tier, daybreak = false) {
+        await see(label + '-home', v => v.home);
+        await press('Enter');
+        await menu(label, tier, daybreak);
+    }
     async function choose(file) {
-        const [picker] = await Promise.all([page.waitForEvent('filechooser'), click(530, 336)]);
+        const [picker] = await Promise.all([page.waitForEvent('filechooser'), click(534, 203)]);
         assert.equal(await picker.element().getAttribute('accept'), '.zip');
         await picker.setFiles(file);
     }
     async function start(song, tier, restart = false) {
         const index = logs.length;
         if (restart) await press('Enter');
-        else await click(220, 240);
+        else await click(221, 555);
         await see(`${song}-${restart ? 'restart' : 'start'}`, v => v.exit && !v.play);
         assert(logs.slice(index).includes(`Race started: ${song}, full.${tier}`));
     }
@@ -170,9 +177,9 @@ async function play(page, origin) {
 
     await page.addInitScript(silentAudio);
     await boot(() => page.goto(origin), 'menu');
-    await click(130, 393);
+    await click(239, 325);
     await menu('easy', 'easy');
-    await click(535, 393);
+    await click(542, 325);
     await menu('expert', 'expert');
     await start('Dawnline', 'expert');
     await see('horizon', v => v.exit && v.lights > 8);
@@ -181,12 +188,14 @@ async function play(page, origin) {
     await press('l');
     await see('lights-on', v => v.exit && v.lights > 8);
     await press('Escape');
-    await menu('escape', 'expert');
+    await setup('escape', 'expert');
 
     await choose({ name: 'broken.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip') });
     await menu('invalid-zip', 'expert', false, true);
     assert.deepEqual(await page.evaluate(cachedSongs), []);
     await choose(zip);
+    await see('consent', v => v.consent && !v.play);
+    await press('Enter');
     await menu('imported', 'expert', true);
     const saved = await wait('Daybreak in IndexedDB', async () => {
         const songs = await page.evaluate(cachedSongs);
@@ -196,13 +205,13 @@ async function play(page, origin) {
     console.log('cached', saved);
     await boot(() => page.reload(), 'reload');
     assert.deepEqual(await page.evaluate(cachedSongs), saved);
-    await click(415, 336);
+    await click(535, 264);
     await see('library', v => !v.play && v.rows[0] && v.rows[1]);
     await page.keyboard.type('dayb', { delay: 80 });
     await see('search', v => !v.play && v.rows[0] && !v.rows[1]);
     await press('Enter');
     await menu('cached-daybreak', 'normal', true);
-    await click(400, 393);
+    await click(441, 325);
     await menu('hard', 'hard', true);
 
     await start('Daybreak', 'hard');
@@ -221,11 +230,11 @@ async function play(page, origin) {
     const active = await page.evaluate(() => samples.active);
     console.log('active audio blocks at finish', active);
     await click(202, 560);
-    await menu('return', 'hard', true);
+    await setup('return', 'hard', true);
     await start('Daybreak', 'hard', true);
     await audioSample(active);
     await press('Escape');
-    await menu('restart-escape', 'hard', true);
+    await setup('restart-escape', 'hard', true);
     assert.deepEqual(errors, []);
 }
 

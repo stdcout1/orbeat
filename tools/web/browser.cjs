@@ -72,4 +72,19 @@ function silentAudio() {
     };
 }
 
-module.exports = { serve, launch, silentAudio };
+function proxyRaces(site, host, port, measurement) {
+    const net = require('node:net');
+    site.on('upgrade', (req, socket, head) => {
+        if (!['/race', '/race/file', '/race/library'].includes(req.url)) return socket.destroy();
+        const peer = net.connect(port, host);
+        peer.on('error', () => socket.destroy());
+        socket.on('error', () => peer.destroy());
+        const headers = Object.entries(req.headers).map(([k, v]) => `${k}: ${v}`);
+        peer.write(`GET ${req.url} HTTP/1.1\r\n${headers.join('\r\n')}\r\n\r\n`);
+        peer.write(head);
+        if (measurement) measurement.pipe(socket, peer);
+        else socket.pipe(peer).pipe(socket);
+    });
+}
+
+module.exports = { serve, launch, silentAudio, proxyRaces };

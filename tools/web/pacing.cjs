@@ -96,6 +96,10 @@ async function play(browser) {
     const menuStart = await page.evaluate(() => performance.now());
     await pause(2100);
     const race = page.waitForEvent('console', m => m.text().startsWith('Race started: Dawnline, full.normal'));
+    if (!process.env.OLD_MENU) {
+        await page.keyboard.press('Enter');
+        await pause(200);
+    }
     await page.keyboard.press('Enter');
     await race;
     const zero = performance.now() + 3000;
