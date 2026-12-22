@@ -8,7 +8,8 @@ const types = { html: 'text/html', js: 'text/javascript', wasm: 'application/was
 
 function serve(dir) {
     return http.createServer((req, res) => {
-        const name = req.url === '/' ? 'index.html' : req.url.slice(1);
+        const url = req.url.split('?', 1)[0];
+        const name = url === '/' ? 'index.html' : url.slice(1);
         const file = path.join(dir, name);
         if (!/^index\.[a-z.-]+$/.test(name) || !fs.existsSync(file)) {
             res.writeHead(404).end();

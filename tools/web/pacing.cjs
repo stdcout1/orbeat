@@ -7,7 +7,7 @@ const chart = require('../../songs/dawnline/package/maps/full.normal.json');
 const [dir, file, widthText = '1920', secondsText = '18'] = process.argv.slice(2);
 const width = Number(widthText);
 const duration = Number(secondsText) * 1000;
-if (!file || !Number.isInteger(width / 16) || width < 640 || !(duration >= 6e3 && duration <= 144e3))
+if (!file || !Number.isInteger(width / 16) || width < 320 || !(duration >= 6e3 && duration <= 144e3))
     throw Error('Usage: node pacing.cjs EXPORT_DIR NEW.json [WIDTH] [SECONDS]');
 const site = serve(dir);
 
@@ -16,6 +16,7 @@ function watch() {
     const trial = window.trial = { frames, keys, ticks };
     const log = console.log;
     console.log = function (...args) {
+        if (String(args[0]).startsWith('Web detail:')) trial.detail = args[0].split(': ')[1];
         if (String(args[0]).startsWith('Race started:')) trial.start = performance.now();
         return log.apply(this, args);
     };
@@ -90,7 +91,10 @@ async function play(browser) {
     await page.addInitScript(silentAudio);
     await page.addInitScript(watch);
     const ready = page.waitForEvent('console', m => m.text().startsWith('Ready: Dawnline'));
-    await page.goto('http://127.0.0.1:' + site.address().port);
+    const quality = process.env.WEB_QUALITY;
+    const url = new URL('http://127.0.0.1:' + site.address().port);
+    if (quality) url.searchParams.set('quality', quality);
+    await page.goto(url.href);
     await ready;
     await page.waitForFunction(() => trial.frames.length >= 20);
     const menuStart = await page.evaluate(() => performance.now());
@@ -98,7 +102,7 @@ async function play(browser) {
     const race = page.waitForEvent('console', m => m.text().startsWith('Race started: Dawnline, full.normal'));
     if (!process.env.OLD_MENU) {
         await page.keyboard.press('Enter');
-        await pause(200);
+        await pause(600);
     }
     await page.keyboard.press('Enter');
     await race;
@@ -128,7 +132,7 @@ async function play(browser) {
     assert.deepEqual(keys.map(k => k[0]), pressed.map(k => k[2]));
     assert.equal(raw.css[0], width);
     assert(frames.length > duration * .005 && frames.every(f => f.draws > 10));
-    const report = { browser: browser.version(), device: raw.device, css: raw.css, size: raw.size, duration,
+    const report = { browser: browser.version(), detail: raw.detail, device: raw.device, css: raw.css, size: raw.size, duration,
         errors: errors.length, keys: keys.length, audio: raw.audio, draws: quantiles(frames.map(f => f.draws)),
         inputDelay: quantiles(keys.map((k, i) => k[1] - start - pressed[i][0])),
         menu: pacing(ending, menuStart, menuStart + 2000), race: pacing(ending, start, end),
