@@ -133,6 +133,35 @@ func test_star_lens_and_stream_follow_the_same_planet_until_it_passes_the_eye() 
 	assert_eq(orb._flares.sink, Vector3.ZERO)
 
 
+func test_the_camera_keeps_a_skim_clear_after_the_orb_leaves_the_station() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var run := game.race
+	var eye := run._stage.course_eye
+	for ms in [8125, 20125, 23125]:
+		var well := run._course._well_at(ms)
+		var xy := well.center
+		if not well.paired():
+			xy.x += well.radius + Orb.RACE_RADIUS + 0.135
+		assert_true(well.clearance(xy) > 0.0)
+		for elapsed: int in [-800, -90, 0, 95, 200, 293, 350]:
+			var now: int = ms + elapsed
+			run.flight.advance(now, Vector2.ZERO, false)
+			var turn := Vector2.LEFT * 0.004 * maxf(0.0, elapsed - 95.0)
+			run.flight.xy = xy + turn
+			run._step(now, false)
+			if elapsed < 0:
+				continue
+			var pilot := game._orb.position - eye.position
+			var core := asin(Orb.RACE_RADIUS / pilot.length())
+			var centers := [run._course.planet_center]
+			if well.paired():
+				centers.append(run._course.companion)
+			for center: Vector3 in centers:
+				var ray := center - eye.position
+				var rim := asin(well.radius / ray.length())
+				assert_true(pilot.angle_to(ray) > core + rim, "overlap at %d" % now)
+
+
 func test_only_solo_offers_the_high_moon_route_and_thread_boost() -> void:
 	game.menu.enter.emit("solo", "Juno", "")
 	var top := Vector2(-1.58, RaceFlight.BOUNDS.y)

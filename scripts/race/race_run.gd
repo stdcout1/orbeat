@@ -61,7 +61,7 @@ func prepare(
 	_course.configure(package, _world, stage.course_eye)
 	var times := ChartShards.race_times(selection.chart)
 	flight.configure(times, package.duration_ms, _course.sample)
-	_view = FlightView.new(camera)
+	_view = FlightView.new(camera, _course)
 	stage.course_eye.get_viewport().add_child(_current)
 	_current.build(_course.path, _world.fingerprint.tone)
 	_current.hide()
