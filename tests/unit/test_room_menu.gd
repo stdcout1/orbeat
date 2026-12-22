@@ -26,6 +26,7 @@ func test_join_with_no_local_map_by_keyboard() -> void:
 	_menu.set_tracks([], 0)
 	_menu.set_chart(null, 0)
 	_menu.show_menu()
+	_press("MULTIPLAYER")
 	_press("Race a friend")
 	assert_true(_button("Host").disabled)
 	var field := _tree.root.gui_get_focus_owner() as LineEdit
@@ -45,6 +46,7 @@ func test_share_is_opt_in_per_room_and_per_selection() -> void:
 	chart.tier = "easy"
 	_menu.set_chart(chart, 10000)
 	_menu.show_menu()
+	_press("MULTIPLAYER")
 	_press("Race a friend")
 	var share := _menu.find_children("*", "CheckBox", true, false)[0] as CheckBox
 	assert_false(share.is_visible_in_tree())

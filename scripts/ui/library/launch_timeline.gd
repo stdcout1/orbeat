@@ -60,23 +60,22 @@ func _draw() -> void:
 		var x := t * size.x
 		draw_line(Vector2(x, FLOOR_Y), Vector2(x, FLOOR_Y + 6), MUTED, 1, true)
 		var label := clock_text(t * _pace.duration_ms)
-		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_string(
 			font,
 			Vector2(x - t * width, FLOOR_Y + 25),
 			label,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
-			14,
+			15,
 			MUTED
 		)
 
 
 func _draw_pace() -> void:
 	var line := PackedVector2Array()
-	var top := Color(SIGNAL, 0.36)
-	var bottom := Color(SIGNAL, 0.02)
-	var fill := PackedColorArray([bottom, top, top, bottom])
+	var columns := PackedVector2Array()
+	var fill := PackedColorArray()
 	var scale_y := HEIGHT / maxf(6.0, _pace.peak)
 	var peak_index := roundi(float(_pace.peak_ms) / _pace.duration_ms * SAMPLES)
 	var half_step := roundi(_pace.duration_ms / (2.0 * SAMPLES))
@@ -94,13 +93,11 @@ func _draw_pace() -> void:
 		if i == peak_index:
 			rate = _pace.peak
 		var point := Vector2(size.x * t, FLOOR_Y - rate * scale_y)
-		if i:
-			var prev := line[-1]
-			var strip := PackedVector2Array(
-				[Vector2(prev.x, FLOOR_Y), prev, point, Vector2(point.x, FLOOR_Y)]
-			)
-			draw_primitive(strip, fill, PackedVector2Array())
+		columns.append(Vector2(point.x, FLOOR_Y))
+		columns.append(point)
+		fill.append(Color(SIGNAL, 0.17 + 0.36 * rate / _pace.peak))
 		line.append(point)
+	draw_multiline_colors(columns, fill, 1.8, true)
 	draw_polyline(line, SIGNAL, 2.0, true)
 	draw_circle(line[peak_index], 6, INK, true, -1, true)
 	draw_circle(line[peak_index], 4, BURST, true, -1, true)
