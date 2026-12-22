@@ -13,7 +13,10 @@ new vm.Script(patched);
 function runtime(source) {
     const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end));
     const env = { Module: {}, HEAP32: new Int32Array(4), growMemViews() {} };
-    vm.runInNewContext(section('var GL={', 'var __emscripten_proxied_gl_context_activated') +
+    vm.runInNewContext(section('var GodotEventListeners=', 'var GodotInputGamepads=') +
+        section('var GodotInput=', 'var GodotDisplayVK=') +
+        section('function _godot_js_display_setup_canvas', 'function _godot_js_display_size_update') +
+        section('var GL={', 'var __emscripten_proxied_gl_context_activated') +
         section('var _emscripten_glBindBuffer=', 'var _emscripten_glGenerateMipmap=') +
         section('var _emscripten_webgl_do_commit_frame=', 'function _emscripten_webgl_create_context_proxied'), env);
     return env;
@@ -113,6 +116,77 @@ function checkReleasedNames(app) {
     assert.notEqual(app._emscripten_glFenceSync(37143, 0), sync);
 }
 
+function display(search = '', innerWidth = 1920, innerHeight = 1080, devicePixelRatio = 1) {
+    const env = runtime(patched);
+    const { canvas } = open(env, 1, true);
+    Object.assign(canvas, { style: {}, addEventListener() {} });
+    const window = Object.assign(new EventTarget(), { location: { search }, innerWidth, innerHeight, devicePixelRatio });
+    const document = new EventTarget();
+    let now = 0;
+    Object.assign(env, {
+        window, document, URLSearchParams, ENVIRONMENT_IS_PTHREAD: false,
+        GodotConfig: { canvas, canvas_resize_policy: 2 }, performance: { now: () => now },
+        _emscripten_webgl_get_current_context: () => 1,
+    });
+    env._godot_js_display_setup_canvas(1280, 720, false, true);
+    function frames(count, gap) {
+        for (let i = 0; i < count; i++) {
+            now += gap;
+            assert.equal(env._emscripten_webgl_do_commit_frame(), 0);
+            env.GodotDisplayScreen.updateSize();
+        }
+        return [canvas.width, canvas.height];
+    }
+    frames(1, 0);
+    return { canvas, window, document, frames, input: env.GodotInput };
+}
+
+function checkBacking() {
+    const gpu = display('', 1920, 1080, 2);
+    gpu.frames(1, 5000);
+    assert.deepEqual(gpu.frames(600, 17), [3840, 2160]);
+    assert.deepEqual(gpu.frames(40, 33), [3840, 2160]);
+    for (const hidden of [true, false]) {
+        gpu.document.hidden = hidden;
+        gpu.document.dispatchEvent(new Event('visibilitychange'));
+        if (hidden) gpu.frames(30, 1000);
+    }
+    gpu.frames(1, 60000);
+    assert.deepEqual(gpu.frames(20, 33), [3840, 2160]);
+    assert.deepEqual(gpu.frames(30, 33), [1920, 1080]);
+    assert.deepEqual(gpu.frames(60, 33), [1280, 720]);
+    assert.deepEqual(gpu.frames(120, 33), [1280, 720]);
+    assert.deepEqual(gpu.frames(40, 60), [800, 450]);
+    assert.deepEqual(gpu.frames(300, 16), [800, 450]);
+    assert.equal(gpu.canvas.style.width, '1920px');
+    assert.equal(gpu.canvas.style.height, '1080px');
+    const point = gpu.input.computePosition({ clientX: 490, clientY: 560 }, { x: 10, y: 20, width: 1920, height: 1080 });
+    assert.deepEqual([...point], [200, 225]);
+
+    const resized = display();
+    assert.deepEqual(resized.frames(5, 500), [1920, 1080]);
+    Object.assign(resized.window, { innerWidth: 1600, innerHeight: 900 });
+    resized.window.dispatchEvent(new Event('resize'));
+    assert.deepEqual(resized.frames(1, 500), [1600, 900]);
+    assert.deepEqual(resized.frames(100, 24), [1600, 900]);
+    assert.deepEqual(resized.frames(150, 25), [1280, 720]);
+
+    for (const quality of ['full', 'native'])
+        assert.deepEqual(display('?quality=' + quality).frames(100, 500), [1920, 1080]);
+    const capped = display('?quality=fast');
+    assert.deepEqual(capped.frames(1, 16), [640, 360]);
+    assert.deepEqual(capped.frames(100, 500), [640, 360]);
+    capped.window.innerWidth = 900;
+    capped.window.innerHeight = 1600;
+    assert.deepEqual(capped.frames(1, 16), [360, 640]);
+    assert.equal(capped.canvas.style.width, '900px');
+    assert.equal(capped.canvas.style.height, '1600px');
+    for (const query of ['', '?quality=fast'])
+        assert.deepEqual(display(query, 320, 180).frames(100, 500), [320, 180]);
+}
+
+checkBacking();
+console.log('PASS: visible commit pressure, quality overrides, CSS bounds and pointer mapping');
 checkReleasedNames(runtime(patched));
 const base = runtime(original);
 open(base, 1, true);

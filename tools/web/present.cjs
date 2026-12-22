@@ -12,6 +12,49 @@ function present(source) {
         source = source.replace(marker, code);
     }
 
+    const setup = 'GodotDisplayScreen.hidpi=!!p_hidpi;';
+    replace(setup, `${setup}
+        const screen = GodotDisplayScreen;
+        const quality = new URLSearchParams(window.location.search).get('quality');
+        screen.pixelLimit = quality === 'fast' ? 640 * 360 : Infinity;
+        if (!['fast', 'full', 'native'].includes(quality)) {
+            const fullHD = 1920 * 1080, hd = 1280 * 720, floor = 800 * 450;
+            let previous, elapsed = 0, frames = 0, slow = 0;
+            function reset() {
+                previous = undefined;
+                elapsed = frames = slow = 0;
+            }
+            GodotEventListeners.add(document, 'visibilitychange', reset, false);
+            GodotEventListeners.add(window, 'resize', reset, false);
+            screen.presented = target => {
+                const pixels = canvas.width * canvas.height;
+                if (target !== canvas || document.hidden || pixels <= floor) return;
+                const now = performance.now();
+                if (previous !== undefined) {
+                    const gap = now - previous;
+                    elapsed += Math.min(250, gap);
+                    if (gap >= (pixels > hd ? 25 : 40)) slow++;
+                    frames++;
+                }
+                previous = now;
+                if (elapsed < 1500) return;
+                if (slow > frames / 2)
+                    screen.pixelLimit = pixels > fullHD ? fullHD : pixels > hd ? hd : floor;
+                reset();
+            };
+        }
+    `);
+    const commit = 'GL.blitOffscreenFramebuffer(GL.currentContext);';
+    replace(commit, `${commit}GodotDisplayScreen.presented?.(GL.currentContext.GLctx.canvas);`);
+    const sized = 'if(canvas.style.width!==csw';
+    replace(sized, `
+        if (wantsFullWindow && width * height > GodotDisplayScreen.pixelLimit) {
+            const ratio = Math.sqrt(GodotDisplayScreen.pixelLimit / (width * height));
+            width = Math.max(1, Math.floor(width * ratio));
+            height = Math.max(1, Math.floor(height * ratio));
+        }
+        ${sized}`);
+
     const allocate = 'getNewId:table=>{';
     replace(allocate, allocate + 'if(table.released?.length)return table.released.pop();');
     for (const table of ['GL.buffers', 'GL.vaos', 'GL.syncs']) {
