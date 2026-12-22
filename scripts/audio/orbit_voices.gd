@@ -8,6 +8,8 @@ const CROSSING_S := 0.330
 const STRIKE_STEP := 6
 const FUSION_STEPS := [1, 4, 7, 10]
 const FUSION_SECONDS := 0.180
+const CRASH_SECONDS := 0.285
+const SKIM_SECONDS := 0.200
 const MALLETS := {
 	"kick": Vector4(0.5, 5.0, 1.70, 0.10),
 	"bass": Vector4(0.5, 3.0, 0.23, 0.06),
@@ -34,11 +36,12 @@ var strikes: Dictionary[String, AudioStreamWAV]
 var fusions: Array[AudioStreamWAV] = []
 var fall: AudioStreamWAV
 var crash: AudioStreamWAV
+var skim: AudioStreamWAV
 var passes: Dictionary[String, Array]
 var _noise := RandomNumberGenerator.new()
 
 
-func _init(root: int, beat_s: float, seed_value: int) -> void:
+func _init(root: int, beat_s: float, seed_value: int, crash_style := 1, skim_style := 1) -> void:
 	_noise.seed = seed_value
 	var root_hz := _hz(root)
 	for piece: String in MALLETS:
@@ -46,10 +49,17 @@ func _init(root: int, beat_s: float, seed_value: int) -> void:
 	for mass in range(1, 4):
 		for step in FUSION_STEPS:
 			fusions.append(_fusion(_hz(step), mass))
-	fall = _fall(root_hz, false)
-	crash = _fall(root_hz, true)
+	fall = _fall(root_hz, false, _noise_samples(0.165))
+	var fracture := _noise_samples(CRASH_SECONDS)
+	crash = (
+		_fall(root_hz, true, fracture)
+		if crash_style == 0
+		else _impact(root_hz, crash_style, fracture)
+	)
 	for body: String in PASSAGES:
 		passes[body] = _passage(root_hz, beat_s, PASSAGES[body])
+	if skim_style != 0:
+		skim = _boost(root_hz, skim_style)
 
 
 func _strike(mallet: Vector4, beat_s: float) -> AudioStreamWAV:
@@ -95,20 +105,126 @@ func _fusion(hz: float, mass: int) -> AudioStreamWAV:
 	return _wav(data, RATE, true)
 
 
-func _fall(hz: float, collision: bool) -> AudioStreamWAV:
+func _noise_samples(seconds: float) -> PackedFloat64Array:
+	var samples := PackedFloat64Array()
+	samples.resize(roundi(RATE * seconds))
+	for i in samples.size():
+		samples[i] = _noise.randf_range(-1.0, 1.0)
+	return samples
+
+
+static func _fall(hz: float, collision: bool, noise: PackedFloat64Array) -> AudioStreamWAV:
 	var data := PackedByteArray()
-	data.resize(2 * roundi(RATE * (0.285 if collision else 0.165)))
+	data.resize(2 * noise.size())
 	var rumble := 0.0
 	var phase := 0.0
 	for i in data.size() >> 1:
 		var t := i / float(RATE)
 		phase += TAU * hz / RATE * (0.20 + exp(-t * 21.0))
-		rumble = lerpf(rumble, _noise.randf_range(-1.0, 1.0), 0.16)
+		rumble = lerpf(rumble, noise[i], 0.16)
 		var grain := 2.8 * rumble if collision else rumble
 		var value := (4000.0 if collision else 1900.0) * (sin(phase) + grain)
 		var gain := smoothstep(0.0, 0.006, t) * exp(-t * (21.0 if collision else 33.0))
 		data.encode_s16(2 * i, int(value * gain))
 	return _wav(data, RATE, false)
+
+
+static func _impact(hz: float, style: int, fracture: PackedFloat64Array) -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(2 * roundi(RATE * CRASH_SECONDS))
+	var chips := _porcelain() if style == 1 else PackedFloat32Array()
+	var drop := 39.0 if style == 2 else 98.0 if style == 3 else 64.0
+	var phase := 0.0
+	var bend := 0.0
+	var air := 0.0
+	var low := 0.0
+	for i in data.size() >> 1:
+		var t := i / float(RATE)
+		var noise := fracture[i]
+		air = lerpf(air, noise, 0.64)
+		low = lerpf(low, air, 0.14)
+		phase += TAU / RATE * (0.25 * hz + 165.0 * exp(-drop * t) + 780.0 * exp(-580.0 * t))
+		var thump := sin(phase) + 0.33 * sin(phase * 2.0) + 0.18 * sin(phase * 3.0)
+		var value := 1.18 * thump * exp(-17.0 * t) + 1.22 * noise * exp(-125.0 * t)
+		match style:
+			1:
+				value += chips[i] + (air - low) * 1.7 * exp(-36.0 * t)
+			2:
+				var vent := maxf(0.0, t - 0.058)
+				var recoil := smoothstep(0.0, 0.003, vent) * exp(-22.0 * vent)
+				bend += TAU / RATE * (0.48 * hz + 246.0 * exp(-23.0 * t) + 84.0 * recoil)
+				var buckle := sin(bend + 2.3 * sin(bend * 1.43) + low)
+				value += (0.65 * buckle + 2.1 * low) * (exp(-14.0 * t) + 0.72 * recoil)
+				var dent := sin(bend * 5.6 + 1.1 * sin(bend * 2.6))
+				value += (0.68 * (air - low) + 0.52 * sin(phase) + 0.36 * dent) * recoil
+			3:
+				var stop := 1.0 - smoothstep(0.183, 0.194, t)
+				var pull := smoothstep(0.042, 0.183, t)
+				bend += TAU / RATE * hz * (0.33 + 3.9 * exp(-16.0 * t))
+				var drag := sin(bend + 1.3 * sin(bend * 0.51)) + 0.48 * sin(bend * 1.024)
+				value += drag * (0.61 * exp(-24.0 * t) + 0.48 * pull)
+				value += (air - low) * (0.45 + 0.32 * sin(bend * 0.18)) * pull
+				value *= stop
+		var gain := smoothstep(0.0, 0.0008, t) * (1.0 - smoothstep(0.22, CRASH_SECONDS, t))
+		data.encode_s16(i * 2, int(8520.0 * gain * tanh(value)))
+	return _wav(data, RATE, false)
+
+
+static func _porcelain() -> PackedFloat32Array:
+	var chips := PackedFloat32Array()
+	chips.resize(roundi(RATE * CRASH_SECONDS))
+	for chip: Vector3 in [
+		Vector3(0.000, 1325, 0.56),
+		Vector3(0.003, 2940, 0.38),
+		Vector3(0.011, 2162, 0.29),
+		Vector3(0.026, 875, 0.49),
+		Vector3(0.027, 3540, 0.34),
+		Vector3(0.046, 1687, 0.28),
+		Vector3(0.069, 2439, 0.25),
+		Vector3(0.102, 1390, 0.18),
+		Vector3(0.145, 3050, 0.11),
+	]:
+		var start := roundi(chip.x * RATE)
+		for i in range(start, chips.size()):
+			var t := (i - start) / float(RATE)
+			var p := TAU * chip.y * t
+			var gain := chip.z * smoothstep(0.0, 0.0005, t) * exp(-48.0 * t)
+			chips[i] += gain * (sin(p) + 0.41 * sin(1.71 * p))
+	return chips
+
+
+func _boost(hz: float, style: int) -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(4 * roundi(RATE * SKIM_SECONDS))
+	var phase := 0.0
+	var breeze := 0.0
+	var low := 0.0
+	for i in data.size() >> 2:
+		var t := i / float(RATE)
+		var lift := smoothstep(0.0, 0.095, t)
+		breeze = lerpf(breeze, _noise.randf_range(-1.0, 1.0), 0.27 + 0.40 * lift)
+		low = lerpf(low, breeze, 0.13)
+		var air := (breeze - low) * exp(-16.0 * t)
+		var mid := 0.0
+		var side := 0.0
+		if style == 1:
+			phase += TAU * hz / RATE * (0.75 + 1.25 * lift)
+			var release := (1.0 - 0.26 * lift) * exp(-7.0 * t)
+			mid = (sin(phase) + 0.27 * sin(2.0 * phase)) * release + 1.45 * air
+			side = 0.36 * lift * sin(phase * 1.503) * release
+		else:
+			var second := maxf(0.0, t - 0.044)
+			var hop := smoothstep(0.0, 0.003, second) * exp(-21.0 * second)
+			phase = TAU * hz * t * 1.5
+			var first := (sin(phase) + 0.32 * sin(phase * 3.0)) * exp(-42.0 * t)
+			var ping := TAU * hz * second * 2.0
+			var answer := (sin(ping) + 0.23 * sin(2.0 * ping)) * hop
+			mid = first + answer + 0.64 * air
+			side = 0.24 * (answer - first)
+		var gain := smoothstep(0.0, 0.003, t) * (1.0 - smoothstep(0.110, SKIM_SECONDS, t))
+		data.encode_s16(i * 4, int(8160.0 * gain * tanh(mid - side)))
+		data.encode_s16(i * 4 + 2, int(8160.0 * gain * tanh(mid + side)))
+	return _wav(data, RATE, true)
 
 
 func _passage(hz: float, beat_s: float, body: Vector4) -> Array[AudioStreamWAV]:

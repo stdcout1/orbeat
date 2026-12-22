@@ -18,6 +18,7 @@ vec3 cell_hash(vec2 cell) {
 
 #include "res://scripts/world/sky/instruments.gdshaderinc"
 #include "res://scripts/stage/hyperspace.gdshaderinc"
+#include "res://scripts/stage/recoil.gdshaderinc"
 
 float stars(vec2 uv, float cells, float resolution) {
 	vec2 grid = uv * cells;
@@ -76,6 +77,11 @@ void fragment() {
 		split += surge * brim * (0.005 + 0.01 * wave) * v / stretch;
 		displacement += surge * brim * (-0.036 * v + 0.028 * vec2(-v.y, v.x) * wave) / stretch;
 	}
+	float exposure = 1.0;
+	vec3 spark = vec3(0.0);
+	if (race_speed >= 0.0 && any(lessThan(response, vec3(1.0)))) {
+		spark = recoil(UV, displacement, split, exposure);
+	}
 	vec2 p = UV + displacement;
 	vec3 light = texture(world, p).rgb;
 	if (dot(split, split) > 0.000000002) {
@@ -120,5 +126,5 @@ void fragment() {
 		}
 		light += (mist + vec3(0.64, 0.75, 0.98) * min(space, 1.0) * dust) * (1.0 - smoothstep(0.0, 0.16, bright));
 	}
-	COLOR = vec4(light, 1.0);
+	COLOR = vec4(light * exposure + spark, 1.0);
 }

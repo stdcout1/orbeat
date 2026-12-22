@@ -22,7 +22,7 @@ func test_orbit_sound_cold_bank_and_polyphony_are_bounded_on_maximum_chart() -> 
 	_sound.configure(chart, null, null)
 	var elapsed_ms := (Time.get_ticks_usec() - start) / 1000.0
 	var voices := _sound._voices
-	var clips := voices.strikes.values() + voices.fusions + [voices.fall, voices.crash]
+	var clips := voices.strikes.values() + voices.fusions + [voices.fall, voices.crash, voices.skim]
 	for pair in voices.passes.values():
 		clips.append_array(pair)
 	var bytes := 0
@@ -36,6 +36,7 @@ func test_orbit_sound_cold_bank_and_polyphony_are_bounded_on_maximum_chart() -> 
 		_sound.judge("miss", 0, 3)
 		_sound.judge("stray", -1, 1)
 		_sound.judge("crash", -1, 1)
+		_sound.judge("skim", -1, 1)
 		_sound.sweep("tide", -1.0, 0.5)
 	assert_eq(_sound._voices, voices)
 	assert_eq(_sound.get_child_count(), 10)

@@ -4,6 +4,7 @@ extends Control
 const MIN_GAP_MS := FlightPhrases.GAP_MS
 const WARNING_MS := float(FlightPhrases.WARNING_MS)
 const CROSSING_MS := 90.0
+const SKIM_CLEARANCE := 0.20
 const EXIT_MS := 600.0
 const PREVIEW_MS := 7000.0
 const STATION_COUNT := 1 + floori((PREVIEW_MS + EXIT_MS) / MIN_GAP_MS)
@@ -179,18 +180,21 @@ func _ordinary_planets(timing: SongTiming, world: SongWorld, duration_ms: int) -
 func sample(ms: float, xy: Vector2) -> Dictionary:
 	var tide := _tide_at(ms)
 	var well := _well_at(ms)
-	var pull := Vector2.ZERO
-	var contact := -1
+	var reading := {"pull": Vector2.ZERO, "contact_id": -1}
 	if well:
 		var delta := ms - well.time_ms
-		if absf(delta) <= CROSSING_MS and well.clearance(xy) <= 0.000001:
-			contact = well.time_ms
+		if absf(delta) <= CROSSING_MS:
+			var margin := well.clearance(xy)
+			if margin <= 0.000001:
+				reading.contact_id = well.time_ms
+			elif margin <= SKIM_CLEARANCE:
+				reading.skim_id = well.time_ms
 		var strength := smoothstep(-WARNING_MS, -CROSSING_MS, delta)
 		strength *= 1.0 - smoothstep(CROSSING_MS, EXIT_MS, delta)
-		pull = well.gravity(xy) * strength
+		reading.pull = well.gravity(xy) * strength
 	if tide:
-		pull = Vector2.RIGHT * tide.side
-	return {"pull": pull, "contact_id": contact}
+		reading.pull = Vector2.RIGHT * tide.side
+	return reading
 
 
 func _tide_at(ms: float) -> Crossing:

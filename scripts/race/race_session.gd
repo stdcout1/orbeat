@@ -131,6 +131,7 @@ func _enter(mode: String, username: String, code: String) -> void:
 	_online = mode != "solo"
 	if not _online:
 		_prepare(selection)
+		race.flight.skim_boost = RaceFlight.SKIM_MPS
 		_start(RaceRun.LEAD_MS)
 		return
 	menu.show_status("Online race", "Connecting", "")

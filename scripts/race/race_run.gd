@@ -23,6 +23,7 @@ var _rest: Basis
 var _world: SongWorld
 var _hue: float
 var _started := false
+var _response_motion := 2.0 if "--kick" in OS.get_cmdline_user_args() else 1.0
 var _ms := -INF
 
 
@@ -98,6 +99,7 @@ func stop() -> void:
 	_current.hide()
 	_orb.absorb([], Basis.IDENTITY, 0.0)
 	_stage._lens.set_shader_parameter(&"surge", 0.0)
+	_stage._lens.set_shader_parameter(&"response", Vector3.ONE)
 	_orb.basis = _rest
 	_view.reset()
 
@@ -152,7 +154,8 @@ func _step(ms: float, press: bool) -> void:
 			sound.judge(
 				event.kind, event.time_ms, pearl.mass if pearl else 1, pearl.lead if pearl else null
 			)
-		_wave.judge(event)
+		if event.kind != "skim":
+			_wave.judge(event)
 		hud.meter.judge(event)
 	sound.travel(_ms, flight, _course.approaching(_ms))
 	var station := _course.path.station(_ms)
@@ -174,6 +177,10 @@ func _step(ms: float, press: bool) -> void:
 	_stage.show_race(_world, _ms, flight.speed01, flight.distance_m)
 	_stage.bend_stars(_course.planet_center, _course.planet_radius, _course.companion)
 	hud.present(_ms)
+	_stage._lens.set_shader_parameter(&"response", hud.meter.response)
+	_stage._lens.set_shader_parameter(
+		&"response_motion", _response_motion if _view.soft_lens else 0.0
+	)
 	if flight.finished:
 		_started = false
 		completed.emit()

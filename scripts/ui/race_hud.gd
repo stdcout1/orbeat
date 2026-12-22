@@ -80,7 +80,13 @@ func _route() -> void:
 func _horizon() -> void:
 	var rush := meter.rush
 	var origin := meter.crown + Vector2(0, 49 + 6 * rush)
-	_label(origin + Vector2(0, 5), "K M / H", 15, ICE)
+	var caption_at := origin + Vector2(0, 5)
+	if meter.response.x < 1.0:
+		_label(caption_at, "I M P A C T", 17, ALERT)
+	elif meter.response.z < 1.0:
+		_label(caption_at, "S K I M", 17, Color("80ffcd"))
+	else:
+		_label(caption_at, "K M / H", 15, ICE)
 	var fill := _flight.speed01
 	var high := meter.flare
 	if high > 0.01:

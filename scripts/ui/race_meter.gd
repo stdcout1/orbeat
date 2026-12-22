@@ -26,7 +26,11 @@ var pulse := 0.0
 var rush := 0.0
 var flare := 0.0
 var countdown := 0
+var response := Vector3.ONE
 var _stamp := -INF
+var _crash_ms := -INF
+var _miss_ms := -INF
+var _skim_ms := -INF
 var _ink := ShaderMaterial.new()
 var _streak := 0
 
@@ -38,6 +42,20 @@ func _ready() -> void:
 
 
 func judge(event: Dictionary) -> void:
+	match event.kind:
+		"skim":
+			_skim_ms = event.at_ms
+			return
+		"crash":
+			_crash_ms = event.at_ms
+			_miss_ms = -INF
+			_skim_ms = -INF
+		"miss":
+			if event.at_ms - _miss_ms >= 300.0:
+				_miss_ms = event.at_ms
+			_skim_ms = -INF
+		"stray":
+			_skim_ms = -INF
 	_stamp = event.at_ms
 	judgement = CALLS[event.kind]
 	timing = ""
@@ -50,6 +68,11 @@ func judge(event: Dictionary) -> void:
 
 
 func present(ms: float, flight: RaceFlight) -> void:
+	response = Vector3(
+		clampf((ms - _crash_ms) / 510.0, 0.0, 1.0),
+		clampf((ms - _miss_ms) / 260.0, 0.0, 1.0),
+		clampf((ms - _skim_ms) / 640.0, 0.0, 1.0)
+	)
 	_streak = flight.streak
 	countdown = ceili(-ms * 0.001) if ms < -280 else 0
 	age_ms = maxf(0.0, ms - _stamp)

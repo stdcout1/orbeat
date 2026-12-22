@@ -1,13 +1,19 @@
 # Orbeat
 
+[Play Orbeat in your browser](https://orbeat.nasirk.ca/).
+
 Race the length of a song. Steer with **WASD** or the **arrow keys**. Press
 **Space** just as each pearl reaches your core. Catch a double or triple chord
 with one press. The larger pearl gives a bigger boost. The music never speeds
 up. Whoever travels farthest before the track ends wins.
 
-**Flashing lights and fast motion.** Use **X** to toggle the extra boost lens,
-**V** for camera banking, **L** for horizon lights and **G** for coarser scenery.
-**Esc** leaves a race.
+In solo races, skim an obstacle without touching it for a short speed boost.
+Green trails appear once you clear the obstacle. A red fracture means you
+hit it and lost speed. A missed beat draws two pink arcs inward.
+
+**Flashing lights and fast motion.** Press **X** to reduce movement on boosts,
+impacts and misses. Use **V** for camera banking, **L** for horizon lights,
+and **G** for longer light trails. **Esc** leaves a race.
 
 ## Start a race
 
@@ -25,9 +31,10 @@ Use **+ Import** for a [WAV map ZIP](docs/import.md) and **Maps** to switch song
 - **Find a rival** pairs two pilots with exactly the same local map and tier.
   No files are exchanged. Quit after the start and you forfeit.
 
-Look at the top right for place, the nearby pilot's side and the distance gap.
+Look at the top right for your place and a colored dot for each active pilot.
 The rail projects the finish distance from the leader's pace. It can move.
-Other orbs pass in 3D and tug on your wake without steering your ship.
+Look for the pennant above or below a nearby rival. Other pilots tug on
+your wake without steering your orb.
 Distance is client-reported with server bounds, not cheat-proof.
 
 ## Build
