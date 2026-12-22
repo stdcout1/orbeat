@@ -1,8 +1,9 @@
 class_name CoursePlanet
 extends MeshInstance3D
 
-static var _atmosphere := _sphere(3.6, 64)
-static var _moon := _sphere(1.0, 144)
+static var _web := WebDetail.fast or OS.has_feature("web")
+static var _atmosphere := _sphere(3.6, 16 if _web else 64)
+static var _moon := _moon_mesh()
 
 var _plasma := ShaderMaterial.new()
 var _lunar := ShaderMaterial.new()
@@ -18,6 +19,30 @@ static func _sphere(radius: float, segments: int) -> SphereMesh:
 	sphere.radial_segments = segments
 	sphere.rings = segments / 2 - 1
 	return sphere
+
+
+static func _moon_mesh() -> Mesh:
+	var segments := 96 if WebDetail.fast else 144
+	var sphere := _sphere(1.0, segments)
+	if not _web:
+		return sphere
+	var lods := {
+		1.0 / 32.0: _moon_indices(segments, 2),
+		1.0 / 12.0: _moon_indices(segments, 4),
+	}
+	var moon := ArrayMesh.new()
+	moon.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere.get_mesh_arrays(), [], lods)
+	return moon
+
+
+static func _moon_indices(segments: int, step: int) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for ring in range(0, segments / 2, step):
+		for segment in range(0, segments, step):
+			var top := ring * (segments + 1) + segment
+			var bottom := top + step * (segments + 1)
+			indices.append_array([top, top + step, bottom, top + step, bottom + step, bottom])
+	return indices
 
 
 func _init() -> void:

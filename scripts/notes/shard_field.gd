@@ -508,8 +508,8 @@ func _build_pearls(capacity: int) -> void:
 	var pearl := SphereMesh.new()
 	pearl.radius = PEARL_RADIUS
 	pearl.height = PEARL_RADIUS * 2.0
-	pearl.radial_segments = 48
-	pearl.rings = 24
+	pearl.radial_segments = 16 if WebDetail.fast else (40 if OS.has_feature("web") else 48)
+	pearl.rings = pearl.radial_segments / 2
 	shard_material.shader = preload("res://scripts/notes/pearl.gdshader")
 	for voice: String in Voice:
 		if Voice[voice] not in [Voice.OTHER, Voice.KICK]:
