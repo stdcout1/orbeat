@@ -229,6 +229,24 @@ func test_preview_stops_on_difficulty_change_and_before_the_countdown() -> void:
 	assert_true(game.race.song.clock.song_ms < 0.0)
 
 
+func test_escape_cannot_leave_the_import_screen_while_the_browser_reads_the_zip() -> void:
+	game.menu.show_setup()
+	game.library.reading = true
+	game.library.reading_zip.emit()
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	game._unhandled_key_input(escape)
+	assert_true(game.menu._status.is_visible_in_tree())
+	assert_eq(game.menu._status_value.text, "Reading ZIP")
+	assert_false(game.menu._form.is_visible_in_tree())
+
+	game.library.reading = false
+	game._unhandled_key_input(escape)
+	assert_true(game.menu._form.is_visible_in_tree())
+	assert_false(game.menu._status.is_visible_in_tree())
+
+
 func test_import_requires_a_fresh_permission_decision_without_starting_a_race() -> void:
 	game.menu.show_setup()
 	for i in 2:
