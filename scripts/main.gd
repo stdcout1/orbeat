@@ -28,6 +28,7 @@ func _ready() -> void:
 	_stage.configure(_world, _camera, _orbs)
 	var args := OS.get_cmdline_user_args()
 	if not preview and "--preview" not in args and "--no-song" not in args:
+		RaceWarmup.prepare(self)
 		_orbs[1].hide()
 		_orbs[1].process_mode = Node.PROCESS_MODE_DISABLED
 		var game := RaceSession.new(_stage, _camera, _orbs[0])
