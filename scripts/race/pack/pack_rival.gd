@@ -12,6 +12,7 @@ var dnf := false
 var ranked := false
 var gap_mm := 0
 var freshness := 0.0
+var brightness := 0.0
 var distance_m := 0.0
 var xy := Vector2.ZERO
 var _report_ms := -1.0
@@ -27,11 +28,10 @@ var _plasma := ShaderMaterial.new()
 func _init(username: String, color: Color) -> void:
 	pilot = username
 	tint = color
-	var veil := PlaneMesh.new()
-	veil.subdivide_width = 47
-	veil.subdivide_depth = 47
-	mesh = veil
-	custom_aabb = AABB(Vector3(-1, -1, -0.5), Vector3(2, 2, 6))
+	var wings := QuadMesh.new()
+	wings.size = Vector2(1.8, 0.9)
+	mesh = wings
+	custom_aabb = AABB(-Vector3.ONE, Vector3.ONE * 2.0)
 	_plasma.shader = preload("res://scripts/race/pack/wake.gdshader")
 	_plasma.set_shader_parameter(&"tint", color)
 	material_override = _plasma
@@ -89,9 +89,9 @@ func illuminate(ms: float, eye: Vector3, local_xy: Vector2) -> bool:
 		return false
 	var projected := eye.lerp(position, eye.z / (eye.z - gap))
 	var separation := Vector2(projected.x, projected.y).distance_to(local_xy)
-	var clear_of_core := smoothstep(0.32, 1.02, separation)
-	var strength := lerpf(0.13, 1.0, clear_of_core)
-	_plasma.set_shader_parameter(&"light", strength * freshness * fade)
+	var clear_of_core := smoothstep(0.56, 1.24, separation)
+	brightness = clear_of_core * freshness * fade
+	_plasma.set_shader_parameter(&"light", brightness)
 	_plasma.set_shader_parameter(&"seconds", ms * 0.001)
 	_plasma.set_shader_parameter(&"pass", 1.0 - smoothstep(0.0, 6.0, absf(gap)))
 	return true

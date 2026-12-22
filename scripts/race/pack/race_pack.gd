@@ -90,6 +90,8 @@ func present(ms: float, station: Transform3D, flight: RaceFlight) -> Vector2:
 			var radius_sq := offset.length_squared() + rival.position.z ** 2
 			field += offset * (0.86 * rival.freshness / (1.0 + radius_sq))
 	_display.present(ms, _duration_ms, flight, _order)
+	var core := station * Vector3(flight.xy.x, flight.xy.y, 0.0)
+	_display.pennants.present(ms, _camera, core, _order)
 	return field.limit_length(0.45)
 
 
