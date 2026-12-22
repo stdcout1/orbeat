@@ -71,7 +71,9 @@ time. It describes only those samples.
 ## Measure race pacing
 
 ```sh
-WEB_GPU=1 node tools/web/pacing.cjs "$web" "$out/pace.json" 1920 17
+WEB_GPU=1 node tools/web/pacing.cjs "$web" "$out/pace.json" 1920 24
+WEB_GPU=0 node tools/web/pacing.cjs "$web" "$out/cpu.json" 320 24
+WEB_GPU=0 WEB_QUALITY=180p node tools/web/pacing.cjs "$web" "$out/scaled.json" 1920 24
 ```
 
 Use a new output path per trial. Repeat at width 3840. For a pre-split
@@ -88,6 +90,27 @@ maximum, gaps over 25 and 50 ms, and the separate `callbacks` cadence.
 The target is at least 59.5 batches/s and **no** gap above 25 ms in every
 trial. Averages can hide a visible hitch. These measurements include
 browser scheduling, not monitor presentation or actual speaker latency.
+
+The CPU command uses Chromium’s SwiftShader. Check `device` to confirm.
+The last command requests a 1920×1080 window with a 320×180 drawing
+buffer. That is not a native 1080p test. The 16:9 limits below are pixel
+budgets. Other aspect ratios keep their shape.
+
+| URL parameter or `WEB_QUALITY` value | Effects | Drawing buffer |
+| --- | --- | --- |
+| Omitted | Automatic | Adaptive |
+| `native` | Automatic | Uncapped |
+| `full` | Full | Uncapped |
+| `fast` | Light | Up to 640×360 |
+| `180p` | Light | Up to 320×180 |
+
+Automatic effects use light shaders on SwiftShader, llvmpipe and softpipe.
+If the browser hides its renderer, they default to full. That choice lasts
+until reload. Adaptive sizing watches visible WebGL commits. When more than
+half the gaps in a 1.5 s sample are slow, it drops one step through 1080p,
+720p, 450p and 360p. It counts gaps of at least 25 ms above 720p or 40 ms
+at 720p and below. Each gap contributes at most 250 ms to the sample.
+It never steps back up during the session or picks 180p on its own.
 
 The custom Nix template keeps Godot's explicit frame commits. It tracks
 scissor and framebuffer bindings per context instead of reading GL state

@@ -14,8 +14,8 @@ obstacle. At the low twin moons, fly high for safety or thread the center
 for the boost. Green trails signal the reward. A red fracture means you
 hit it and lost speed. Fly inside the bright rim of a glass gate. Its flared
 reflections are safe to cross. In solo, look
-for three light gates on a rise into the loudest section. A missed beat
-draws two pink arcs inward.
+for three light gates on a rise into the loudest section. On a miss, a
+pink ripple contracts around the orb.
 
 **Flashing lights and fast motion.** Press **X** to reduce movement on boosts,
 impacts and misses. Use **V** for camera banking, **L** for horizon lights,
@@ -55,6 +55,18 @@ The rail projects the finish distance from the leader's pace. It can move.
 A chevron marks a rival behind you. Look for the pennant as they pass.
 Other pilots tug on your wake without steering your orb.
 Distance is client-reported with server bounds, not cheat-proof.
+
+## Browser quality
+
+Start with the default. The game lowers the drawing resolution if frames
+keep arriving late. It keeps the window size, controls and song timing.
+Reload to try the full resolution again.
+
+If the browser still stutters, add `?quality=fast` to the game URL. This
+uses lighter effects and limits the drawing buffer to 640×360 at 16:9.
+For software rendering, `?quality=180p` lowers the limit to 320×180. Text
+will look softer. Use `?quality=full` for full effects at the browser’s
+native drawing resolution, even on slow devices.
 
 ## Build
 
