@@ -91,6 +91,10 @@ pack. Browser builds need HTTPS (or localhost for testing), cross-origin
 isolation and WebGL 2. See [deployment](docs/deployment.md) for server setup
 and [browser tests](tools/web/README.md) for replays and performance checks.
 
+For an optional [solo difficulty playtest](tools/playtest/README.md), run
+`tools/playtest/run.sh normal one`. The pilot takes one decision at a time.
+It runs only when requested, outside the test suite.
+
 ## Notices
 
 Godot [license](licenses/LICENSE.txt) and [third-party notices](licenses/COPYRIGHT.txt).
