@@ -28,6 +28,7 @@ void fragment() {
 	float d;
 	float band;
 	float sparks = 0.0;
+	float width = 0.021 + 0.012 * crest;
 	if (charge.z < 1.5) {
 		float turn = atan(abs(p.x), -p.y + 0.00001) / PI;
 		float front = fill - turn;
@@ -43,10 +44,12 @@ void fragment() {
 		float ring = orbit + 0.77 * (1.0 - fill) - 0.19 * release;
 		d = abs(r - ring);
 		float arc = min(abs(p.x), abs(p.y)) / ring;
-		band = 1.0 - smoothstep(0.12, 0.49 + 0.28 * crest, arc);
-		guide *= 0.48;
+		// Perfect hits snap fill to one, but crest retains the actual timing offset.
+		float closure = smoothstep(0.5, 1.0, crest);
+		band = 1.0 - smoothstep(0.12, 0.49 + 0.28 * crest, arc - 0.6 * closure * closure);
+		width = mix(width, 0.018, closure);
+		guide *= 0.48 * (1.0 - closure);
 	}
-	float width = 0.021 + 0.012 * crest;
 	float strand = exp(-d * d / (width * width)) * band;
 	float halo = exp(-d * 14.0) * band;
 	float ink = guide * (0.21 + 0.39 * crest) + strand + sparks;
