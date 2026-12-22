@@ -167,16 +167,26 @@ func test_empty_library_offers_import_and_tab_skips_unavailable_tiers() -> void:
 	menu.free()
 
 
-func test_home_shows_only_play_and_multiplayer_and_the_title_opens_local_maps() -> void:
+func test_library_is_only_on_home_and_the_song_title_opens_local_maps() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var menu := _menu_with_map(tree)
 	var visible := []
 	for button: Button in menu.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree():
 			visible.append(button.text)
-	assert_eq(visible, ["PLAY", "MULTIPLAYER"])
+	assert_eq(visible, ["PLAY", "MULTIPLAYER", "LIBRARY"])
 	assert_true(_button(menu, "Play").has_focus())
+	var library := _button(menu, "Library")
+	var visits := []
+	menu.community_requested.connect(func() -> void: visits.append("library"))
+	_press(tree, KEY_DOWN)
+	_press(tree, KEY_DOWN)
+	assert_true(library.has_focus())
+	_press(tree, KEY_ENTER)
+	_click(tree, Vector2(323, 553))
+	assert_eq(visits, ["library", "library"])
 	_click(tree, Vector2(323, 341))
+	assert_false(library.is_visible_in_tree())
 	assert_true(_button(menu, "Start").has_focus())
 	_click(tree, Vector2(120, 264))
 	assert_true(_button(menu, "Guest song").has_focus())
@@ -185,9 +195,45 @@ func test_home_shows_only_play_and_multiplayer_and_the_title_opens_local_maps() 
 	_click(tree, Vector2(128, 203))
 	assert_true(_button(menu, "Play").has_focus())
 	_click(tree, Vector2(323, 460))
+	assert_false(library.is_visible_in_tree())
 	assert_true(_button(menu, "Find a rival").has_focus())
 	_click(tree, Vector2(468, 555))
+	assert_false(library.is_visible_in_tree())
 	assert_true(_button(menu, "Join").is_visible_in_tree())
+	menu.free()
+
+
+func test_community_back_restores_home_focus_but_import_returns_to_the_same_setup() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu := _menu_with_map(tree)
+	var community := CommunityLibrary.new()
+	tree.root.add_child(community)
+	var songs := SongLibrary.new()
+	community.connect_menu(menu, songs, Callable())
+	menu.hide()
+	community.shelf.show_page([], 0, 0)
+	_press(tree, KEY_ESCAPE)
+	assert_true(_button(menu, "Library").has_focus())
+	menu.hide()
+	community.shelf.show_notice("Offline")
+	_press(tree, KEY_ENTER)
+	assert_true(_button(menu, "Library").has_focus())
+	_button(menu, "Multiplayer").pressed.emit()
+	var course := SongLibrary.Course.new()
+	course.title = "Guest song"
+	community.imported(course)
+	_press(tree, KEY_ENTER)
+	assert_true(_button(menu, "Find a rival").has_focus())
+	_button(menu, "Race a friend").pressed.emit()
+	menu.set_shareable(true)
+	var share := menu.find_children("*", "CheckBox", true, false)[0] as CheckBox
+	share.button_pressed = true
+	community.imported(course)
+	_press(tree, KEY_ESCAPE)
+	assert_true(_button(menu, "Join").is_visible_in_tree())
+	assert_false(share.button_pressed)
+	community.free()
+	songs.free()
 	menu.free()
 
 
@@ -197,7 +243,6 @@ func test_preview_stops_before_pickers_selection_changes_navigation_and_start() 
 	var events := []
 	menu.preview_requested.connect(menu.set_previewing.bind(true))
 	menu.preview_stopped.connect(func() -> void: events.append("stop"))
-	menu.community_requested.connect(func() -> void: events.append("library"))
 	menu.import_requested.connect(func() -> void: events.append("import"))
 	menu.select_map.connect(func(tier: String) -> void: events.append(tier))
 	menu.enter.connect(
@@ -213,12 +258,10 @@ func test_preview_stops_before_pickers_selection_changes_navigation_and_start() 
 	menu.set_previewing(false)
 	assert_true(_button(menu, "Preview").has_focus())
 	assert_eq(events, ["stop"])
-	for button in ["Library", "+ Import", "Expert", "Start"]:
+	for button in ["+ Import", "Expert", "Start"]:
 		_button(menu, "Preview").pressed.emit()
 		_button(menu, button).pressed.emit()
-	assert_eq(
-		events, ["stop", "stop", "library", "stop", "import", "stop", "expert", "stop", "solo"]
-	)
+	assert_eq(events, ["stop", "stop", "import", "stop", "expert", "stop", "solo"])
 	events.clear()
 	_button(menu, "Preview").pressed.emit()
 	_button(menu, "Maps").pressed.emit()
@@ -243,7 +286,7 @@ func test_import_and_track_changes_clear_private_consent_even_before_a_chart_loa
 	var share := menu.find_children("*", "CheckBox", true, false)[0] as CheckBox
 	assert_true(share.is_visible_in_tree())
 	assert_false(share.button_pressed)
-	for action in ["+ Import", "Library", "Expert"]:
+	for action in ["+ Import", "Expert"]:
 		share.button_pressed = true
 		_button(menu, action).pressed.emit()
 		assert_false(share.button_pressed)

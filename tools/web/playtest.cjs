@@ -131,8 +131,10 @@ async function play(browser, origin) {
     const [a, b] = pilots;
     const both = fn => Promise.all(pilots.map(fn));
     await both(p => p.click(323, 460));
+    await a.shot('multiplayer');
     await a.loadSong();
     await both(p => p.click(468, 555));
+    await b.shot('friends');
     await a.click(100, 480);
     await a.shot('permission');
     await a.click(190, 595);

@@ -88,11 +88,15 @@ async function exercise(browser, origin) {
     await host.click(441, 325);
     await host.page.waitForFunction(() => samples.silentAfterStart > 170);
     await host.shot('hard');
-    await host.click(406, 203);
+    await host.page.keyboard.press('Escape');
+    await delay(300);
+    await host.click(323, 553);
     assert.equal((await host.response(0, 'page')).total, 0);
     await host.shot('empty');
     await host.page.keyboard.press('Escape');
     await delay(300);
+    await host.shot('library-return');
+    await host.click(323, 341);
     await host.page.evaluate(() => {
         const read = File.prototype.arrayBuffer;
         File.prototype.arrayBuffer = async function () {
@@ -104,7 +108,7 @@ async function exercise(browser, origin) {
     const picking = host.pick();
     await host.page.waitForFunction(() => !!window.resumeRead);
     await host.page.keyboard.press('Escape');
-    await host.click(406, 203);
+    await host.click(323, 553);
     await host.shot('reading');
     await host.page.evaluate(() => resumeRead());
     await picking;
@@ -132,8 +136,7 @@ async function exercise(browser, origin) {
     await host.page.close();
 
     const guest = await player(browser, origin, 'guest');
-    await guest.click(323, 341);
-    await guest.click(406, 203);
+    await guest.click(323, 553);
     assert.deepEqual((await guest.response(0, 'page')).items, [offer]);
     await guest.shot('community');
     await guest.click(333, 323);
@@ -141,11 +144,13 @@ async function exercise(browser, origin) {
     await guest.waitFor('all bytes', () => guest.transfers[1].down === offer.size);
     await delay(1100);
     await guest.shot('installed');
-    await guest.click(406, 203);
+    await guest.page.keyboard.press('Escape');
+    await delay(300);
+    await guest.click(323, 553);
     assert.equal((await guest.response(2, 'page')).total, 1);
     await guest.click(333, 323);
     const started = guest.page.waitForEvent('console', m => m.text() === 'Race started: Daybreak, full.hard');
-    await guest.click(221, 555);
+    await guest.page.keyboard.press('Enter');
     await started;
     await guest.page.waitForFunction(() => window.samples?.active > 375);
     await guest.shot('play');

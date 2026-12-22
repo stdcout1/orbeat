@@ -50,7 +50,7 @@ function readScreen() {
         play: count(96, 526, 244, 54, signal) > 6800,
         consent: count(96, 370, 207, 39, signal) > 4000,
         tier, rows,
-        daybreakDescender: count(106, 281, 45, 9, ice) > 10,
+        daybreakDescender: count(118, 281, 45, 9, ice) > 10,
         zipAlert: count(80, 644, 522, 62, near(255, 139, 148)) > 150,
         exit: count(1130, 22, 122, 45, moon) > 50,
         lights: count(980, 646, 270, 74, (r, g, b) => r > 145 && g > 70 && r > b + 30 && r > 1.23 * g),

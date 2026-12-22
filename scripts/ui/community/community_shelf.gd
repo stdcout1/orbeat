@@ -226,7 +226,7 @@ func _narrow(query: String) -> void:
 		matches += int(row.visible)
 	_empty.visible = matches == 0
 	_empty.text = (
-		"No public maps yet.\nYou can choose to share a map after importing it."
+		"No public maps yet.\nYou can share a map after importing it in Play."
 		if _rows.get_child_count() == 0
 		else "No matches on this page."
 	)

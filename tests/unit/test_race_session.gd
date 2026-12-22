@@ -262,11 +262,14 @@ func test_import_requires_a_fresh_permission_decision_without_starting_a_race() 
 		assert_eq(game.menu.get_viewport().gui_get_focus_owner().text, "START")
 
 
-func test_library_hit_on_dawnline_cannot_offer_to_publish_or_relay_the_builtin() -> void:
+func test_library_hit_selects_the_offered_tier_without_sharing_the_builtin() -> void:
 	var info := game.library.offer(game.selection, PackedByteArray())
+	game.menu.select_map.emit("expert")
 	game.menu.hide()
 	game.community.shelf.show_page([info], 0, 1)
 	game.community.shelf.download_requested.emit(info)
+	assert_eq(game.selection.map_id, "full.normal")
+	assert_eq(game.menu.get_viewport().gui_get_focus_owner().text, "START")
 	assert_true(game.menu.visible)
 	assert_false(game.community.shelf.visible)
 	assert_false(game.menu._share.visible)

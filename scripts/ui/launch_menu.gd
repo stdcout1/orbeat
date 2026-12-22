@@ -42,6 +42,7 @@ var _difficulty: Label
 var _notice: Label
 var _play: Button
 var _multiplayer: Button
+var _community: Button
 var _start: Button
 var _left_hint: Label
 var _right_hint: Label
@@ -194,6 +195,12 @@ func return_to_setup(message := "") -> void:
 	_show_page(Page.SOLO if _page == Page.HOME else _page, message)
 
 
+func return_from_community() -> void:
+	_show_page(_page)
+	if _page == Page.HOME:
+		_community.grab_focus()
+
+
 func _show_page(page: Page, message := "") -> void:
 	_page = page
 	_show_panel(_form)
@@ -320,14 +327,19 @@ func show_status(title: String, value: String, summary: String, button := "Cance
 
 
 func _build_home() -> void:
-	_play = action(_home, "PLAY", Rect2(86, 294, 474, 94), 60, true)
+	_play = action(_home, "PLAY", Rect2(86, 280, 474, 94), 60, true)
 	_play.icon = preload("res://scripts/ui/library/play.svg")
 	_play.pressed.connect(show_setup)
-	_multiplayer = action(_home, "MULTIPLAYER", Rect2(86, 413, 474, 94), 53)
+	_multiplayer = action(_home, "MULTIPLAYER", Rect2(86, 393, 474, 94), 53)
 	_multiplayer.icon = preload("res://scripts/ui/library/pilots.svg")
 	_multiplayer.pressed.connect(_show_page.bind(Page.MULTIPLAYER))
-	_outline(_multiplayer)
-	for button: Button in [_play, _multiplayer]:
+	_community = action(_home, "LIBRARY", Rect2(86, 506, 474, 94), 53)
+	_community.icon = preload("res://scripts/ui/community/library.svg")
+	_community.tooltip_text = "Browse and download community maps"
+	_community.pressed.connect(community_requested.emit)
+	for button: Button in [_play, _multiplayer, _community]:
+		if button != _play:
+			_outline(button)
 		button.add_theme_font_override("font", HEAD)
 		_inset_icon(button, 55, 30 if button == _play else 20)
 		LaunchArt.Cue.new(button, INK if button == _play else SIGNAL)
@@ -397,13 +409,11 @@ func _build_maps() -> void:
 	_maps.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_maps.pressed.connect(_open_library)
 	_maps.draw.connect(_draw_list_icon)
-	_title = caption(_maps, "", Rect2(4, 0, 394, 68), 42, ICE, true)
-	var community := action(_setup, "Library", Rect2(344, 181, 124, 44), 18)
-	community.icon = preload("res://scripts/ui/library/globe.svg")
-	_inset_icon(community, 12)
-	community.tooltip_text = "Browse the community library"
-	community.pressed.connect(_leave_selection)
-	community.pressed.connect(community_requested.emit)
+	for state in ["normal", "pressed", "hover", "hover_pressed", "disabled", "focus"]:
+		_maps.get_theme_stylebox(state).content_margin_right = 16
+	var surface := _maps.get_theme_stylebox("normal") as StyleBoxFlat
+	surface.bg_color = Color(ICE, 0.055)
+	_title = caption(_maps, "", Rect2(16, 0, 380, 68), 42, ICE, true)
 	_import_zip = action(_setup, "+ Import", Rect2(476, 181, 116, 44), 18)
 	_import_zip.tooltip_text = "Choose an m2m ZIP with a map and audio"
 	_import_zip.pressed.connect(_leave_selection)
@@ -418,7 +428,7 @@ func _build_maps() -> void:
 		_tiers.append(b)
 	_place(_setup, _timeline, Rect2(84, 358, 504, 140))
 	_empty = caption(
-		_setup, "Open Library or import a map ZIP to play.", Rect2(84, 358, 504, 140), 20, ICE
+		_setup, "Import a map ZIP or open Library from Home.", Rect2(84, 358, 504, 140), 20, ICE
 	)
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -427,7 +437,7 @@ func _draw_list_icon() -> void:
 	var ink := SIGNAL if _maps.is_hovered() or _maps.has_focus() else ICE
 	for i in 3:
 		var y := 28 + i * 6
-		_maps.draw_line(Vector2(430, y), Vector2(447, y), ink, 2, true)
+		_maps.draw_line(Vector2(414, y), Vector2(431, y), ink, 2, true)
 
 
 func _build_join() -> void:

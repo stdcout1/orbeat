@@ -24,9 +24,14 @@ and **G** to switch between long and short trails. **Esc** leaves a race.
 ## Start a race
 
 Choose **Play**, pick a map and difficulty, then **Start**. Press Enter
-twice from the title to race the selected chart. **Preview** plays up to
-12 seconds. The built-in song, [Dawnline](tools/dawnline/README.md), has
-four difficulties.
+twice from the title to race the selected chart (initially **Dawnline · Normal**).
+**Preview** plays up to 12 seconds. Higher stars mean faster tapping. The
+curve shows how the pace changes over the song. The built-in song,
+[Dawnline](tools/dawnline/README.md), has four difficulties.
+
+Choose **Library** on the home screen to browse community maps. **Back**
+or **Esc** returns home. Downloading a map opens **Play** with that song
+and difficulty selected.
 
 **Maps** lists local songs. **+ Import** saves a [WAV map ZIP](docs/import.md)
 on this device. **Keep private** is the default. Choose **Share publicly**

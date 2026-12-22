@@ -42,8 +42,7 @@ func _browse(offset: int) -> void:
 func _download(item: Dictionary) -> void:
 	var local := _songs.locate(item)
 	if local:
-		installed.emit(local)
-		_return()
+		_return(local)
 		return
 	_request = LibraryRequest.new()
 	_start(_request.download(_server.call(), item), "Downloading…")
@@ -105,8 +104,7 @@ func _show_result(request: LibraryRequest) -> void:
 		"file":
 			var course := _songs.accept_shared(request.bytes, request.offer)
 			if course:
-				installed.emit(course)
-				_return()
+				_return(course)
 			else:
 				shelf.show_notice(_songs.last_error)
 		"error":
@@ -133,10 +131,14 @@ func _cancel() -> void:
 	_pending = null
 
 
-func _return() -> void:
+func _return(course: SongLibrary.Course = null) -> void:
 	_cancel()
 	shelf.hide()
-	_menu.return_to_setup()
+	if course:
+		installed.emit(course)
+		_menu.show_setup()
+	else:
+		_menu.return_from_community()
 
 
 func _exit_tree() -> void:
