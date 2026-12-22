@@ -25,8 +25,7 @@ def encode(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
-def stored_offer(raw):
-    # The stored digest and map were verified at publication, but the ruleset can change.
+def rekey_stored_offer(raw):
     offer = json.loads(raw)
     offer["key"] = course_key(offer["digest"], offer["map_id"])
     return offer
@@ -61,7 +60,7 @@ class Catalog:
             rows = db.execute(
                 "SELECT offer FROM packages ORDER BY id LIMIT ? OFFSET ?", (PAGE_SIZE, offset)
             )
-            items = [stored_offer(offer) for (offer,) in rows]
+            items = [rekey_stored_offer(offer) for (offer,) in rows]
         return {"type": "page", "offset": offset, "total": total, "items": items}
 
     def find(self, digest):
@@ -69,7 +68,7 @@ class Catalog:
             row = db.execute(
                 "SELECT id, offer FROM packages WHERE digest = ?", (digest,)
             ).fetchone()
-            return (row[0], stored_offer(row[1])) if row else (None, None)
+            return (row[0], rekey_stored_offer(row[1])) if row else (None, None)
 
     def read(self, package, start, length):
         with closing(sqlite3.connect(self.path)) as db:
@@ -90,14 +89,14 @@ class Catalog:
                 "SELECT offer FROM packages WHERE digest = ?", (offer["digest"],)
             ).fetchone()
             if row:
-                return {"type": "duplicate", "offer": stored_offer(row[0])}
+                return {"type": "duplicate", "offer": rekey_stored_offer(row[0])}
             versions = 0
             for saved, other in db.execute(
                 "SELECT offer, charts FROM packages WHERE audio = ? ORDER BY id", (audio,)
             ):
                 existing = {key: list(map(tuple, rows)) for key, rows in json.loads(other).items()}
                 if similar(existing, charts):
-                    return {"type": "duplicate", "offer": stored_offer(saved)}
+                    return {"type": "duplicate", "offer": rekey_stored_offer(saved)}
                 versions += 1
             if versions >= MAX_VERSIONS:
                 return {"type": "error", "reason": "Too many versions of this recording"}
