@@ -90,7 +90,7 @@ static func offer(info: Variant) -> bool:
 		and info.get("map_id") in MAP_IDS
 		and sha(info.get("digest"))
 		and sha(info.get("key"))
-		and info.key == ("race2:" + info.digest + ":" + info.map_id).sha256_text()
+		and info.key == LibraryShare.course_key(info.digest, info.map_id)
 		and integer(info.get("duration_ms"), 1, MAX_DURATION_MS)
 		and integer(info.get("size"), 0, MAX_BYTES)
 		and info.get("sha256") is String

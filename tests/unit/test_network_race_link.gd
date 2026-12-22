@@ -43,7 +43,7 @@ func _offer(bytes := PackedByteArray()) -> Dictionary:
 		"title": "Test: 1.0",
 		"map_id": "full.normal",
 		"digest": digest,
-		"key": ("race2:" + digest + ":full.normal").sha256_text(),
+		"key": ("race3:" + digest + ":full.normal").sha256_text(),
 		"duration_ms": DURATION,
 		"size": bytes.size(),
 		"sha256": "" if bytes.is_empty() else hash.finish().hex_encode(),

@@ -93,9 +93,10 @@ func test_warning_pull_and_solid_contact_are_distinct() -> void:
 	assert_true(rim.pull.x < warning.pull.x and rim.pull.y == 0.0)
 	assert_eq(course.sample(first, -edge).contact_id, rim.contact_id)
 	assert_eq(course.sample(first, edge + Vector2(0.001, 0)).contact_id, -1)
-	for offset in [-90, 90]:
+	for offset in [-50, 50]:
 		assert_eq(course.sample(first + offset, Vector2.ZERO).contact_id, first)
-	for offset in [-91, 91]:
+		assert_eq(course.sample(first + offset, edge).contact_id, -1)
+	for offset in [-55, 55, -90, 90]:
 		assert_eq(course.sample(first + offset, Vector2.ZERO).contact_id, -1)
 
 

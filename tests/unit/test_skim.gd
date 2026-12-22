@@ -6,6 +6,7 @@ var flight := RaceFlight.new()
 
 
 func before_each() -> void:
+	course.path = FlightPath.new(SongFingerprint.new())
 	crossing.time_ms = 505
 	crossing.kind = "eye"
 	course._times = [crossing.time_ms]
@@ -62,11 +63,11 @@ func test_award_only_after_last_possible_contact_and_only_once() -> void:
 
 
 func test_clipping_the_rim_at_either_edge_cancels_a_near_miss() -> void:
-	for t in [415, 595]:
+	for t in [500, 510]:
 		flight.configure([], 3000, course.sample)
 		move_rim(0.1)
 		flight.advance(t - 5, Vector2.ZERO, false)
-		move_rim(0)
+		move_rim(-0.04)
 		assert_eq(flight.advance(t, Vector2.ZERO, false)[0].kind, "crash")
 		move_rim(0.1)
 		assert_eq(flight.advance(1500, Vector2.ZERO, false), [])

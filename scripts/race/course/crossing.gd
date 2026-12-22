@@ -61,18 +61,29 @@ func paired() -> bool:
 
 
 func clearance(xy: Vector2, far_moon := false) -> float:
-	var offset := xy - center
+	return surface_gap(Vector3(xy.x, xy.y, 0.0), far_moon)
+
+
+func surface_gap(point: Vector3, far_moon := false) -> float:
+	var offset := point - Vector3(center.x, center.y, 0.0)
 	match kind:
 		"eye":
-			return EYE_RADIUS - offset.length() - CORE
+			return _rim_gap(EYE_RADIUS - Vector2(offset.x, offset.y).length(), point.z)
 		"slit":
-			return SLIT_HALF_HEIGHT - absf(offset.y) - CORE
+			return _rim_gap(SLIT_HALF_HEIGHT - absf(offset.y), point.z)
 		"glass":
-			return -_triangle_distance(offset / GLASS_SCALE) * GLASS_SCALE - CORE
+			var local := Vector2(offset.x, offset.y) / GLASS_SCALE
+			return _rim_gap(-_triangle_distance(local) * GLASS_SCALE, point.z)
 		"moons", "exit":
 			offset.x = absf(offset.x) + (moon_offset if far_moon else -moon_offset)
 	var gap := offset.length() - radius - CORE
-	return minf(gap, FRONT_EDGE - front * xy.x - CORE) if front != 0.0 else gap
+	if front == 0.0:
+		return gap
+	return minf(gap, _rim_gap(FRONT_EDGE - front * point.x, point.z))
+
+
+func _rim_gap(opening: float, depth: float) -> float:
+	return Vector2(maxf(0.0, opening), depth).length() - CORE
 
 
 func gravity(xy: Vector2) -> Vector2:

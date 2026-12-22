@@ -4,6 +4,7 @@ extends Control
 const MIN_GAP_MS := FlightPhrases.GAP_MS
 const WARNING_MS := float(FlightPhrases.WARNING_MS)
 const CROSSING_MS := 90.0
+const PROXIMITY_MS := 200.0
 const SKIM_CLEARANCE := 0.20
 const EXIT_MS := 600.0
 const PREVIEW_MS := 7000.0
@@ -195,13 +196,8 @@ func sample(ms: float, xy: Vector2) -> Dictionary:
 	var reading := {"pull": Vector2.ZERO, "contact_id": -1}
 	if well:
 		var delta := ms - well.time_ms
-		if absf(delta) <= CROSSING_MS:
-			var margin := well.clearance(xy)
-			if margin <= 0.000001:
-				reading.contact_id = well.time_ms
-			elif margin <= SKIM_CLEARANCE:
-				if not well.forked or well.clearance(xy, true) <= SKIM_CLEARANCE:
-					reading.skim_id = well.time_ms
+		if absf(delta) <= PROXIMITY_MS:
+			_read_clearance(well, ms, xy, reading)
 		var strength := smoothstep(-WARNING_MS, -CROSSING_MS, delta)
 		strength *= 1.0 - smoothstep(CROSSING_MS, EXIT_MS, delta)
 		reading.pull = well.gravity(xy) * strength
@@ -210,6 +206,20 @@ func sample(ms: float, xy: Vector2) -> Dictionary:
 	if _passage:
 		_passage.sample(ms, xy, reading)
 	return reading
+
+
+func _read_clearance(well: Crossing, ms: float, xy: Vector2, reading: Dictionary) -> void:
+	var point := Vector3(xy.x, xy.y, 0.0)
+	if ms != well.time_ms:
+		var frame := path.station(well.time_ms)
+		var pilot := path.station(ms)
+		point = frame.basis.transposed() * (pilot.origin - frame.origin + pilot.basis * point)
+	var gap := well.surface_gap(point)
+	if gap <= 0.000001:
+		reading.contact_id = well.time_ms
+	elif gap <= SKIM_CLEARANCE and absf(ms - well.time_ms) <= CROSSING_MS:
+		if not well.forked or well.surface_gap(point, true) <= SKIM_CLEARANCE:
+			reading.skim_id = well.time_ms
 
 
 func _tide_at(ms: float) -> Crossing:

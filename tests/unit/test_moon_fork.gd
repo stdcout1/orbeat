@@ -143,14 +143,15 @@ func test_overflight_or_thread_the_tide_exit_then_the_opposite_saddle() -> void:
 
 func test_clipping_on_entry_or_exit_cancels_the_whole_thread() -> void:
 	var early := _dive(17425)
-	assert_eq(early.advance(20035, Vector2.ZERO, false)[0].kind, "crash")
-	early.advance(20060, Vector2.RIGHT, false)
-	early.advance(20215, Vector2.ZERO, false)
-	assert_eq(course.sample(20215, early.xy).skim_id, 20125)
+	assert_eq(early.advance(20105, Vector2.ZERO, false), [])
+	assert_eq(early.advance(20110, Vector2.ZERO, false)[0].kind, "crash")
+	early.advance(20215, Vector2.RIGHT, false)
+	assert_eq(course.sample(20215, early.xy).contact_id, -1)
 	var late := _dive()
-	late.advance(20100, Vector2.ZERO, false)
-	assert_eq(course.sample(20100, late.xy).skim_id, 20125)
-	assert_eq(late.advance(20215, Vector2.RIGHT, false)[0].kind, "crash")
+	late.advance(20065, Vector2.ZERO, false)
+	assert_eq(late.advance(20125, Vector2.RIGHT, false), [])
+	assert_eq(course.sample(20125, late.xy).skim_id, 20125)
+	assert_eq(late.advance(20130, Vector2.RIGHT, false)[0].kind, "crash")
 	for flight in [early, late]:
 		flight.advance(21000, Vector2.ZERO, false)
 		assert_eq(flight.collisions, 1)

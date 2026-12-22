@@ -16,7 +16,7 @@ OFFER = {
     "title": "Synthetic",
     "map_id": "full.normal",
     "digest": "b" * 64,
-    "key": hashlib.sha256(f"race2:{'b' * 64}:full.normal".encode()).hexdigest(),
+    "key": hashlib.sha256(f"race3:{'b' * 64}:full.normal".encode()).hexdigest(),
     "duration_ms": 10_000,
     "size": 0,
     "sha256": "",
