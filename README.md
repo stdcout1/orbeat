@@ -3,17 +3,19 @@
 [Play Orbeat in your browser](https://orbeat.nasirk.ca/).
 
 Race the length of a song. Steer with **WASD** or the **arrow keys**. Press
-**Space** when the two blue arcs meet above your core. The arcs turn gold
-within 45 ms of the beat. The timing line, judgement and streak stay below
-the orb. Catch a double or triple chord
-with one press. The larger pearl gives a bigger boost. The music never speeds
+**Space** when the four arcs close on your core. They turn gold within
+45 ms of the beat. The timing line, judgement and streak stay below the orb.
+Catch a double or triple chord with one press. The larger pearl gives a bigger boost. The music never speeds
 up. Whoever travels farthest before the track ends wins.
 
 Fly through the dust around a planet. Keep your core clear of its bright
 rim. In solo races, a close pass earns a short boost once you clear the
 obstacle. At the low twin moons, fly high for safety or thread the center
 for the boost. Green trails signal the reward. A red fracture means you
-hit it and lost speed. A missed beat draws two pink arcs inward.
+hit it and lost speed. Fly inside the bright rim of a glass gate. Its flared
+reflections are safe to cross. In solo, look
+for three light gates on a rise into the loudest section. A missed beat
+draws two pink arcs inward.
 
 **Flashing lights and fast motion.** Press **X** to reduce movement on boosts,
 impacts and misses. Use **V** for camera banking, **L** for horizon lights,
@@ -21,9 +23,17 @@ and **G** to switch between long and short trails. **Esc** leaves a race.
 
 ## Start a race
 
-Pick a name, difficulty and **Play**. The built-in song,
-[Dawnline](tools/dawnline/README.md), includes four charts.
-Use **+ Import** for a [WAV map ZIP](docs/import.md) and **Maps** to switch songs.
+Choose **Play**, pick a map and difficulty, then **Start**. Press Enter
+twice from the title to race the selected chart. **Preview** plays up to
+12 seconds. The built-in song, [Dawnline](tools/dawnline/README.md), has
+four difficulties.
+
+**Maps** lists local songs. **+ Import** saves a [WAV map ZIP](docs/import.md)
+on this device. **Keep private** is the default. Choose **Share publicly**
+only if you can distribute every map and the recording. Anyone on the server
+can download a copy from **Library** when the operator enables it.
+
+Choose **Multiplayer** for either of these modes.
 
 - **Race a friend**. Choose the map and difficulty before hosting. Copy the
   six-character code and send it privately. Your friends enter the code under
@@ -37,8 +47,8 @@ Use **+ Import** for a [WAV map ZIP](docs/import.md) and **Maps** to switch song
 
 Look at the top right for your place and a colored dot for each active pilot.
 The rail projects the finish distance from the leader's pace. It can move.
-Look for the pennant above or below a nearby rival. Other pilots tug on
-your wake without steering your orb.
+A chevron marks a rival behind you. Look for the pennant as they pass.
+Other pilots tug on your wake without steering your orb.
 Distance is client-reported with server bounds, not cheat-proof.
 
 ## Build

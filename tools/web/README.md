@@ -9,17 +9,21 @@ and Python 3. Run from the repository root. Set `PLAYWRIGHT_CORE` and
 web=$(nix build .#web --no-link --print-out-paths)
 host=$(nix build .#race-server --no-link --print-out-paths)/bin/orbeat-server
 out=$(mktemp -d)
-mkdir "$out/solo" "$out/pair"
+mkdir "$out/solo" "$out/pair" "$out/library"
 python3 tools/web/test_song.py "$out/Daybreak.zip"
 node tools/web/smoke.cjs "$web" "$out/flight.png"
 node tools/web/solo.cjs "$web" "$out/Daybreak.zip" "$out/solo"
+node tools/web/community.cjs "$web" "$host" "$out/Daybreak.zip" "$out/library"
 node tools/web/playtest.cjs "$web" "$host" "$out/Daybreak.zip" "$out/pair"
 ```
 
 The real browser tests use a silent Web Audio sink. They exercise the menu,
 difficulty selection, bad and good imports, search, reload, solo controls,
 restart, results, private sharing, a public rematch and a forfeit. Check the
-screenshots alongside the assertions. The separate [desktop and WebAssembly
+screenshots alongside the assertions. The community test starts its own
+library, holds a pending file read open, checks the private default, confirms
+publication and an exact duplicate, then downloads and reuses the map in a
+second profile. The separate [desktop and WebAssembly
 replay](parity/README.md) compares song-time simulation events and movement,
 not rendered pixels or speaker latency.
 
@@ -34,7 +38,9 @@ one fresh trial. The script refuses to overwrite a recorded trial.
 ```sh
 python3 tools/web/test_song.py "$out/full.zip" --full
 for i in 1 2 3 4 5; do
-  for variant in base window; do
+  order="base window"
+  if [ $((i % 2)) = 0 ]; then order="window base"; fi
+  for variant in $order; do
     dir="$out/target-$variant-$i"
     mkdir "$dir"
     if [ "$variant" = base ]; then
@@ -61,6 +67,35 @@ preparing the race, not just disk writes. The host's initial import and packing
 happen before approval. Each summary lists minimum, median and maximum milliseconds.
 The observed minimum speedup divides the fastest old time by the slowest new
 time. It describes only those samples.
+
+## Measure race pacing
+
+```sh
+WEB_GPU=1 node tools/web/pacing.cjs "$web" "$out/pace.json" 1920 17
+```
+
+Use a new output path per trial. Repeat at width 3840. For a pre-split
+title that starts solo on the first Enter, set `OLD_MENU=1`. Each run starts
+a fresh Chromium process, measures two seconds on the home screen, then
+sends steering and Space events on Dawnline Normal. The race interval
+starts three seconds after the start log. Check the input delays and
+actual drawing buffer, not just the requested width. Compare at least
+five pairs with alternating order. Use up to 140 seconds for a longer run.
+
+`race` counts draw batches per second and intervals between the ends of
+successive batches, including gaps across either boundary. Compare p99,
+maximum, gaps over 25 and 50 ms, and the separate `callbacks` cadence.
+The target is at least 59.5 batches/s and **no** gap above 25 ms in every
+trial. Averages can hide a visible hitch. These measurements include
+browser scheduling, not monitor presentation or actual speaker latency.
+
+The custom Nix template keeps Godot's explicit frame commits. It tracks
+scissor and framebuffer bindings per context instead of reading GL state
+back twice per blit. This assumes Godot owns the context. Don't inject
+third-party draws into it. The build checks the complete original JS hash,
+template anchors and mocked GL transitions before patching. For an engine
+update, audit every framebuffer and scissor writer before changing the pin
+in `present.cjs`. The shader fallback still queries its state.
 
 ## Measure rendering
 

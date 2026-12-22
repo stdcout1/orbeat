@@ -13,7 +13,7 @@ pilot. Everyone who downloads can keep a copy. Public matchmaking never
 transfers files. Browser storage belongs to the site and browser profile. Private browsing, quota limits or clearing site data may
 prevent persistence. Keep the original ZIP.
 
-Use **+ Import** once. Open **Maps**, type part of a title, then use the
+Choose **Play → + Import**. Open **Maps**, type part of a title, then use the
 arrows and **Enter** to select it. **Esc** goes back. The unfiltered list
 starts with Dawnline. Importing the same ZIP again reuses its directory.
 
@@ -26,6 +26,29 @@ steering. Two tiers can have identical tap times and the same rating.
 The instrument maps supply flight cues. Repacking the same
 files doesn't change a course key; editing the manifest (even its formatting),
 changing a checked file or choosing another map does.
+
+## Sharing a map
+
+**Keep private** and Esc leave the import on this device. Choose **Share
+publicly** to confirm you have permission to distribute all maps, metadata
+and audio in this import. That starts the upload. Nothing else publishes
+a song, including hosting a private race. A server can disable the library
+without affecting local play.
+
+Open **Library** to browse public maps. Type to filter the current page.
+Choose a row to download and save the package or use your verified copy.
+The original upload contains all difficulties. Downloading never republishes
+a song. If an upload loses its connection, check the library before retrying
+by importing again. Cancellation after sending all bytes may not undo it.
+
+An identical manifest can skip the upload. Otherwise, even a near duplicate
+must transfer for validation. For byte-identical audio and the same playable
+map IDs, the server matches notes once per lane within 12 ms. Each difficulty
+must match at least 92% of the longer chart. Concentrated or repeating edits
+can keep a version separate. This compares note starts, not hold lengths,
+titles or musical similarity. A re-encoded WAV counts as different. Public
+validation also rejects source paths and unsupported metadata. A rejected
+upload leaves your local import intact.
 
 ## Accepted input
 
