@@ -74,6 +74,27 @@ class TransferTests(WireCase):
         await self.closed(ws)
         self.assertEqual(ws.close_code, 1000)
 
+    async def test_windowed_reader_must_ack_every_group_including_partial_tail(self):
+        size = 64 * len(BLOCK) + 3
+        _, guest, _, token = await self.setup_upload(size)
+        await self.upload(token, size)
+        ticket = await self.ticket(guest)
+        ws = await self.file("window8:" + ticket)
+        await self.closed(await self.file(ticket))
+        for _ in range(64):
+            self.assertEqual(await asyncio.wait_for(ws.recv(), 2), BLOCK)
+        with self.assertRaises(TimeoutError):
+            await asyncio.wait_for(ws.recv(), 0.02)
+        await ws.send("ok")
+        self.assertEqual(await asyncio.wait_for(ws.recv(), 2), BLOCK[:3])
+        for _ in range(7):
+            await ws.send("ok")
+        with self.assertRaises(TimeoutError):
+            await asyncio.wait_for(ws.recv(), 0.02)
+        await ws.send("ok")
+        await self.closed(ws)
+        self.assertEqual(ws.close_code, 1000)
+
     async def test_upload_once_concurrent_readers_and_lock_cleanup(self):
         size = 8 * 32768 + 3
         host, a, code, token = await self.setup_upload(size)

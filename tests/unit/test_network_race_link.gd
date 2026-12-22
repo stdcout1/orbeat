@@ -359,6 +359,8 @@ func _file_ticket(upload: bool, bytes: PackedByteArray) -> void:
 	var token := "b".repeat(64)
 	_receive({"type": "ticket", "upload": upload, "token": token})
 	_pump(1)
+	if not upload and bytes.size() > RaceTransfer.ACK_BYTES:
+		token = "window8:" + token
 	assert_eq(_peer.get_packet().get_string_from_utf8(), token)
 	assert_true(_peer.was_string_packet())
 
@@ -370,7 +372,8 @@ func _pump(packets: int) -> void:
 			_link._poll_file()
 		if _listener.is_connection_available():
 			_peer = WebSocketPeer.new()
-			_peer.inbound_buffer_size = 524288
+			_peer.inbound_buffer_size = 4194304
+			_peer.max_queued_packets = 128
 			_peer.outbound_buffer_size = 524288
 			assert_eq(_peer.accept_stream(_listener.take_connection()), OK)
 		if _peer:
@@ -383,19 +386,21 @@ func _pump(packets: int) -> void:
 	fail("Timed out waiting for file peer: %s" % str(_failures))
 
 
-func test_upload_waits_for_each_ack_and_closes_first() -> void:
-	var bytes := "z".repeat(8 * 32768 + 1).to_ascii_buffer()
+func test_upload_bounds_outstanding_groups_and_closes_only_after_final_ack() -> void:
+	var bytes := "z".repeat(64 * 32768 + 1).to_ascii_buffer()
 	_file_ticket(true, bytes)
-	_pump(8)
-	assert_eq(_peer.get_available_packet_count(), 8)
-	for i in 8:
+	_pump(64)
+	assert_eq(_peer.get_available_packet_count(), 64)
+	for i in 64:
 		assert_eq(_peer.get_packet().size(), 32768)
 		assert_false(_peer.was_string_packet())
 	assert_eq(_link._file.done, 0)
 	_peer.send_text("ok")
 	_pump(1)
 	assert_eq(_peer.get_packet(), PackedByteArray([122]))
-	_peer.send_text("ok")
+	assert_eq(_link._file.done, 262144)
+	for i in 8:
+		_peer.send_text("ok")
 	_pump(0)
 	assert_true(_failures.is_empty())
 	assert_true(_downloads.is_empty())
@@ -403,10 +408,13 @@ func test_upload_waits_for_each_ack_and_closes_first() -> void:
 	assert_true(_link._archive.is_empty())
 
 
-func test_download_acks_groups_but_only_publishes_after_close() -> void:
+func test_legacy_download_retries_unspent_ticket_and_only_publishes_after_close() -> void:
 	var chunk := "g".repeat(32768).to_ascii_buffer()
 	var bytes := "g".repeat(8 * 32768 + 3).to_ascii_buffer()
 	_file_ticket(false, bytes)
+	_peer.close()
+	_pump(1)
+	assert_eq(_peer.get_packet().get_string_from_utf8(), "b".repeat(64))
 	for i in 8:
 		assert_eq(_peer.send(chunk), OK)
 	_pump(1)
@@ -424,6 +432,20 @@ func test_download_acks_groups_but_only_publishes_after_close() -> void:
 	_link.loaded(_offer().key, DURATION)
 	assert_eq(_link.sent.size(), 2)
 	assert_eq(_link.sent.back().type, "loaded")
+
+
+func test_batched_download_acks_every_group_and_rejects_a_truncated_tail() -> void:
+	var bytes := "g".repeat(16 * 32768 + 3).to_ascii_buffer()
+	_file_ticket(false, bytes)
+	for i in 16:
+		assert_eq(_peer.send(bytes.slice(0, 32768)), OK)
+	_pump(2)
+	for i in 2:
+		assert_eq(_peer.get_packet().get_string_from_utf8(), "ok")
+	_peer.close()
+	_pump(0)
+	assert_true(_downloads.is_empty())
+	assert_eq(_failures, ["Song transfer failed"])
 
 
 func test_terminal_error_discards_open_file_connection() -> void:
