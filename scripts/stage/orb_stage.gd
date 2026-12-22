@@ -1,9 +1,15 @@
 class_name OrbStage
 extends ColorRect
 
-const LENS := preload("res://scripts/stage/lens.gdshader")
 const AFTERIMAGE := preload("res://scripts/stage/afterimage.gdshader")
 const CRUISE_MPS := RaceFlight.CRUISE
+
+# gdlint:ignore = class-variable-name
+static var LENS: Shader = (
+	load("res://scripts/stage/fast/lens.gdshader")
+	if WebDetail.fast
+	else load("res://scripts/stage/lens.gdshader")
+)
 
 ## World-space course tangent at the player, independent of camera bank and steering.
 var heading := Vector3.FORWARD
