@@ -79,19 +79,27 @@ func present(ms: float, station: Transform3D, flight: RaceFlight) -> Vector2:
 		func(a: Rival, b: Rival) -> bool: return absf(a.position.z) < absf(b.position.z)
 	)
 	var count := 0
+	var wakes := 0
 	var field := Vector2.ZERO
 	for rival in _order:
+		var gap := rival.position.z
 		rival.visible = (
-			count < VISIBLE_LIMIT and rival.freshness > 0.0 and rival.illuminate(ms, eye, flight.xy)
+			gap <= 0.0
+			and count < VISIBLE_LIMIT
+			and rival.freshness > 0.0
+			and rival.illuminate(ms, eye, flight.xy)
 		)
 		if rival.visible:
 			count += 1
+		var rear_wake := rival.freshness > 0.0 and gap > 0.0 and gap < minf(8.0, eye.z)
+		if wakes < VISIBLE_LIMIT and (rival.visible or rear_wake):
+			wakes += 1
 			var offset := rival.xy - flight.xy
-			var radius_sq := offset.length_squared() + rival.position.z ** 2
+			var radius_sq := offset.length_squared() + gap ** 2
 			field += offset * (0.86 * rival.freshness / (1.0 + radius_sq))
 	_display.present(ms, _duration_ms, flight, _order)
 	var core := station * Vector3(flight.xy.x, flight.xy.y, 0.0)
-	_display.pennants.present(ms, _camera, core, _order)
+	_display.pennants.present(ms, _camera, core, flight.xy.x, _order)
 	return field.limit_length(0.45)
 
 

@@ -78,13 +78,14 @@ func sample(ms: float, flight: RaceFlight) -> void:
 		xy = xy.lerp(point, blend)
 	_drawn_m = clampf(_drawn_m, 0.0, limit)
 	xy = xy.clamp(-RaceFlight.BOUNDS, RaceFlight.BOUNDS)
-	position = Vector3(xy.x, xy.y, flight.distance_m - _drawn_m)
+	var gap := flight.distance_m - _drawn_m
+	position = Vector3(xy.x, xy.y, 0.0 if is_zero_approx(gap) else gap)
 	_last_ms = ms
 
 
 func illuminate(ms: float, eye: Vector3, local_xy: Vector2) -> bool:
 	var gap := position.z
-	var fade := (1.0 - smoothstep(4.0, 8.0, gap)) * (1.0 - smoothstep(36.0, 60.0, -gap))
+	var fade := 1.0 - smoothstep(36.0, 60.0, -gap)
 	if fade <= 0.0 or eye.z <= gap:
 		return false
 	var projected := eye.lerp(position, eye.z / (eye.z - gap))

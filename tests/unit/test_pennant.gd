@@ -98,3 +98,68 @@ func test_one_name_stays_stable_through_a_close_pass_then_hands_off() -> void:
 		pack.present(5000 + step * 125, Transform3D.IDENTITY, flight)
 		assert_eq(display.nearest.pilot, "Pilot3")
 		assert_eq(flags.named.pilot, "Pilot2" if step == 1 else "Pilot3")
+
+
+func test_rear_keeps_nearest_per_side_relative_to_player_and_preserves_front_and_rail() -> void:
+	flight.xy.x = 2.0
+	var rows := [_row(1, 0, 2000), _row(2, 4000, -900), _row(3, -15000, 2000)]
+	for id in range(4, 10):
+		rows.append(_row(id, -id * 300, 1000 if id % 2 == 0 else 3500))
+	var display := _start(rows)
+	var flags := display.pennants
+	var front := pack._rivals[2]
+	var center := pack._rivals[3]
+	var left := pack._rivals[4]
+	var right := pack._rivals[5]
+	assert_eq(display.place, 2)
+	assert_eq(display._pilots.size(), 8)
+	assert_eq(display.nearest, left)
+	assert_eq(flags.named, front)
+	assert_true(front.visible)
+	assert_eq(flags._flags.size(), 1)
+	assert_eq(flags._rear.size(), 3)
+	assert_true(flags._rear[left].x < 0.0)
+	assert_true(flags._rear[right].x > 0.0)
+	assert_eq(flags._rear[center], Vector2.DOWN)
+	for rival in display._pilots:
+		if rival != front:
+			assert_false(rival.visible)
+	for direction in flags._rear.values():
+		var at := flags._chevron_at(direction)
+		assert_true(at.y > flags._core.get_center().y)
+		assert_true(flags.SAFE.has_point(at))
+		assert_false(flags._flags[front].grow(16).has_point(at))
+	rows[3].dnf = true
+	pack.receive(rows)
+	pack.present(5000, Transform3D.IDENTITY, flight)
+	assert_false(flags._rear.has(left))
+	assert_true(flags._rear.has(pack._rivals[6]))
+	assert_eq(display.dropped, 1)
+	assert_eq(display.place, 2)
+	assert_eq(display._pilots.size(), 7)
+	pack.present(5651, Transform3D.IDENTITY, flight)
+	assert_true(flags._rear.is_empty())
+	assert_true(display._pilots.is_empty())
+
+
+func test_name_hands_back_to_one_chevron_as_player_passes() -> void:
+	var rows := [_row(1, 0, 0), _row(2, 1000, -2400)]
+	var display := _start(rows)
+	var flags := display.pennants
+	var rival := pack._rivals[2]
+	assert_eq(flags.named, rival)
+	assert_true(flags._rear.is_empty())
+	flight.distance_m = 126.0
+	pack.present(5000, Transform3D.IDENTITY, flight)
+	assert_true(rival.visible)
+	assert_eq(flags.named, rival)
+	assert_true(flags._rear.is_empty())
+	flight.distance_m += 0.1
+	var tug := pack.present(5000, Transform3D.IDENTITY, flight)
+	assert_true(tug.x < 0.0)
+	assert_false(rival.visible)
+	assert_eq(flags.named, null)
+	assert_true(flags._flags.is_empty())
+	assert_eq(flags._rear.size(), 1)
+	assert_true(flags._rear[rival].x < 0.0)
+	assert_eq(display.place, 2)
