@@ -3,17 +3,21 @@
 [Play Orbeat in your browser](https://orbeat.nasirk.ca/).
 
 Race the length of a song. Steer with **WASD** or the **arrow keys**. Press
-**Space** just as each pearl reaches your core. Catch a double or triple chord
+**Space** when the two blue arcs meet above your core. The arcs turn gold
+within 45 ms of the beat. The timing line, judgement and streak stay below
+the orb. Catch a double or triple chord
 with one press. The larger pearl gives a bigger boost. The music never speeds
 up. Whoever travels farthest before the track ends wins.
 
-In solo races, skim an obstacle without touching it for a short speed boost.
-Green trails appear once you clear the obstacle. A red fracture means you
+Fly through the dust around a planet. Keep your core clear of its bright
+rim. In solo races, a close pass earns a short boost once you clear the
+obstacle. At the low twin moons, fly high for safety or thread the center
+for the boost. Green trails signal the reward. A red fracture means you
 hit it and lost speed. A missed beat draws two pink arcs inward.
 
 **Flashing lights and fast motion.** Press **X** to reduce movement on boosts,
 impacts and misses. Use **V** for camera banking, **L** for horizon lights,
-and **G** for longer light trails. **Esc** leaves a race.
+and **G** to switch between long and short trails. **Esc** leaves a race.
 
 ## Start a race
 
@@ -57,7 +61,8 @@ nix shell .#godot -c python3 tools/native/export.py build/desktop dawnline
 
 Extract the whole archive, then launch `orbeat` or `orbeat.exe` beside the
 pack. Browser builds need HTTPS (or localhost for testing), cross-origin
-isolation and WebGL 2. See [deployment](docs/deployment.md) for server setup.
+isolation and WebGL 2. See [deployment](docs/deployment.md) for server setup
+and [browser tests](tools/web/README.md) for replays and performance checks.
 
 ## Notices
 

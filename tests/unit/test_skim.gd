@@ -23,6 +23,24 @@ func move_rim(gap: float) -> void:
 	crossing.center.x = Crossing.EYE_RADIUS - Crossing.CORE - gap
 
 
+func test_tide_dust_is_clear_until_the_core_reaches_the_solid_rim() -> void:
+	var mark := FlightPhrases.Mark.new()
+	mark.time_ms = crossing.time_ms
+	mark.kind = "tide"
+	for side in [-1.0, 1.0]:
+		mark.side = side
+		course._wells[0] = Crossing.from_mark(mark)
+		var wide := course.sample(505, Vector2(side * 0.23, 0))
+		assert_eq(wide.contact_id, -1)
+		assert_false(wide.has("skim_id"))
+		var close := course.sample(505, Vector2(side * 0.34, 0))
+		assert_eq(close.contact_id, -1)
+		assert_eq(close.skim_id, 505)
+		var edge := course.sample(505, Vector2(side * 0.44, 0))
+		assert_eq(edge.contact_id, 505)
+		assert_false(edge.has("skim_id"))
+
+
 func test_award_only_after_last_possible_contact_and_only_once() -> void:
 	assert_eq(flight.advance(599, Vector2.ZERO, false), [])
 	assert_almost_eq(flight.distance_m, 14.975)
