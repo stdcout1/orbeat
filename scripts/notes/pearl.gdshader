@@ -13,11 +13,13 @@ uniform int GUITAR;
 uniform int VOCALS;
 
 varying vec4 pearl;
-varying vec4 tones;
+varying float hue;
+varying float highlight;
 
 void vertex() {
 	pearl = INSTANCE_CUSTOM;
-	tones = COLOR;
+	hue = COLOR.r;
+	highlight = COLOR.g;
 	int voice = int(pearl.x);
 	vec2 face = NORMAL.xy;
 	float a = atan(face.y, face.x + 0.00001);
@@ -51,7 +53,7 @@ void fragment() {
 	float gleam = pow(clamp(dot(NORMAL, normalize(vec3(-0.35, 0.45, 0.82))), 0.0, 1.0), 86.0);
 	float rim = smoothstep(0.66, 0.98, r2);
 	float vein = sin(8.0 * NORMAL.y + 5.0 * NORMAL.x + 7.0 * facing + 2.5 * TIME);
-	float h = -tones.r + 0.025 * vein;
+	float h = -hue + 0.025 * vein;
 	vec3 dye = pow(palette(h), vec3(2.6));
 	vec3 fire = pow(palette(h + 0.045), vec3(1.8));
 	vec3 pearl_light = 0.12 + 0.88 * palette(h - 0.04);
@@ -69,6 +71,6 @@ void fragment() {
 	}
 	float melt = smoothstep(0.48, 0.89, pearl.w);
 	glass = mix(glass, (fire * 1.6 + 0.36 * pearl_light) * (0.67 + 0.46 * core), melt);
-	ALBEDO = glass * (0.62 + 0.58 * focus);
+	ALBEDO = glass * (0.62 + 0.58 * focus + 0.18 * highlight);
 	ALPHA = pearl.z * (0.91 + 0.07 * focus) * (1.0 - melt);
 }

@@ -31,6 +31,7 @@ const VOICE_HUES := {
 }
 const CHARGE_MS := 360.0
 const FEED_MS := 280.0
+const HIGHLIGHT_FADE_MS := 90.0
 const SOLO_LATE_MS := float(RaceFlight.WINDOW_MS)
 const REBOUND := -1.0
 
@@ -304,6 +305,7 @@ func advance(song_ms: float) -> void:
 			batches.append(_charges)
 		for batch: Batch in batches:
 			batch.multimesh.instance_count = end - first
+	var highlights := 2.0
 	for i in range(first, end):
 		var note := _notes[i]
 		var elapsed := song_ms - _times[i]
@@ -314,7 +316,10 @@ func advance(song_ms: float) -> void:
 			continue
 		if _solo:
 			if note.pearl:
-				_pearl(i, song_ms)
+				_pearl(i, song_ms, clampf(highlights, 0.0, 1.0) if pending else 0.0)
+				highlights -= 1.0
+				if not pending:
+					highlights += smoothstep(0.0, HIGHLIGHT_FADE_MS, song_ms - note.effect_start_ms)
 			continue
 		if pending or song_ms < note.effect_start_ms:
 			_fly(i, song_ms, minf(1.0, 1.0 + elapsed / note.flight.travel_ms))
@@ -375,7 +380,7 @@ func _charge_at(index: int, ms: float) -> Color:
 	return Color(phase, light, charge_style, smoothstep(0.0, 0.25, phase) * fade)
 
 
-func _pearl(index: int, ms: float) -> void:
+func _pearl(index: int, ms: float, highlight: float) -> void:
 	var charge := _charge_at(index, ms)
 	if charge.a > 0.0:
 		_charges.draw(Transform3D(Basis.IDENTITY, _targets[0]), charge)
@@ -427,7 +432,8 @@ func _pearl(index: int, ms: float) -> void:
 		opacity *= 1.0 - smoothstep(0.46, 1.0, age)
 	var data := Color(note.pearl.voice, progress, opacity, phase)
 	var center := target + offset
-	batch.draw(Transform3D(shape * size, center), data, note.pearl.tones)
+	var surface := Color(note.pearl.tones.r, highlight, 0.0)
+	batch.draw(Transform3D(shape * size, center), data, surface)
 	if opacity > 0.0:
 		var wake := Color(size, offset.length() if phase > 0.0 else progress, opacity, phase)
 		var tail := Basis(ray, Vector3.BACK.cross(ray), Vector3.BACK)
