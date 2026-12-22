@@ -2,7 +2,7 @@ extends FlightConsole
 
 const Rival := preload("res://scripts/race/pack/pack_rival.gd")
 const SAFE := Rect2(20, 148, 1240, 440)
-const TYPE_SIZE := 20
+const TYPE_SIZE := 17
 const KEEP_NAME_DEPTH := 2.0
 
 var named: Rival
@@ -36,7 +36,7 @@ func present(ms: float, eye: Camera3D, core: Vector3, rivals: Array[Rival]) -> v
 		if named and not _keep_previous_name(rival, previous):
 			continue
 		var width := HEAD.get_string_size(rival.pilot, HORIZONTAL_ALIGNMENT_LEFT, -1, TYPE_SIZE).x
-		var box := _place_flag(rival, Vector2(width + 42, 26))
+		var box := _place_flag(rival, Vector2(width + 32, 22))
 		if box.has_area():
 			name_box = box
 			named = rival
@@ -44,7 +44,7 @@ func present(ms: float, eye: Camera3D, core: Vector3, rivals: Array[Rival]) -> v
 		_flags[named] = name_box
 	for rival in _bodies:
 		if rival != named:
-			var box := _place_flag(rival, Vector2(30, 20))
+			var box := _place_flag(rival, Vector2(24, 16))
 			if box.has_area():
 				_flags[rival] = box
 	queue_redraw()
@@ -90,31 +90,31 @@ func _draw() -> void:
 		var box := _flags[rival]
 		var anchor := _bodies[rival].get_center()
 		var side := signf(box.get_center().x - anchor.x)
-		var wave := sin(7.0 * _seconds + TAU * rival.tint.h)
+		var wave := sin(3.6 * _seconds + TAU * rival.tint.h)
 		var opacity := smoothstep(0.26, 0.75, rival.brightness)
-		var cloth := Color(rival.tint.lerp(ICE, 0.44 if rival == named else 0.28), opacity)
-		var ink := Color(INK, opacity)
+		var thread := Color(rival.tint.lerp(ICE, 0.62 if rival == named else 0.28), opacity)
+		var cloth := Color(INK.lerp(rival.tint, 0.15), 0.75 * opacity)
 		var mast := Vector2(anchor.x, box.get_center().y)
 		var half := box.size.y * 0.5
-		var tip := mast + Vector2(side * box.size.x, 2.5 * wave)
+		var tip := mast + Vector2(side * box.size.x, 1.3 * wave)
 		var points := PackedVector2Array(
 			[
 				mast + Vector2.UP * half,
 				tip + Vector2.UP * half,
-				tip - Vector2(side * 7, 0),
+				tip - Vector2(side * 5, 0),
 				tip + Vector2.DOWN * half,
 				mast + Vector2.DOWN * half
 			]
 		)
 		var foot := mast + Vector2.DOWN * signf(anchor.y - mast.y) * (half + 12)
-		draw_line(mast, foot, ink, 4, true)
-		draw_line(mast, foot, cloth, 2, true)
 		draw_colored_polygon(points, cloth)
-		points.append(points[0])
-		draw_polyline(points, ink, 1.8, true)
-		var icon := mast + Vector2(11 * side, 0)
-		draw_circle(icon + Vector2.UP * 3, 3.3, ink, true, -1, true)
-		draw_arc(icon + Vector2.DOWN * 6, 4.2, PI, TAU, 12, ink, 3.6, true)
+		draw_line(mast, foot, thread, 1.3, true)
+		draw_line(points[0], points[1], Color(rival.tint, 0.75 * opacity), 1.3, true)
+		var icon := mast + Vector2(9 * side, 0)
+		draw_circle(icon + Vector2.UP * 2, 2.6, thread, true, -1, true)
+		draw_arc(icon + Vector2.DOWN * 5, 3.4, PI, TAU, 12, thread, 2.4, true)
 		if rival == named:
-			var baseline := box.position + Vector2(23 if side > 0 else 14, 20)
-			draw_string(HEAD, baseline, rival.pilot, HORIZONTAL_ALIGNMENT_LEFT, -1, TYPE_SIZE, ink)
+			var baseline := box.position + Vector2(18 if side > 0 else 11, 17)
+			draw_string(
+				HEAD, baseline, rival.pilot, HORIZONTAL_ALIGNMENT_LEFT, -1, TYPE_SIZE, thread
+			)

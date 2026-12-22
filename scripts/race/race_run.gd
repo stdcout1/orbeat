@@ -23,7 +23,7 @@ var _rest: Basis
 var _world: SongWorld
 var _hue: float
 var _started := false
-var _response_motion := 2.0 if "--kick" in OS.get_cmdline_user_args() else 1.0
+var _response_motion := 1.0 if "--soft-kick" in OS.get_cmdline_user_args() else 2.0
 var _ms := -INF
 
 
@@ -38,7 +38,12 @@ func _ready() -> void:
 
 
 func prepare(
-	selection: SongLibrary.Course, stage: OrbStage, camera: Camera3D, orb: Orb, hue: float
+	selection: SongLibrary.Course,
+	stage: OrbStage,
+	camera: Camera3D,
+	orb: Orb,
+	hue: float,
+	solo: bool
 ) -> void:
 	_selection = selection
 	_stage = stage
@@ -50,6 +55,8 @@ func prepare(
 		SongLibrary.BUILTIN.get_base_dir() if selection.package_dir == SongLibrary.BUILTIN else ""
 	)
 	_world = SongWorld.build(package, directory, [], selection.chart)
+	_course.moon_fork = solo
+	flight.skim_boost = RaceFlight.SKIM_MPS if solo else 0.0
 	_course.configure(package, _world, stage.course_eye)
 	var times := ChartShards.race_times(selection.chart)
 	flight.configure(times, package.duration_ms, _course.sample)

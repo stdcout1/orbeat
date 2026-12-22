@@ -131,7 +131,6 @@ func _enter(mode: String, username: String, code: String) -> void:
 	_online = mode != "solo"
 	if not _online:
 		_prepare(selection)
-		race.flight.skim_boost = RaceFlight.SKIM_MPS
 		_start(RaceRun.LEAD_MS)
 		return
 	menu.show_status("Online race", "Connecting", "")
@@ -160,7 +159,9 @@ func _enter(mode: String, username: String, code: String) -> void:
 func _prepare(course: SongLibrary.Course) -> void:
 	race = RaceRun.new()
 	add_child(race)
-	race.prepare(course, _stage, _camera, _orb, FlightConsole.pilot_hue(menu.pilot_name()))
+	race.prepare(
+		course, _stage, _camera, _orb, FlightConsole.pilot_hue(menu.pilot_name()), not _online
+	)
 	race.completed.connect(_completed)
 
 

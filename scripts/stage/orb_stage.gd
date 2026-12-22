@@ -9,7 +9,7 @@ const CRUISE_MPS := RaceFlight.CRUISE
 var heading := Vector3.FORWARD
 
 var course_eye: Camera3D
-var coarse := "--coarse" in OS.get_cmdline_user_args()
+var coarse := not "--short-trails" in OS.get_cmdline_user_args()
 var cities := not "--dark" in OS.get_cmdline_user_args()
 var _scenery: SubViewport
 var _world: SubViewport

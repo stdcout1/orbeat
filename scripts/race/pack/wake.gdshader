@@ -25,7 +25,7 @@ void fragment() {
 	float streak = p.x + 0.43 * p.y + 0.17 * sin(beat);
 	float sheen = exp(-15.0 * abs(streak + 0.35)) + 0.6 * exp(-26.0 * abs(streak + 0.13));
 	vec3 ice = tint + vec3(0.32);
-	vec3 dome = tint * (0.38 - 0.27 * p.y) + ice * (1.5 * edge + 0.28 * max(0.0, -p.y));
+	vec3 dome = tint * (0.38 - 0.27 * p.y) + ice * (1.18 * edge + 0.28 * max(0.0, -p.y));
 	dome = mix(dome, 0.048 * tint + ice * (0.09 + 0.48 * sheen), visor);
 
 	float t = clamp((abs(p.x) - 0.65) / (1.75 + 0.32 * pass), 0.0, 1.0);
@@ -37,5 +37,5 @@ void fragment() {
 	vec3 plume = tint * (0.28 + t) + ice * glint;
 	float aura = exp(-7.0 * abs(r - 1.0));
 	ALBEDO = mix(mix(tint, plume, wing), dome, shell);
-	ALPHA = max(max(wing * 0.86, shell), aura * 0.54) * light;
+	ALPHA = max(max(wing * 0.43, shell * 0.84), aura * 0.30) * light;
 }

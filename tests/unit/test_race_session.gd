@@ -133,6 +133,20 @@ func test_star_lens_and_stream_follow_the_same_planet_until_it_passes_the_eye() 
 	assert_eq(orb._flares.sink, Vector3.ZERO)
 
 
+func test_only_solo_offers_the_high_moon_route_and_thread_boost() -> void:
+	game.menu.enter.emit("solo", "Juno", "")
+	var top := Vector2(-1.58, RaceFlight.BOUNDS.y)
+	var solo := game.race._course._well_at(20125)
+	assert_true(solo.clearance(top) > 0.2)
+	assert_almost_eq(game.race.flight.skim_boost, RaceFlight.SKIM_MPS)
+	game.menu.back.emit()
+	game._online = true
+	game._prepare(game.selection)
+	var shared := game.race._course._well_at(20125)
+	assert_true(shared.clearance(Vector2(-shared.moon_offset, top.y)) < 0.0)
+	assert_eq(game.race.flight.skim_boost, 0.0)
+
+
 func test_passing_between_the_moons_bends_both_sides_and_clears_them_at_once() -> void:
 	game.menu.enter.emit("solo", "Juno", "")
 	var run := game.race

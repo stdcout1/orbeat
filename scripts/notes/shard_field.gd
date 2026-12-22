@@ -29,10 +29,13 @@ const VOICE_HUES := {
 	Voice.GUITAR: 0.777,
 	Voice.VOCALS: 0.90,
 }
+const CHARGE_MS := 360.0
 const FEED_MS := 280.0
 const SPRAY_MS := 210.0
 const SOLO_LATE_MS := float(RaceFlight.WINDOW_MS)
 const REBOUND := -1.0
+
+@export_enum("Off", "Conjunction", "Eclipse") var charge_style: int = 1
 
 var shard_material := ShaderMaterial.new()
 var max_travel_ms := 0.0
@@ -46,6 +49,7 @@ var _targets := PackedVector3Array()
 var _crystals: Array[Batch] = []
 var _trails: Batch
 var _bursts: Batch
+var _charges: Batch
 
 
 class Flight:
@@ -81,6 +85,7 @@ class Pearl:
 	const UPPER_HARMONIC := 0.085
 	const LOWER_HARMONIC := 0.075
 	var mass := 0
+	var charge_ms := CHARGE_MS
 	var lead: ChartNote
 	var voice: Voice
 	var tones: Color
@@ -209,6 +214,8 @@ func configure_solo(chart: ChartMap, _hue: float, starts := PackedInt64Array()) 
 		if first:
 			group += 1
 			pearl = Pearl.new()
+			if not _times.is_empty():
+				pearl.charge_ms = minf(CHARGE_MS, onset - _times[-1])
 		var voice := _voice(chart, row)
 		chord.add(row, voice)
 		pearl.consider(chord.voices, chord.lead)
@@ -290,7 +297,10 @@ func advance(song_ms: float) -> void:
 	var first := _times.bsearch(song_ms - FX_MS - _max_late_ms, false)
 	var end := _times.bsearch(song_ms + max_travel_ms, false)
 	if end - first > pool_capacity():
-		for batch: Batch in _crystals + [_trails, _bursts]:
+		var batches := _crystals + [_trails, _bursts]
+		if _solo:
+			batches.append(_charges)
+		for batch: Batch in batches:
 			batch.multimesh.instance_count = end - first
 	for i in range(first, end):
 		var note := _notes[i]
@@ -321,6 +331,8 @@ func advance(song_ms: float) -> void:
 		batch.present()
 	_trails.present()
 	_bursts.present()
+	if _solo:
+		_charges.present()
 
 
 func active_count() -> int:
@@ -338,7 +350,33 @@ func pool_capacity() -> int:
 	return _trails.multimesh.instance_count
 
 
+func _charge_at(index: int, ms: float) -> Color:
+	var note := _notes[index]
+	var elapsed := ms - _times[index]
+	var lead := note.pearl.charge_ms
+	if charge_style == 0 or elapsed <= -lead or elapsed >= SOLO_LATE_MS:
+		return Color.TRANSPARENT
+	var offset := note.incoming_at(ms) - _times[index]
+	var phase := 1.0 + offset / (lead if offset < 0.0 else SOLO_LATE_MS)
+	var fade := 1.0 - smoothstep(0.0, SOLO_LATE_MS, elapsed)
+	var light := 0.0
+	if maxf(absf(elapsed), absf(offset)) <= RaceFlight.PERFECT_MS:
+		light = 1.0 - 0.5 * absf(offset) / RaceFlight.PERFECT_MS
+	if note.impact != Impact.NONE and ms >= note.effect_start_ms:
+		if note.impact == Impact.ESCAPE:
+			return Color.TRANSPARENT
+		fade *= (
+			1.0 - smoothstep(0.0, SOLO_LATE_MS - RaceFlight.PERFECT_MS, ms - note.effect_start_ms)
+		)
+		if absf(offset) <= RaceFlight.PERFECT_MS:
+			phase = 1.0
+	return Color(phase, light, charge_style, smoothstep(0.0, 0.25, phase) * fade)
+
+
 func _pearl(index: int, ms: float) -> void:
+	var charge := _charge_at(index, ms)
+	if charge.a > 0.0:
+		_charges.draw(Transform3D(Basis.IDENTITY, _targets[0]), charge)
 	var note := _notes[index]
 	var since := ms - note.effect_start_ms if note.impact != Impact.NONE else -1.0
 	if since >= FX_MS:
@@ -443,6 +481,9 @@ func _build_pool(capacity: int) -> void:
 	if _trails != null:
 		_trails.free()
 		_bursts.free()
+	if _charges != null:
+		_charges.free()
+		_charges = null
 	if _solo:
 		_build_pearls(capacity)
 		return
@@ -485,6 +526,13 @@ func _build_pearls(capacity: int) -> void:
 	silk.shader = preload("res://scripts/notes/pearl_wake.gdshader")
 	_trails = Batch.new(QuadMesh.new(), silk, capacity, true)
 	_trails.extra_cull_margin = 4.0
+	var corona := QuadMesh.new()
+	corona.size = Vector2(3.2, 3.2)
+	var charge := ShaderMaterial.new()
+	charge.shader = preload("res://scripts/notes/charge.gdshader")
+	charge.render_priority = 1
+	_charges = Batch.new(corona, charge, capacity)
+	add_child(_charges)
 	add_child(_crystals[0])
 	add_child(_bursts)
 	add_child(_trails)

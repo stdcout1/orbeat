@@ -10,6 +10,9 @@ const FUSION_STEPS := [1, 4, 7, 10]
 const FUSION_SECONDS := 0.180
 const CRASH_SECONDS := 0.285
 const SKIM_SECONDS := 0.200
+const TIME_SHEAR := 3
+const PRISM_WAKE := 3
+const VORTEX := 4
 const MALLETS := {
 	"kick": Vector4(0.5, 5.0, 1.70, 0.10),
 	"bass": Vector4(0.5, 3.0, 0.23, 0.06),
@@ -41,7 +44,9 @@ var passes: Dictionary[String, Array]
 var _noise := RandomNumberGenerator.new()
 
 
-func _init(root: int, beat_s: float, seed_value: int, crash_style := 1, skim_style := 1) -> void:
+func _init(
+	root: int, beat_s: float, seed_value: int, crash_style := TIME_SHEAR, skim_style := PRISM_WAKE
+) -> void:
 	_noise.seed = seed_value
 	var root_hz := _hz(root)
 	for piece: String in MALLETS:
@@ -58,7 +63,9 @@ func _init(root: int, beat_s: float, seed_value: int, crash_style := 1, skim_sty
 	)
 	for body: String in PASSAGES:
 		passes[body] = _passage(root_hz, beat_s, PASSAGES[body])
-	if skim_style != 0:
+	if skim_style in [PRISM_WAKE, VORTEX]:
+		skim = _slipstream(root_hz, beat_s, skim_style)
+	elif skim_style != 0:
 		skim = _boost(root_hz, skim_style)
 
 
@@ -133,7 +140,7 @@ static func _impact(hz: float, style: int, fracture: PackedFloat64Array) -> Audi
 	var data := PackedByteArray()
 	data.resize(2 * roundi(RATE * CRASH_SECONDS))
 	var chips := _porcelain() if style == 1 else PackedFloat32Array()
-	var drop := 39.0 if style == 2 else 98.0 if style == 3 else 64.0
+	var drop := 39.0 if style == 2 else 98.0 if style == TIME_SHEAR else 64.0
 	var phase := 0.0
 	var bend := 0.0
 	var air := 0.0
@@ -157,7 +164,7 @@ static func _impact(hz: float, style: int, fracture: PackedFloat64Array) -> Audi
 				value += (0.65 * buckle + 2.1 * low) * (exp(-14.0 * t) + 0.72 * recoil)
 				var dent := sin(bend * 5.6 + 1.1 * sin(bend * 2.6))
 				value += (0.68 * (air - low) + 0.52 * sin(phase) + 0.36 * dent) * recoil
-			3:
+			TIME_SHEAR:
 				var stop := 1.0 - smoothstep(0.183, 0.194, t)
 				var pull := smoothstep(0.042, 0.183, t)
 				bend += TAU / RATE * hz * (0.33 + 3.9 * exp(-16.0 * t))
@@ -222,6 +229,43 @@ func _boost(hz: float, style: int) -> AudioStreamWAV:
 			mid = first + answer + 0.64 * air
 			side = 0.24 * (answer - first)
 		var gain := smoothstep(0.0, 0.003, t) * (1.0 - smoothstep(0.110, SKIM_SECONDS, t))
+		data.encode_s16(i * 4, int(8160.0 * gain * tanh(mid - side)))
+		data.encode_s16(i * 4 + 2, int(8160.0 * gain * tanh(mid + side)))
+	return _wav(data, RATE, true)
+
+
+func _slipstream(hz: float, beat_s: float, style: int) -> AudioStreamWAV:
+	var data := PackedByteArray()
+	var wake := PackedFloat32Array()
+	wake.resize(roundi(RATE * SKIM_SECONDS))
+	data.resize(4 * wake.size())
+	var vortex := style == VORTEX
+	var delay_cycles := 0.5 if vortex else 1.0
+	var feedback := -0.74 if vortex else 0.74
+	var partial := 2.0 if vortex else 1.5
+	var phase := 0.0
+	var air := 0.0
+	var low := 0.0
+	for i in wake.size():
+		var t := i / float(RATE)
+		var turn := PI * t * 8.0 / beat_s
+		var rise := smoothstep(0.0, PI, turn)
+		var pitch := hz * (1.0 + sin(PI * rise) if vortex else 0.75 + 1.25 * rise)
+		phase += TAU * pitch / RATE
+		air = lerpf(air, _noise.randf_range(-1.0, 1.0), 0.46)
+		low = lerpf(low, air, 0.14)
+		var tap := i - RATE / pitch * delay_cycles
+		var echo := 0.0
+		if tap >= 0.0:
+			var a := floori(tap)
+			echo = lerpf(wake[a], wake[a + 1], tap - a)
+		wake[i] = air - low + echo * feedback
+		var twist := phase + 1.2 * sin(phase * partial + turn)
+		var flash := 0.94 * exp(-27.0 * t)
+		var trail := 1.48 * exp(-14.0 * t)
+		var mid := flash * sin(twist) + trail * wake[i]
+		var side := sin(turn) * (0.62 * flash * cos(twist) + 0.72 * trail * echo)
+		var gain := smoothstep(0.0, 0.002, t) * (1.0 - smoothstep(0.11, SKIM_SECONDS, t))
 		data.encode_s16(i * 4, int(8160.0 * gain * tanh(mid - side)))
 		data.encode_s16(i * 4 + 2, int(8160.0 * gain * tanh(mid + side)))
 	return _wav(data, RATE, true)

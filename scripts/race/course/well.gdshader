@@ -44,18 +44,17 @@ vec3 surface(vec3 n, vec3 gas, float detail) {
 	return gas * (0.065 + sun * (0.06 + 2.25 * cloud * cloud)) + vec3(0.005, 0.007, 0.017);
 }
 
-float disk(vec2 plane, float r) {
+float dust(vec2 plane, float r) {
 	float turn = 1.8 * seconds / r;
 	vec2 phase = vec2(cos(turn), sin(turn));
 	vec2 flow = vec2(dot(plane, phase), dot(plane, vec2(-phase.y, phase.x))) / r;
 	float curl = noise(vec2(6.0 * r, 2.0 * flow.x));
 	float eddy = noise(vec2(16.0 * r, 5.0 * flow.y) + 1.6 * curl);
-	float strand = noise(vec2(51.0 * r, 12.0 * flow.x) + 2.1 * eddy);
-	float depth = r + 0.065 * (curl - 0.5) + 0.04 * (eddy - 0.5);
-	float heat = 0.24 * curl + 0.36 * eddy + 0.4 * strand;
-	float belt = exp(-4.0 * abs(depth - 1.48)) + 0.3 * exp(-8.0 * abs(depth - 2.11));
-	belt += 1.4 * exp(-61.0 * abs(depth - 1.28)) + 0.23 * exp(-54.0 * abs(depth - 2.41));
-	return belt * (0.15 + 3.5 * heat * heat) * (1.0 - 0.42 * plane.x / r);
+	float depth = r + 0.08 * (curl - 0.5) + 0.06 * (eddy - 0.5);
+	float belt = exp(-5.5 * abs(depth - 1.52)) + 0.48 * exp(-9.0 * abs(depth - 2.05));
+	float grain = noise(vec2(43.0 * r, 51.0 * flow.x) + 1.3 * eddy);
+	float fleck = smoothstep(0.54, 0.85, grain) * smoothstep(0.26, 0.76, eddy);
+	return belt * (0.035 + 3.1 * fleck) * smoothstep(1.20, 1.42, depth);
 }
 
 void fragment() {
@@ -73,33 +72,29 @@ void fragment() {
 	}
 
 	float d = abs(r - 1.0);
-	float sun = max(0.0, dot(closest, vec3(-0.68, 0.64, -0.37)));
+	float sun = smoothstep(0.0, 1.0, t) * max(0.0, dot(closest, vec3(-0.68, 0.64, -0.37)));
 	float edge = exp(-d / max(0.007, pixel * 0.72));
 	float curl = noise(closest.xy * 4.0 + seconds * 0.6);
 	float storm = noise(closest.xy * 18.0 + curl * 2.2 - seconds * 0.9);
 	float sparks = noise(closest.xy * 83.0 + 2.8 * storm + seconds * 1.7);
 	storm += detail * 0.35 * (sparks - 0.5);
-	float fire = (0.25 + sun) * (exp(-12.0 * d) + 0.16 * exp(-3.6 * d));
-	fire += (1.55 + 1.8 * curl) * edge;
-	color += gas * exp(-6.0 * d) * (0.16 + 0.62 * storm * storm) * smoothstep(0.0, 1.0, t);
-	float arch = 1.11 + 0.51 * exp(-2.0 * abs(closest.y));
-	float arc = exp(-13.0 * abs(r - arch + 0.05 * storm));
-	fire += arc * max(0.0, 0.3 + 0.22 * closest.y) * (0.46 + 1.55 * curl);
-	float edge_on = exp(-5.5 * abs(eye.y) / length(eye));
-	fire += exp(-35.0 * abs(closest.y)) * edge_on * (1.0 - smoothstep(1.0, 2.9, r));
-	fire *= smoothstep(0.0, 1.0, t);
+	float clearance = length(cross(VIEW, core));
+	float open = smoothstep(0.72, 2.08, clearance);
+	float fire = (0.25 + sun) * (exp(-22.0 * d) + 0.05 * exp(-6.0 * d));
+	fire *= mix(0.06, 1.0, open);
+	color += gas * exp(-9.0 * d) * (0.16 + 0.62 * storm * storm) * smoothstep(0.0, 1.0, t);
 
 	float orbit = -eye.y / (abs(ray.y) > 0.00001 ? ray.y : 0.00001);
 	vec2 plane = (eye + orbit * ray).xz;
 	float orbit_radius = length(plane);
 	bool occluded = r <= 1.0 && orbit >= near_surface;
-	if (orbit > 0.0 && !occluded && orbit_radius > 1.08 && orbit_radius < 3.5) {
-		fire += belt_glow * disk(plane, orbit_radius) * smoothstep(0.0, 4.7, orbit);
+	if (orbit > 0.0 && !occluded && orbit_radius > 1.1 && orbit_radius < 2.7 && open > 0.0) {
+		fire += belt_glow * open * dust(plane, orbit_radius) * smoothstep(0.0, 4.7, orbit);
 	}
 
 	color += fire * (vec3(0.92, 0.22, 0.04) + 0.29 * gas) + fire * fire * vec3(0.25, 0.34, 0.23);
-	float clearance = length(cross(VIEW, core));
 	color *= mix(0.065, 1.0, smoothstep(0.34, 1.13, clearance));
+	color += (vec3(1.8, 1.25, 0.81) + gas) * edge * smoothstep(0.0, 1.0, t);
 	color *= 1.0 - 0.58 * smoothstep(0.055, 0.28, seconds);
 	color *= smoothstep(-7.0, -5.0, seconds) * (1.0 - smoothstep(0.27, 0.54, seconds));
 	ALBEDO = OUTPUT_IS_SRGB ? sqrt(max(color, vec3(0.0))) : color;

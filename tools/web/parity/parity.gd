@@ -42,6 +42,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	var world := SongWorld.build(song.package, SongLibrary.BUILTIN.get_base_dir(), [], song.chart)
+	course.moon_fork = true
 	course.configure(song.package, world, null)
 	var times := ChartShards.race_times(song.chart)
 	shards.configure_solo(song.chart, 0.5, times)

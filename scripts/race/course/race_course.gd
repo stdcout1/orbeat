@@ -9,6 +9,7 @@ const EXIT_MS := 600.0
 const PREVIEW_MS := 7000.0
 const STATION_COUNT := 1 + floori((PREVIEW_MS + EXIT_MS) / MIN_GAP_MS)
 
+var moon_fork := false
 var path: FlightPath
 var planet_center: Vector3
 var planet_radius: float
@@ -59,7 +60,7 @@ class Station:
 				planets.append(sphere)
 			var center := well.center
 			if well.paired():
-				center.x += Crossing.MOON_OFFSET * (2 * i - 1)
+				center.x += well.moon_offset * (2 * i - 1)
 			planets[i].place(
 				frame,
 				pilot,
@@ -118,7 +119,7 @@ func configure(package: M2mPackage, world: SongWorld, camera: Camera3D, phrases 
 	var i := 0
 	for planet in _ordinary_planets(timing, world, package.duration_ms):
 		while i < marks.size() and marks[i].time_ms < planet.time_ms:
-			_wells.append(Crossing.from_mark(marks[i]))
+			_wells.append(Crossing.from_mark(marks[i], moon_fork))
 			i += 1
 		if i > 0 and planet.time_ms - marks[i - 1].time_ms < MIN_GAP_MS:
 			continue
@@ -131,7 +132,7 @@ func configure(package: M2mPackage, world: SongWorld, camera: Camera3D, phrases 
 			continue
 		_wells.append(planet)
 	while i < marks.size():
-		_wells.append(Crossing.from_mark(marks[i]))
+		_wells.append(Crossing.from_mark(marks[i], moon_fork))
 		i += 1
 	for well in _wells:
 		_times.append(well.time_ms)
@@ -188,7 +189,8 @@ func sample(ms: float, xy: Vector2) -> Dictionary:
 			if margin <= 0.000001:
 				reading.contact_id = well.time_ms
 			elif margin <= SKIM_CLEARANCE:
-				reading.skim_id = well.time_ms
+				if not well.forked or well.clearance(xy, true) <= SKIM_CLEARANCE:
+					reading.skim_id = well.time_ms
 		var strength := smoothstep(-WARNING_MS, -CROSSING_MS, delta)
 		strength *= 1.0 - smoothstep(CROSSING_MS, EXIT_MS, delta)
 		reading.pull = well.gravity(xy) * strength

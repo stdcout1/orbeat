@@ -5,8 +5,8 @@ extends Node
 const POLYPHONY := 3
 const ROOT_SAMPLES := 192
 
-var crash_style := 1
-var skim_style := 1
+var crash_style := OrbitVoices.TIME_SHEAR
+var skim_style := OrbitVoices.PRISM_WAKE
 
 var _chart: ChartMap
 var _harmony: Array[ChartMap] = []

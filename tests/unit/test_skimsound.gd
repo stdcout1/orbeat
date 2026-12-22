@@ -38,9 +38,9 @@ func test_skimsound_reuses_one_outcome_player_and_zero_disables_skim() -> void:
 
 func test_skimsound_selected_cues_have_headroom_and_immediate_attacks() -> void:
 	var signatures := {}
-	for style in range(1, 4):
-		_sound.crash_style = style
-		_sound.skim_style = mini(style, 2)
+	for style in range(1, 5):
+		_sound.crash_style = mini(style, 3)
+		_sound.skim_style = style
 		_sound.configure(ChartMap.new(), null, null)
 		var bank := _sound._voices
 		var clips := bank.strikes.values() + bank.fusions + [bank.fall, bank.crash, bank.skim]
@@ -63,4 +63,4 @@ func test_skimsound_selected_cues_have_headroom_and_immediate_attacks() -> void:
 					power += sample * sample
 			assert_true(peak >= 0.19 and peak <= 0.28)
 			assert_true(sqrt(power / attack) > 0.08)
-	assert_eq(signatures.size(), 5)
+	assert_eq(signatures.size(), 7)
