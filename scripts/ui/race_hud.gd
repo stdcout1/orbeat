@@ -2,7 +2,7 @@ class_name RaceHud
 extends FlightConsole
 
 const GLINT := preload("res://scripts/ui/visor/glint.png")
-const STRIKE := Vector2(492, 655)
+const STRIKE := Vector2(492, RaceMeter.BEAT_Y)
 const LOOKAHEAD := 1150.0
 const MOON := Color("b8dfe5")
 const SUN := Color("ffdbab")
@@ -50,7 +50,7 @@ func _draw() -> void:
 		var hint := "Dodge planets. Fly through openings."
 		if pilots > 1:
 			hint = "%d pilots    /    Farthest wins." % pilots
-		_label(Vector2(640, 171), hint + " Tap K or L on the beat.", 22, ICE)
+		_label(Vector2(640, 306), hint + " Tap K or L on the beat.", 22, ICE)
 
 
 func _route() -> void:
@@ -188,7 +188,7 @@ func _taps() -> void:
 	_label(STRIKE + Vector2(0, 38), "K / L", 14, ICE)
 	_label(meter.streak_at + Vector2(0, 39), "HIT STREAK", 14, ICE)
 	if not meter.timing.is_empty():
-		_label(Vector2(404 + 12 * meter.rush, 687), meter.timing, 15, MOON)
+		_label(Vector2(404 + 12 * meter.rush, RaceMeter.BEAT_Y + 32), meter.timing, 15, MOON)
 
 
 func _note_at(t: float) -> Vector2:

@@ -5,7 +5,8 @@ const CALLS := {
 	"perfect": "PERFECT", "hit": "HIT", "miss": "MISS", "crash": "COLLISION", "stray": "OFF BEAT"
 }
 const AQUA := Color("59fffc")
-const CALL_END := Vector2(431, 653)
+const BEAT_Y := 174.0
+const CALL_END := Vector2(431, BEAT_Y - 2)
 const FACE := preload("res://scripts/ui/visor/apside.png")
 const GLYPHS := "0123456789PERFCTHIMSOBALN"
 const CELL := Vector2(200, 280)
@@ -84,7 +85,7 @@ func present(ms: float, flight: RaceFlight) -> void:
 	flare = flight.bloom(ms)
 	rush = smoothstep(0.3, 1.0, flight.speed01)
 	crown = Vector2(640, 55 + 6 * rush) + flight.xy * Vector2(4, -2)
-	streak_at = Vector2(924 - 20 * rush, 648 - 3 * rush)
+	streak_at = Vector2(924 - 20 * rush, BEAT_Y - 7 - 3 * rush)
 	var focus := Vector2(640, 360) + flight.xy * Vector2(23, -26)
 	_ink.set_shader_parameter(&"seconds", ms * 0.001)
 	_ink.set_shader_parameter(&"rush", rush + 0.58 * flare)
